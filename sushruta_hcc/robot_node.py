@@ -13,13 +13,16 @@ Hospital Controller.
 """
 from __future__ import annotations
 
+import array
 import json
 import math
+import multiprocessing
 import os
 import re
 import signal
 import threading
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import rclpy
@@ -28,9 +31,9 @@ from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import PoseStamped, TransformStamped, Twist
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
-from rclpy.callback_groups import MutuallyExclusiveCallbackGroup, ReentrantCallbackGroup
+from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.clock import Clock, ClockType
-from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor, SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
@@ -64,7 +67,13 @@ def _yaw_quat(yaw):
     return 0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)
 
 
+def _ignore_sigint():
+    signal.signal(signal.SIGINT, signal.SIG_IGN)     # the robot node handles Ctrl-C
+
+
 class SushrutaRobot(Node):
+    plan_pool = None                     # None: plan in this process (offline test)
+
     def __init__(self):
         super().__init__('sushruta_robot')
         share = get_package_share_directory('sushruta_hcc')
@@ -129,7 +138,6 @@ class SushrutaRobot(Node):
         self.path_msg = None
 
         # --- ROS interfaces
-        self.cb_sim = MutuallyExclusiveCallbackGroup()
         self.cb = ReentrantCallbackGroup()
         ns = f'/hospital/{self.rid}'
         self.pose_pub = self.create_publisher(PoseStamped, f'{ns}/pose', LATCHED)
@@ -145,12 +153,22 @@ class SushrutaRobot(Node):
         self.create_subscription(PoseStamped, '/hospital/actors/patient/pose', self._on_patient,
                                  10, callback_group=self.cb)
         self.hc = HospitalController(self, self.cb, self.report, lambda: self.cancel_flag)
+        # The control path (20 Hz step, odometry) lives on a second node that main() spins
+        # on its own single-threaded executor. In the 8-thread executor a 20 Hz timer missed
+        # about 1 tick in 5 and ran up to 300 ms late (test: timer + 50 Hz topic, no other load).
+        self.ctl = rclpy.create_node('sushruta_robot_control')
+        # A* runs in a worker process. In this process it held the GIL for 100 ms and more,
+        # and the 20 Hz control step ran up to 250 ms late (test: 20 Hz timer beside the planner).
+        self.plan_pool = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn'),
+                                             initializer=_ignore_sigint)
+        self.plan_pool.submit(int)       # start the worker now, not at the first plan
         self.base_pose = None                # latest (x, y, yaw) from the base's odometry
+        self.base_fresh = False              # a new odometry message arrived since the last step
+        self.base_last_t = None              # steady time of the last fresh step (gap log)
         if self.backend == 'gazebo':
             self.dd.lag_tolerant = True
             self.cmd_pub = self.create_publisher(Twist, f'/{self.rid}/cmd_vel', 10)
-            self.create_subscription(Odometry, f'/{self.rid}/ground_truth', self._on_odom, 10,
-                                     callback_group=self.cb)
+            self.ctl.create_subscription(Odometry, f'/{self.rid}/ground_truth', self._on_odom, 10)
             self.get_logger().info(f'Backend: gazebo (/{self.rid}/cmd_vel, /{self.rid}/ground_truth)')
 
         dt = 1.0 / R['pose_rate']
@@ -158,7 +176,7 @@ class SushrutaRobot(Node):
         # Steady clock: if NTP steps the system clock back, timers on the default
         # clock pause, and the pose and intent rates drop.
         steady = Clock(clock_type=ClockType.STEADY_TIME)
-        self.create_timer(dt, self._sim_step, callback_group=self.cb_sim, clock=steady)
+        self.ctl.create_timer(dt, self._sim_step, clock=steady)
         self.create_timer(1.0 / R['intent_rate'], self._pub_intent, callback_group=self.cb,
                           clock=steady)
         self.create_timer(1.0, self._pub_map, callback_group=self.cb, clock=steady)
@@ -214,6 +232,7 @@ class SushrutaRobot(Node):
         q = msg.pose.pose.orientation
         yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
         self.base_pose = (msg.pose.pose.position.x, msg.pose.pose.position.y, yaw)
+        self.base_fresh = True
 
     def _drive_base(self):
         """Gazebo backend: send this step's (v, w) command and take the pose from odometry."""
@@ -221,11 +240,18 @@ class SushrutaRobot(Node):
         cmd = Twist()
         cmd.linear.x, cmd.angular.z = float(self.dd.v), float(self.dd.w)
         self.cmd_pub.publish(cmd)
-        if self.base_pose is not None:
-            x, y, yaw = self.base_pose
-            p = self.dd.pose
-            self.dd.odom += math.hypot(x - p.x, y - p.y)
-            p.x, p.y, p.yaw = x, y, yaw
+        if self.base_pose is None or not self.base_fresh:
+            return False                     # no new measurement: do not republish an old pose
+        self.base_fresh = False
+        now = time.monotonic()
+        if self.base_last_t is not None and now - self.base_last_t > 0.15:
+            self.get_logger().warn(f'odometry gap {now - self.base_last_t:.2f} s')
+        self.base_last_t = now
+        x, y, yaw = self.base_pose
+        p = self.dd.pose
+        self.dd.odom += math.hypot(x - p.x, y - p.y)
+        p.x, p.y, p.yaw = x, y, yaw
+        return True
 
     def stop_base(self):
         if self.backend == 'gazebo':
@@ -262,8 +288,9 @@ class SushrutaRobot(Node):
                 self.safety_hit = True
                 self.safety_stops += 1
                 self.report('safety_stop', x=p.x, y=p.y)
+            fresh = True
             if self.backend == 'gazebo':
-                self._drive_base()
+                fresh = self._drive_base()
             else:
                 self.dd.step(self.dt)
             self.trail.push(self.dd.pose.x, self.dd.pose.y)
@@ -275,7 +302,8 @@ class SushrutaRobot(Node):
                                          self.A['task3']['tool_length'])
                 if v:
                     self.report('reentry_cleaned', cells=v, x=self.dd.pose.x, y=self.dd.pose.y)
-        self._publish_pose()
+        if fresh:
+            self._publish_pose()
         if time.time() - self.last_viz > 0.2:
             self.last_viz = time.time()
             self._publish_markers()
@@ -376,7 +404,9 @@ class SushrutaRobot(Node):
         m.header.stamp = self.get_clock().now().to_msg()
         m.info.resolution = G.RES
         m.info.width, m.info.height = G.NX, G.NY
-        m.data = (occ.astype(np.int8) * 100).flatten().tolist()
+        # array('b') serialises in about 0 ms; a Python list held the GIL for about 180 ms,
+        # which delayed the 20 Hz control step and the odometry callback
+        m.data = array.array('b', (occ.astype(np.int8) * 100).tobytes())
         self.map_pub.publish(m)
 
     # ============================================================ primitives
@@ -458,7 +488,9 @@ class SushrutaRobot(Node):
                 occ = occ | self._trolley_layer()
             start = self.dd.pose.xy()
         req = G.PlanRequest(start, tuple(goal_xy), r, forbidden=self._forbidden(mode, goal_xy))
-        return G.plan(occ, req)
+        if self.plan_pool is None:
+            return G.plan(occ, req)
+        return self.plan_pool.submit(G.plan, occ, req).result()
 
     def _publish_path(self, pts):
         path = Path()
@@ -724,6 +756,18 @@ def main():
     node = SushrutaRobot()
     ex = MultiThreadedExecutor(num_threads=8)
     ex.add_node(node)
+    ctl_ex = SingleThreadedExecutor()
+    ctl_ex.add_node(node.ctl)
+
+    def spin_control():
+        try:
+            ctl_ex.spin()
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
+        except Exception:
+            if rclpy.ok():
+                raise                    # a real error; after Ctrl-C the context is gone
+    threading.Thread(target=spin_control, daemon=True).start()
     try:
         ex.spin()
     except (KeyboardInterrupt, ExternalShutdownException):
@@ -736,6 +780,10 @@ def main():
             node.stop_base()             # a base keeps its last velocity command
         except Exception:                # context may already be shut down
             pass
+        ctl_ex.shutdown(timeout_sec=1.0)
+        node.ctl.destroy_node()
+        if node.plan_pool is not None:
+            node.plan_pool.shutdown(wait=False, cancel_futures=True)
         node.destroy_node()
         rclpy.try_shutdown()
 
