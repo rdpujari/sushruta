@@ -20,6 +20,7 @@ import time
 
 import numpy as np
 import rclpy
+from rclpy.clock import Clock, ClockType
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import PoseStamped
@@ -75,7 +76,8 @@ class Actors(Node):
         self.patient_visible = False
         self.operator_pos = (4.55, 4.05)
         self.physician_pos = (14.2, 10.6)
-        self.create_timer(0.05, self._step, callback_group=cb)
+        # steady clock: the system clock can jump by seconds and would freeze the actors
+        self.create_timer(0.05, self._step, callback_group=cb, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     # ------------------------------------------------------------- helpers
     def enabled(self, who):
@@ -206,8 +208,8 @@ class Actors(Node):
 
     def _after_arrival(self, fn, extra=0.0):
         def wait():
-            t0 = time.time()
-            while not self.arrived() and time.time() - t0 < 60:
+            t0 = time.monotonic()
+            while not self.arrived() and time.monotonic() - t0 < 60:
                 time.sleep(0.1)
             time.sleep(extra)
             fn()

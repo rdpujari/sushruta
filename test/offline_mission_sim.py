@@ -193,7 +193,7 @@ def make_robot(mesh_dir):
     r.door_token = {}
     r.backend, r.base_pose = 'ideal', None
     r.dt = 1.0 / R['pose_rate']
-    r.last_viz = time.time() + 1e9
+    r.last_viz = time.monotonic() + 1e9
     r.hc = FakeHC(r, list(r.world.doors))
     r._occ_raw = r.world.occupancy()
     r._fp_offsets = G.disc_offsets(r.radius - 0.03)
@@ -225,7 +225,7 @@ def make_robot(mesh_dir):
         if 'which one' in text.lower():
             return 'Type B, please.'
         if 'take it from the opened package' in text.lower() and r.current_task == 'SURGICAL_ASSIST':
-            r.heard.append((time.time(), 'operator',
+            r.heard.append((time.monotonic(), 'operator',
                             f'Oh no, the {A["task4"]["dropped_item"]} has fallen on the floor.'))
         if 'how can i assist' in text.lower():
             return A['task4']['operator_request']
@@ -244,7 +244,7 @@ def make_robot(mesh_dir):
                 r.hc.or_state.xray_active = True
                 time.sleep(1.5)
                 item = A['final']['requested_item'].replace('_', ' ')
-                r.heard.append((time.time(), 'operator',
+                r.heard.append((time.monotonic(), 'operator',
                                 f'This is the wrong type. Please bring {item}.'))
                 r.events.append(dict(type='xray', on=True, t=time.monotonic()))
                 time.sleep(3.0)

@@ -156,7 +156,8 @@ class SushrutaRobot(Node):
         # The control path (20 Hz step, odometry) lives on a second node that main() spins
         # on its own single-threaded executor. In the 8-thread executor a 20 Hz timer missed
         # about 1 tick in 5 and ran up to 300 ms late (test: timer + 50 Hz topic, no other load).
-        self.ctl = rclpy.create_node('sushruta_robot_control')
+        # use_global_arguments=False: the launch file's name remap must not rename this node too
+        self.ctl = rclpy.create_node('sushruta_robot_control', use_global_arguments=False)
         # A* runs in a worker process. In this process it held the GIL for 100 ms and more,
         # and the 20 Hz control step ran up to 250 ms late (test: 20 Hz timer beside the planner).
         self.plan_pool = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn'),
@@ -222,7 +223,7 @@ class SushrutaRobot(Node):
         if m and m.group(1).lower() in ('patient', 'operator', 'physician', 'staff'):
             speaker, txt = m.group(1).lower(), m.group(2)
         with self.lock:
-            self.heard.append((time.time(), speaker, txt))
+            self.heard.append((time.monotonic(), speaker, txt))   # the WSL wall clock jumps by seconds
         self.report('heard', speaker=speaker, text=txt)
 
     def _on_patient(self, msg):
@@ -304,8 +305,8 @@ class SushrutaRobot(Node):
                     self.report('reentry_cleaned', cells=v, x=self.dd.pose.x, y=self.dd.pose.y)
         if fresh:
             self._publish_pose()
-        if time.time() - self.last_viz > 0.2:
-            self.last_viz = time.time()
+        if time.monotonic() - self.last_viz > 0.2:
+            self.last_viz = time.monotonic()
             self._publish_markers()
 
     def _trolley_layer(self):
@@ -429,7 +430,7 @@ class SushrutaRobot(Node):
         """Say `text`, wait for a reply matching regex `expect` (case-insensitive).
         Returns the reply text, or None on timeout after retries."""
         for attempt in range(retries + 1):
-            t_ask = time.time()
+            t_ask = time.monotonic()
             self.say(text if attempt == 0 else 'Sorry, I did not understand. ' + text)
             t0 = time.monotonic()
             while time.monotonic() - t0 < timeout:
@@ -712,7 +713,7 @@ class SushrutaRobot(Node):
                     target=goal_handle.request.target_location)
         self.feedback(PH.PHASE_QUEUED, 0.0)
         result = ExecuteTask.Result()
-        t0 = time.time()
+        t0 = time.monotonic()
         try:
             ok, msg = getattr(missions, name.lower())(self)
             failed = [m for m, st in self.ms_log if st == 'failed']
@@ -721,10 +722,10 @@ class SushrutaRobot(Node):
             msg = (f'{msg}; ' if ok else f'{name} finished with failed milestones {failed}; ') + \
                 f'{cnt["achieved"]} achieved, {cnt["simulated"]} simulated'
             result.success, result.message = ok, msg
-            self.report('mission_end', success=bool(ok), message=msg, duration=time.time() - t0)
+            self.report('mission_end', success=bool(ok), message=msg, duration=time.monotonic() - t0)
             goal_handle.succeed()
         except Cancelled:
-            self.report('mission_end', success=False, message='cancelled', duration=time.time() - t0)
+            self.report('mission_end', success=False, message='cancelled', duration=time.monotonic() - t0)
             self.cancel_flag = False
             self.tool_on = False
             try:
@@ -735,7 +736,7 @@ class SushrutaRobot(Node):
             goal_handle.canceled()
         except Exception as exc:  # noqa: BLE001
             self.get_logger().error(f'Mission {name} failed: {exc}')
-            self.report('mission_end', success=False, message=str(exc), duration=time.time() - t0)
+            self.report('mission_end', success=False, message=str(exc), duration=time.monotonic() - t0)
             self.tool_on = False
             result.success, result.message = False, f'failed: {exc}'
             goal_handle.abort()

@@ -36,6 +36,7 @@ from collections import deque
 
 import numpy as np
 import rclpy
+from rclpy.clock import Clock, ClockType
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import PoseStamped
@@ -102,19 +103,19 @@ class Referee(Node):
         self.create_subscription(DoorStateArray, '/hospital/doors/states', self._on_doors, LATCHED)
         self.create_subscription(OperatingRoomState, '/hospital/operating_room/state',
                                  self._on_or, LATCHED)
-        self.create_timer(5.0, self._check_rates)
+        self.create_timer(5.0, self._check_rates, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.get_logger().info(f'Referee watching {self.rid}; reports -> {self.report_dir}'
                                + ('' if self.S else ' (no private scoring overlay: milestones only)'))
 
     # ------------------------------------------------------------ helpers
     def violation(self, kind, **data):
-        now = time.time()
+        now = time.monotonic()
         if now - self.last_flag.get(kind, 0.0) < DEBOUNCE:
             return
         self.last_flag[kind] = now
         self.get_logger().warn(f'RULE CHECK: {kind} {data}')
         if self.run is not None:
-            self.run['violations'].append(dict(kind=kind, t=now - self.run['t0'], **data))
+            self.run['violations'].append(dict(kind=kind, t=now - self.run['t0m'], **data))
 
     def _footprint_hits(self, x, y, mask) -> bool:
         cx, cy = G.w2g(x, y)
@@ -189,7 +190,7 @@ class Referee(Node):
         ev = json.loads(msg.data)
         k = ev.get('type')
         if k == 'mission_start':
-            self.run = dict(task=ev.get('task'), t0=time.time(), task_id=ev.get('task_id'),
+            self.run = dict(task=ev.get('task'), t0=time.time(), t0m=time.monotonic(), task_id=ev.get('task_id'),
                             milestones={}, violations=[], hc=[], simulated=[], rates=[],
                             path_len=0.0, last_xy=None, notes=[], say=[])
             self.get_logger().info(f'=== referee: {ev.get("task")} started ===')

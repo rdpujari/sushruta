@@ -89,12 +89,12 @@ class Demo(Node):
         if not gh.accepted:
             self.get_logger().error(f'{order} rejected by the robot')
             return False, 'rejected', 0.0
-        t0 = time.time()
+        t0 = time.monotonic()
         self.event(TaskEvent.START, LABELS[order], task_id)
         rfut = gh.get_result_async()
         rclpy.spin_until_future_complete(self, rfut)
         res = rfut.result().result
-        el = time.time() - t0
+        el = time.monotonic() - t0
         self.event(TaskEvent.END, LABELS[order], task_id, res.success, el)
         self.get_logger().info(f'<<< {order}: success={res.success} "{res.message}" in {el:.0f} s')
         return res.success, res.message, el
@@ -105,9 +105,9 @@ class Demo(Node):
             return
         # the referee and the actors load the arena meshes before subscribing;
         # /events and /say are volatile, so wait until they listen
-        t0 = time.time()
+        t0 = time.monotonic()
         ev, say = f'/hospital/{self.rid}/events', f'/hospital/{self.rid}/say'
-        while time.time() - t0 < 120.0 and (self.count_subscribers(ev) < 2 or
+        while time.monotonic() - t0 < 120.0 and (self.count_subscribers(ev) < 2 or
                                             self.count_subscribers(say) < 1):
             rclpy.spin_once(self, timeout_sec=0.5)
         self.get_logger().info(f'listeners: events={self.count_subscribers(ev)} '

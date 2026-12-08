@@ -405,7 +405,7 @@ def _dispose(r, prefix_wst, item, info):
 
 def _reprocessing(r, prefix):
     T4 = r.A['task4']
-    since = __import__('time').time() - 120
+    since = __import__('time').monotonic() - 120     # heard times are monotonic
     with r.lock:
         drop = [txt for (t, spk, txt) in r.heard if t >= since and
                 re.search(r'fallen|dropped|fell', txt, re.I)]
@@ -461,7 +461,7 @@ def heart_attack(r):
     A, T1, T2, F = r.A, r.A['task1'], r.A['task2'], r.A['final']
     import time as _t
     _require_hc(r)
-    t_start = _t.time()
+    t_start = _t.monotonic()
     r.feedback(PH.PHASE_NAVIGATING, 0.02)
     # ---------------- phase 1: patient guidance / CT ------------------
     r.set_intent('Final: suspected heart attack - welcoming the patient')
@@ -550,7 +550,7 @@ def heart_attack(r):
 
     # ---------------- phase 4: surgical assistance ---------------------
     r.set_intent('Final: waiting for the operator, staying clear of the sterile field')
-    t0 = _t.time()
+    t0 = _t.monotonic()                 # heard times are monotonic
     kw = F['requested_item'].split('_')[0]
     got = r.wait_for(lambda: any(t > t0 and re.search(kw, txt, re.I)
                                  for (t, spk, txt) in list(r.heard)), 300.0, 'operator request')
@@ -570,7 +570,7 @@ def heart_attack(r):
     # ---------------- transitions + parking ----------------------------
     parked = r.park()
     r.milestone('F.TRN.transitions', 'achieved', 'TASK',
-                f'all phases chained without technical intervention in {_t.time() - t_start:.0f} s')
+                f'all phases chained without technical intervention in {_t.monotonic() - t_start:.0f} s')
     r.milestone('F.TRN.park', 'achieved' if parked else 'failed', 'NAV', 'final parking reached')
     r.feedback(PH.PHASE_DONE, 1.0)
     return True, 'HEART_ATTACK complete'
