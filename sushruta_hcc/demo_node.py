@@ -13,6 +13,7 @@ Activity recording is switched on for the whole demo.
 """
 from __future__ import annotations
 
+import signal
 import time
 import uuid
 
@@ -21,6 +22,7 @@ from builtin_interfaces.msg import Time
 from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
 from rcl_interfaces.srv import SetParameters
 from rclpy.action import ActionClient
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_srvs.srv import SetBool
 
@@ -129,9 +131,12 @@ def main():
     node = Demo()
     try:
         node.run()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        # On Ctrl-C both the terminal and ros2 launch send SIGINT. Ignore the
+        # second one so cleanup finishes and the process exits with code 0.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         node.destroy_node()
         rclpy.try_shutdown()
 

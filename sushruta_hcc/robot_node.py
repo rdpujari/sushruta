@@ -17,6 +17,7 @@ import json
 import math
 import os
 import re
+import signal
 import threading
 import time
 
@@ -28,7 +29,8 @@ from geometry_msgs.msg import PoseStamped, TransformStamped
 from nav_msgs.msg import OccupancyGrid, Path
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup, ReentrantCallbackGroup
-from rclpy.executors import MultiThreadedExecutor
+from rclpy.clock import Clock, ClockType
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
@@ -142,9 +144,13 @@ class SushrutaRobot(Node):
 
         dt = 1.0 / R['pose_rate']
         self.dt = dt
-        self.create_timer(dt, self._sim_step, callback_group=self.cb_sim)
-        self.create_timer(1.0 / R['intent_rate'], self._pub_intent, callback_group=self.cb)
-        self.create_timer(1.0, self._pub_map, callback_group=self.cb)
+        # Steady clock: if NTP steps the system clock back, timers on the default
+        # clock pause, and the pose and intent rates drop.
+        steady = Clock(clock_type=ClockType.STEADY_TIME)
+        self.create_timer(dt, self._sim_step, callback_group=self.cb_sim, clock=steady)
+        self.create_timer(1.0 / R['intent_rate'], self._pub_intent, callback_group=self.cb,
+                          clock=steady)
+        self.create_timer(1.0, self._pub_map, callback_group=self.cb, clock=steady)
         self._occ_raw = self.world.occupancy()
         self._fp_offsets = G.disc_offsets(self.radius - 0.03)
 
@@ -685,9 +691,12 @@ def main():
     ex.add_node(node)
     try:
         ex.spin()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        # On Ctrl-C both the terminal and ros2 launch send SIGINT. Ignore the
+        # second one so cleanup finishes and the process exits with code 0.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         node.destroy_node()
         rclpy.try_shutdown()
 

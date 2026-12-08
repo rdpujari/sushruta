@@ -27,8 +27,9 @@ In the final, the X-ray came on before the robot entered the operating room. The
 robot waited outside until the X-ray was off. The full referee
 reports are in [`docs/example_reports/`](docs/example_reports/).
 
-"Simulated" milestones need an arm, a camera or a microphone. The next section
-explains them.
+"Simulated" milestones need an arm, a camera or a microphone, which this
+simulation does not have. See
+[What is real and what is simulated](#what-is-real-and-what-is-simulated).
 
 ## What the robot does
 
@@ -88,8 +89,8 @@ Each milestone in a report has one status:
 
 | Status | Meaning | Examples |
 |---|---|---|
-| **achieved** | This software did it completely. | Path planning on the official map. Doors, CT, lab and operating room through the Hospital Controller. Dialogue decisions. Parking. |
-| **simulated** | It needs an arm, a camera or a microphone. This simulation has none, so the step is timed and logged but not counted as done. | Grasping tubes and instruments. Wiping contact. Opening a sterile pouch. Detecting the patient with a camera. Speech: dialogue goes as text on `/say` and `/hear`. |
+| achieved | This software did it completely. | Path planning on the official map. Doors, CT, lab and operating room through the Hospital Controller. Dialogue decisions. Parking. |
+| simulated | It needs an arm, a camera or a microphone. This simulation has none, so the step is timed and logged but not counted as done. | Grasping tubes and instruments. Wiping contact. Opening a sterile pouch. Detecting the patient with a camera. Speech: dialogue goes as text on `/say` and `/hear`. |
 | failed | The robot tried and did not succeed. | |
 | skipped | The step does not apply in this run. It is not scored. | |
 
@@ -100,8 +101,8 @@ quality, and this software does not estimate that.
 
 ### How close is this to a real robot?
 
-The robot model is idealised. It is not a 1:1 copy of a real robot, and the
-results do not show what a physical robot would score:
+The robot model is idealised and is not a 1:1 copy of a real robot. These
+results do not predict what a physical robot would score:
 
 * It is a 2D kinematic model, not a physics simulation.
 * It knows its position exactly. It has no sensors, no sensor noise and no
@@ -139,7 +140,7 @@ room. Our robot drives every path with speed and acceleration limits.
   Then it plans again and follows the new path exactly.
 
 Known limit: if X-ray switches on while the robot is already in the operating
-room, the robot stays there.
+room, the robot stays and continues its work.
 
 ## Build and run
 
@@ -185,7 +186,8 @@ python3 test/offline_mission_sim.py <path>/hospital_description/meshes/collision
 ```
 
 The second command checks a safety gate: the patient does not answer, so the
-robot must not start the scan.
+robot must not start the scan. The expected result is `ISSUES: ['GUIDE_CT']`,
+with `T1.SCN.start` among the failed milestones.
 
 `test/referee_negative_test.py` checks the referee itself. It sends a fake robot
 that jumps into a wall. The referee must report a jump and a collision.
@@ -199,7 +201,7 @@ and the sterile zone. Door hinge positions in
 [`config/doors.yaml`](config/doors.yaml) come from the official meshes. The
 trolley start pose comes from the official model.
 
-The scenario data in that file are **placeholders**: names, appointment,
+The scenario data in that file are placeholders: names, appointment,
 instruments, inventory and spoken lines. A team can keep its real competition
 values in a private file outside the repository:
 

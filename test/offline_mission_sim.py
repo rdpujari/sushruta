@@ -41,7 +41,7 @@ class _Goal:
     PHASE_QUEUED, PHASE_NAVIGATING, PHASE_EXECUTING, PHASE_DONE = 5, 6, 7, 8
 
 
-for mod in ['rclpy', 'rclpy.action', 'rclpy.callback_groups', 'rclpy.executors', 'rclpy.node',
+for mod in ['rclpy', 'rclpy.action', 'rclpy.callback_groups', 'rclpy.clock', 'rclpy.executors', 'rclpy.node',
             'rclpy.qos', 'ament_index_python', 'ament_index_python.packages', 'geometry_msgs',
             'geometry_msgs.msg', 'nav_msgs', 'nav_msgs.msg', 'std_msgs', 'std_msgs.msg', 'tf2_ros',
             'visualization_msgs', 'visualization_msgs.msg', 'hospital_interfaces',
