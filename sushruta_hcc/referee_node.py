@@ -207,10 +207,12 @@ class Referee(Node):
             self.mode = ev['mode']
         elif k == 'zone' and ev.get('zone') == 'sterile':
             self.sterile = bool(ev['active'])
+        # Times are taken on receipt with the monotonic clock, like the duration and the
+        # violations. The event's own 't' is wall-clock time, and the WSL wall clock drifts.
         elif k == 'milestone':
             self.run['milestones'][ev['id']] = dict(status=ev['status'], cap=ev['capability'],
                                                     note=ev.get('note', ''),
-                                                    t=round(ev['t'] - self.run['t0'], 1))
+                                                    t=round(time.monotonic() - self.run['t0m'], 1))
         elif k == 'reentry_cleaned':
             self.violation('reentry_cleaned_area', cells=ev.get('cells'))
         elif k == 'hc_outcome':
@@ -221,7 +223,7 @@ class Referee(Node):
         elif k == 'simulated_action':
             self.run['simulated'].append(ev.get('what'))
         elif k == 'say':
-            self.run['say'].append(round(ev['t'] - self.run['t0'], 1))
+            self.run['say'].append(round(time.monotonic() - self.run['t0m'], 1))
         elif k == 'mission_end':
             self.run.update(success=ev.get('success'), message=ev.get('message'),
                             duration=ev.get('duration'))
