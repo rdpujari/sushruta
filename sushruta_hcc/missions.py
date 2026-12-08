@@ -212,7 +212,13 @@ def collect_lab(r):
         raise MissionFailed('trolley not within reach')
     r.simulated('T2.LRG.control', 'MAN', 'couple to the trolley handle and check brakes released', 3.0)
     r.attach_trolley()
-    r.navigate(T['trolley_drop_robot_pose'], 'tow', 'laboratory with trolley (staff pathway)')
+    drop = T['trolley_drop_robot_pose']
+    lead = T.get('trolley_drop_lead', 0.0)
+    pre = (drop[0] - lead * math.cos(drop[2]), drop[1] - lead * math.sin(drop[2]))
+    r.navigate(pre if lead else drop, 'tow', 'laboratory with trolley (staff pathway)')
+    if lead:   # last stretch straight, so the trolley comes to rest on that line
+        r.drive_straight([r.dd.pose.xy(), tuple(drop[:2])], speed=0.15)
+        r.face(drop[2])
     r.milestone('T2.LRG.route', 'achieved', 'NAV',
                 'trolley towed through the route; doors via Hospital Controller')
     r.release_trolley()

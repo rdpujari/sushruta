@@ -25,8 +25,8 @@ import numpy as np
 import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseStamped, TransformStamped
-from nav_msgs.msg import OccupancyGrid, Path
+from geometry_msgs.msg import PoseStamped, TransformStamped, Twist
+from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup, ReentrantCallbackGroup
 from rclpy.clock import Clock, ClockType
@@ -72,6 +72,10 @@ class SushrutaRobot(Node):
         self.declare_parameter('doors_file', os.path.join(share, 'config', 'doors.yaml'))
         self.declare_parameter('mesh_dir', os.path.join(
             get_package_share_directory('hospital_description'), 'meshes', 'collision'))
+        # 'ideal': built-in motion model. 'gazebo': send /<id>/cmd_vel to a simulated
+        # (or real) base and take the pose from its odometry.
+        self.declare_parameter('backend', 'ideal')
+        self.backend = self.get_parameter('backend').value
         self.A = load_assumptions(self.get_parameter('assumptions_file').value)
         with open(self.get_parameter('doors_file').value, encoding='utf-8') as fh:
             door_cfg = yaml.safe_load(fh)['doors']
@@ -141,6 +145,13 @@ class SushrutaRobot(Node):
         self.create_subscription(PoseStamped, '/hospital/actors/patient/pose', self._on_patient,
                                  10, callback_group=self.cb)
         self.hc = HospitalController(self, self.cb, self.report, lambda: self.cancel_flag)
+        self.base_pose = None                # latest (x, y, yaw) from the base's odometry
+        if self.backend == 'gazebo':
+            self.dd.lag_tolerant = True
+            self.cmd_pub = self.create_publisher(Twist, f'/{self.rid}/cmd_vel', 10)
+            self.create_subscription(Odometry, f'/{self.rid}/ground_truth', self._on_odom, 10,
+                                     callback_group=self.cb)
+            self.get_logger().info(f'Backend: gazebo (/{self.rid}/cmd_vel, /{self.rid}/ground_truth)')
 
         dt = 1.0 / R['pose_rate']
         self.dt = dt
@@ -199,6 +210,27 @@ class SushrutaRobot(Node):
     def _on_patient(self, msg):
         self.patient_xy = (msg.pose.position.x, msg.pose.position.y)
 
+    def _on_odom(self, msg):
+        q = msg.pose.pose.orientation
+        yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        self.base_pose = (msg.pose.pose.position.x, msg.pose.pose.position.y, yaw)
+
+    def _drive_base(self):
+        """Gazebo backend: send this step's (v, w) command and take the pose from odometry."""
+        self.dd.apply_command(self.dt)
+        cmd = Twist()
+        cmd.linear.x, cmd.angular.z = float(self.dd.v), float(self.dd.w)
+        self.cmd_pub.publish(cmd)
+        if self.base_pose is not None:
+            x, y, yaw = self.base_pose
+            p = self.dd.pose
+            self.dd.odom += math.hypot(x - p.x, y - p.y)
+            p.x, p.y, p.yaw = x, y, yaw
+
+    def stop_base(self):
+        if self.backend == 'gazebo':
+            self.cmd_pub.publish(Twist())
+
     # ============================================================ simulation
     def _collides(self, x, y) -> bool:
         cx, cy = G.w2g(x, y)
@@ -230,7 +262,10 @@ class SushrutaRobot(Node):
                 self.safety_hit = True
                 self.safety_stops += 1
                 self.report('safety_stop', x=p.x, y=p.y)
-            self.dd.step(self.dt)
+            if self.backend == 'gazebo':
+                self._drive_base()
+            else:
+                self.dd.step(self.dt)
             self.trail.push(self.dd.pose.x, self.dd.pose.y)
             if self.trolley_attached:
                 self.trolley.step(self.trail, self.dt)
@@ -603,7 +638,7 @@ class SushrutaRobot(Node):
         with self.lock:
             self.trolley_attached = False
         self.report('object', what='trolley', action='released', x=self.trolley.pose.x,
-                    y=self.trolley.pose.y)
+                    y=self.trolley.pose.y, yaw=self.trolley.pose.yaw)
 
     def park(self):
         self.set_intent(f'{self.current_task}: returning to the parking position (staff pathway)')
@@ -697,6 +732,10 @@ def main():
         # On Ctrl-C both the terminal and ros2 launch send SIGINT. Ignore the
         # second one so cleanup finishes and the process exits with code 0.
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try:
+            node.stop_base()             # a base keeps its last velocity command
+        except Exception:                # context may already be shut down
+            pass
         node.destroy_node()
         rclpy.try_shutdown()
 

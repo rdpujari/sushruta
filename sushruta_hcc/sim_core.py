@@ -44,6 +44,11 @@ class DiffDrive:
     paused: bool = False
     odom: float = 0.0          # travelled distance (for trail followers)
     turn_thresh: float = 0.9   # heading error [rad] above which it turns in place
+    # A real or simulated base answers a command one or more steps late. Then an
+    # exact "turn by err/dt" overshoots and a 0.04 rad band makes it rock in place.
+    # lag_tolerant: proportional turning and a wider band (with hysteresis) to drive.
+    lag_tolerant: bool = False
+    driving: bool = False
 
     def set_path(self, pts, goal_yaw=None, speed=None, strict=False):
         self.turn_thresh = 0.04 if strict else 0.9
@@ -78,6 +83,17 @@ class DiffDrive:
         return G.path_length(pts)
 
     def step(self, dt: float):
+        """Ideal model: compute the command, then integrate it exactly."""
+        self.apply_command(dt)
+        self.pose.yaw = wrap(self.pose.yaw + self.w * dt)
+        self.pose.x += self.v * math.cos(self.pose.yaw) * dt
+        self.pose.y += self.v * math.sin(self.pose.yaw) * dt
+        self.odom += abs(self.v) * dt
+
+    def apply_command(self, dt: float):
+        """Pure pursuit + acceleration limit. Sets self.v and self.w (the command
+        for this step) without moving the pose. A real or simulated base takes
+        (v, w) as its velocity command; its odometry then updates the pose."""
         v_cmd, w_cmd = 0.0, 0.0
         if self.path and not self.paused:
             # advance the tracked index
@@ -86,15 +102,24 @@ class DiffDrive:
                 self.idx += 1
             gx, gy = self.path[-1]
             dist_goal = math.hypot(gx - self.pose.x, gy - self.pose.y)
-            if dist_goal > 0.06:
+            # below the smallest arrival tolerance (strict 0.05): no stuck band where
+            # the robot is too close to steer but too far to count as arrived
+            if dist_goal > 0.04:
                 tx, ty = self.path[self.idx]
                 ang = math.atan2(ty - self.pose.y, tx - self.pose.x)
                 err = wrap(ang - self.pose.yaw)
-                if abs(err) > self.turn_thresh:          # turn in place first
+                thresh = self.turn_thresh
+                if self.lag_tolerant:
+                    thresh = max(thresh, 0.25 if self.driving else 0.12)
+                if abs(err) > thresh:                    # turn in place first
+                    self.driving = False
                     v_cmd, w_cmd = 0.0, math.copysign(self.w_max, err)
-                    if abs(err) < self.w_max * dt * 1.5:
+                    if self.lag_tolerant:
+                        w_cmd = max(-self.w_max, min(self.w_max, 1.5 * err))
+                    elif abs(err) < self.w_max * dt * 1.5:
                         w_cmd = err / dt
                 else:
+                    self.driving = True
                     stop_v = math.sqrt(max(0.0, 2 * self.a_max * 0.8 * dist_goal))
                     v_cmd = min(self.speed_limit, stop_v) * max(0.2, math.cos(err))
                     w_cmd = max(-self.w_max, min(self.w_max, 2.5 * err))
@@ -107,10 +132,6 @@ class DiffDrive:
         dv = max(-self.a_max * dt, min(self.a_max * dt, v_cmd - self.v))
         self.v += dv
         self.w = w_cmd
-        self.pose.yaw = wrap(self.pose.yaw + self.w * dt)
-        self.pose.x += self.v * math.cos(self.pose.yaw) * dt
-        self.pose.y += self.v * math.sin(self.pose.yaw) * dt
-        self.odom += abs(self.v) * dt
 
 
 class Trail:

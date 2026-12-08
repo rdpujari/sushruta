@@ -191,6 +191,7 @@ def make_robot(mesh_dir):
     r.heard, r.safety_stops, r.safety_hit, r._occ_key = [], 0, False, None
     r.ms_log = []
     r.door_token = {}
+    r.backend, r.base_pose = 'ideal', None
     r.dt = 1.0 / R['pose_rate']
     r.last_viz = time.time() + 1e9
     r.hc = FakeHC(r, list(r.world.doors))

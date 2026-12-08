@@ -28,6 +28,7 @@ setup(
             'actors = sushruta_hcc.actors_node:main',
             'referee = sushruta_hcc.referee_node:main',
             'demo = sushruta_hcc.demo_node:main',
+            'gz_sync = sushruta_hcc.gz_sync_node:main',
         ],
     },
 )

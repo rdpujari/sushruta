@@ -67,8 +67,13 @@ task2:   # Clinical Object Transportation and Handling (order COLLECT_LAB)
   trolley_predock_pose: [14.05, 10.05, -1.5708]
   trolley_dock_pose: [14.05, 9.50, 0.0]     # robot east of the trolley, trolley trails behind
   hitch_length: 0.65
-  trolley_drop_robot_pose: [13.90, 2.55, 0.0]
-  analyser_pose: [12.90, 2.35, -1.5708]
+  # Lab drop: tow straight south to the counter for the last trolley_drop_lead m, so
+  # the trolley trails north and the strip along the counter stays free. Chosen by a
+  # search that keeps the analyser and the door reachable for any hitch angle within
+  # 0.25 rad and 5 cm of position error (test/lab_layout_check.py).
+  trolley_drop_robot_pose: [13.45, 2.35, -1.5708]
+  trolley_drop_lead: 0.75
+  analyser_pose: [12.85, 2.30, -1.5708]     # west of the drop: reachable with the trolley in the lab
   submit_analysis: true
 
 task3:   # Room Preparation and Cleaning (order CLEAN_OR)

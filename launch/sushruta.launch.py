@@ -19,7 +19,8 @@ import os
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription,
+                            OpaqueFunction)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -79,7 +80,8 @@ def _setup(context):
     # Read now: the bringup include below sets use_rviz:=false (for its own RViz),
     # and include arguments leak into this scope.
     use_rviz = IfCondition(LaunchConfiguration('use_rviz').perform(context))
-    seq =LaunchConfiguration('sequence').perform(context)
+    sim = LaunchConfiguration('sim').perform(context)
+    seq = LaunchConfiguration('sequence').perform(context)
     seq_list = yaml.safe_load(seq) if seq else None
     pkg = lambda p, *f: os.path.join(get_package_share_directory(p), *f)  # noqa: E731
 
@@ -97,7 +99,8 @@ def _setup(context):
             launch_arguments={'params_file': params_file,
                               'description_package': 'hospital_description'}.items(),
             condition=use_rviz),
-        Node(package='sushruta_hcc', executable='robot', name='sushruta_robot', output='screen'),
+        Node(package='sushruta_hcc', executable='robot', name='sushruta_robot', output='screen',
+             parameters=[{'backend': 'gazebo' if sim == 'gazebo' else 'ideal'}]),
         Node(package='sushruta_hcc', executable='actors', name='scenario_actors', output='screen',
              parameters=[{'patient': True, 'physician': True, 'operator': True, 'organiser': True}]),
         Node(package='sushruta_hcc', executable='referee', name='sushruta_referee', output='screen'),
@@ -105,7 +108,37 @@ def _setup(context):
              parameters=[{'robot_id': rid}] + ([{'sequence': seq_list}] if seq_list else []),
              condition=IfCondition(LaunchConfiguration('demo'))),
     ]
+    if sim == 'gazebo':
+        actions += _gazebo(context, rid, out_dir)
     return actions
+
+
+def _gazebo(context, rid, out_dir):
+    """Gazebo world from the official meshes + the bridge + door/trolley sync."""
+    from sushruta_hcc import gz_world
+    from sushruta_hcc.config import load_assumptions
+    share = get_package_share_directory('sushruta_hcc')
+    px, py, pyaw = load_assumptions(os.path.join(share, 'config', 'assumptions.yaml'))['robot']['parking']
+    world = os.path.join(out_dir, 'hospital_world.sdf')
+    gz_world.build(world, rid, (px, py, pyaw))
+    gui = LaunchConfiguration('gz_gui').perform(context).lower() == 'true'
+    cmd = ['gz', 'sim', '-r', world] if gui else ['gz', 'sim', '-r', '-s', '--headless-rendering', world]
+    bridge = [f'/{rid}/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+              f'/{rid}/ground_truth@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+              f'/{rid}/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+              f'/{rid}/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+              f'/{rid}/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
+              f'/{rid}/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
+              f'/{rid}/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+              f'/world/{gz_world.WORLD}/set_pose@ros_gz_interfaces/srv/SetEntityPose']
+    return [
+        ExecuteProcess(cmd=cmd, output='log'),
+        Node(package='ros_gz_bridge', executable='parameter_bridge', name='gz_bridge',
+             arguments=bridge, output='log'),
+        # also publishes the static laser and camera frames
+        Node(package='sushruta_hcc', executable='gz_sync', name='gz_sync', output='screen',
+             parameters=[{'robot_id': rid}]),
+    ]
 
 
 def generate_launch_description():
@@ -115,5 +148,9 @@ def generate_launch_description():
                               description='Run the demo runner (dispatches the orders).'),
         DeclareLaunchArgument('sequence', default_value='',
                               description="Orders for the demo, e.g. \"['GUIDE_CT','CLEAN_OR']\"."),
+        DeclareLaunchArgument('sim', default_value='ideal',
+                              description="'ideal' (built-in motion model) or 'gazebo'."),
+        DeclareLaunchArgument('gz_gui', default_value='false',
+                              description='With sim:=gazebo, also open the Gazebo window.'),
         OpaqueFunction(function=_setup),
     ])
