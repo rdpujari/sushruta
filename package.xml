@@ -3,10 +3,10 @@
 <package format="3">
   <name>sushruta_hcc</name>
   <version>0.1.0</version>
-  <description>Team Sushruta (FAU Erlangen-Nuernberg): autonomous mission robot for the
+  <description>Sushruta: autonomous mission robot for the
     Healthcare Challenge Hospital Controller - planning, door/CT/lab/OR operation,
     scenario actors and a rule-check referee.</description>
-  <maintainer email="rohit.pujari@fau.de">Rohit Pujari</maintainer>
+  <maintainer email="20535140+rdpujari@users.noreply.github.com">Rohit Pujari</maintainer>
   <license>GPL-3.0-or-later</license>
 
   <exec_depend>rclpy</exec_depend>

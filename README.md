@@ -1,7 +1,7 @@
 # sushruta_hcc
 
-Team Sushruta (FAU Erlangen-Nürnberg) built this ROS 2 Jazzy package for the
-Healthcare Challenge. A mobile robot does all four tasks and the final. It works
+Sushruta is a ROS 2 Jazzy package for the Healthcare Challenge at RoboCup 2027,
+written by Rohit Pujari. A mobile robot does all four tasks and the final. It works
 against the official
 [Hospital Controller](https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER)
 software, without hardware.
@@ -12,17 +12,17 @@ do not endorse or maintain it.
 ## Results
 
 One run of all five orders against the official Hospital Controller, with the
-placeholder scenario in this repository (7 December 2026):
+placeholder scenario in this repository (8 December 2026):
 
 | Order | Result | Milestones achieved / simulated / failed | Time | Distance | Rule violations |
 |---|---|---|---|---|---|
-| `GUIDE_CT` | success | 17 / 1 / 0 | 192 s | 26.9 m | 0 |
-| `COLLECT_LAB` | success | 4 / 6 / 0 | 117 s | 19.1 m | 0 |
-| `CLEAN_OR` | success | 2 / 5 / 0 | 234 s | 44.7 m | 0 |
-| `SURGICAL_ASSIST` | success | 6 / 11 / 0 | 208 s | 53.2 m | 0 |
-| `HEART_ATTACK` | success | 16 / 12 / 0 (1 skipped) | 593 s | 99.6 m | 0 |
+| `GUIDE_CT` | success | 17 / 1 / 0 | 184 s | 26.9 m | 0 |
+| `COLLECT_LAB` | success | 4 / 6 / 0 | 109 s | 19.1 m | 0 |
+| `CLEAN_OR` | success | 2 / 5 / 0 | 218 s | 44.7 m | 0 |
+| `SURGICAL_ASSIST` | success | 6 / 11 / 0 | 192 s | 53.2 m | 0 |
+| `HEART_ATTACK` | success | 16 / 12 / 0 (1 skipped) | 553 s | 99.6 m | 0 |
 
-The robot published its pose at 17.8 to 20 Hz and its intent at 1.0 to 1.6 Hz.
+The robot published its pose at 18.0 to 20.2 Hz and its intent at 1.0 to 1.6 Hz.
 In the final, the X-ray came on before the robot entered the operating room. The
 robot waited outside until the X-ray was off. The full referee
 reports are in [`docs/example_reports/`](docs/example_reports/).

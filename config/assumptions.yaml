@@ -1,7 +1,7 @@
 # =============================================================================
 #  ASSUMPTIONS - values the organisers have not published.
 #
-#  Everything below is a placeholder chosen by team Sushruta so the software
+#  Everything below is a placeholder chosen for Sushruta so the software
 #  can run end to end. Replace the values when the real ones are known; no
 #  code change is needed.
 #  All coordinates: `world` frame of the official hospital_description model [m].

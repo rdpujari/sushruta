@@ -16,7 +16,12 @@ LP=$!
 # stop once the demo runner has printed its summary
 while kill -0 $LP 2>/dev/null; do
   if grep -q "Reports: ~/hcc_reports" ~/hcc_reports/last_run.log 2>/dev/null; then
-    sleep 3; pkill -INT -f "ros2 launch sushruta_hcc" || true; break
+    sleep 3; pkill -INT -f "ros2 launch sushruta_hcc" || true
+    # ros2 launch sometimes hangs at exit after all nodes have stopped;
+    # a second SIGINT ends it
+    for _ in $(seq 1 20); do pgrep -f "ros2 launch sushruta_hcc" >/dev/null || break; sleep 1; done
+    pkill -INT -f "ros2 launch sushruta_hcc" || true
+    break
   fi
   sleep 5
 done

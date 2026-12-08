@@ -18,8 +18,8 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='Rohit Pujari',
-    maintainer_email='rohit.pujari@fau.de',
-    description='Team Sushruta mission robot for the Healthcare Challenge Hospital Controller',
+    maintainer_email='20535140+rdpujari@users.noreply.github.com',
+    description='Sushruta mission robot for the Healthcare Challenge Hospital Controller',
     license='GPL-3.0-or-later',
     tests_require=['pytest'],
     entry_points={
