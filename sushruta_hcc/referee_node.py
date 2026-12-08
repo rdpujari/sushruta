@@ -296,7 +296,10 @@ class Referee(Node):
                   for v in run['violations']]
         else:
             L.append('No violations detected (collision, teleport, X-ray, sterile zone, pathways, '
-                     'cleaned-area re-entry, interface rates, Hospital Controller outcomes).')
+                     'cleaned-area re-entry, ' + ('interface rates, ' if self.limits else '') +
+                     'Hospital Controller outcomes).')
+            if not self.limits:
+                L.append('Interface rates are reported above but not checked: no limits are configured.')
         if score:
             L += ['', '## Self-assessed core score', '',
                   '| sub-task | weight | milestones | achieved | simulated | q strict | q projected |',

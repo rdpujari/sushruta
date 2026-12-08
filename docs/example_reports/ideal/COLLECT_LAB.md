@@ -26,4 +26,5 @@
 
 ## Rule checks
 
-No violations detected (collision, teleport, X-ray, sterile zone, pathways, cleaned-area re-entry, interface rates, Hospital Controller outcomes).
+No violations detected (collision, teleport, X-ray, sterile zone, pathways, cleaned-area re-entry, Hospital Controller outcomes).
+Interface rates are reported above but not checked: no limits are configured.
