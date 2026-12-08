@@ -1,0 +1,16 @@
+# Rulebook-derived data belong in ~/.config/sushruta_hcc/, never in this tree
+*private*.yaml
+# Licensed arena model and rulebook must never be added
+*.glb
+*.pdf
+__pycache__/
+*.pyc
+build/
+install/
+log/
+*.stl
+*.dae
+*.obj
+hcc_reports/
+hospital_logs/
+*.log

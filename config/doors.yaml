@@ -1,0 +1,21 @@
+# Door kinematics of the official Hospital Controller arena.
+# Values are taken from hospital_description/urdf/hospital.urdf.xacro and
+# hospital_arena/src/joint_bridge_node.cpp (GPL-3.0-or-later, Siemens Healthineers).
+#
+# Swing doors: the collision mesh is baked OPEN (joint q = 0). The CLOSED pose
+#   is the mesh rotated about the hinge (z axis) by `closed_angle` [rad].
+# Sliding doors: the mesh is baked half-open. `closed_offset` shifts it to the
+#   CLOSED pose; `open_travel` is the travel along `axis` to fully open.
+doors:
+  clinical_corridor_3: {type: swing, mesh: Hallway_3,        hinge: [7.65,    6.3142],  closed_angle: -1.5708}
+  clinical_corridor_2: {type: swing, mesh: Hallway_2,        hinge: [10.45,   11.6583], closed_angle: -1.5708}
+  clinical_corridor_1: {type: swing, mesh: Hallway_1,        hinge: [10.45,   4.0202],  closed_angle: 1.5708}
+  phlebotomy_room:     {type: swing, mesh: Examination_Room, hinge: [14.5752, 8.85],    closed_angle: 1.5708}
+  changing_room:       {type: swing, mesh: Changing_Room,    hinge: [10.8084, 8.85],    closed_angle: -1.5708}
+  intervention_or_2:   {type: swing, mesh: Operating_Room_2, hinge: [1.3405,  5.7],     closed_angle: 1.5708}
+  scanning_room_2:     {type: swing, mesh: CT_2,             hinge: [1.3405,  7.85],    closed_angle: -1.5708}
+  laboratory:          {type: swing, mesh: Laboratory,       hinge: [12.0201, 3.65],    closed_angle: 1.5708}
+  entry_l:             {type: swing, mesh: Entry_L,          hinge: [15.0,    5.4577],  closed_angle: 1.5708}
+  entry_r:             {type: swing, mesh: Entry_R,          hinge: [15.0,    7.3877],  closed_angle: -1.5708}
+  intervention_or_1:   {type: slide, mesh: Operating_Room_1, axis: [0.0, -1.0], closed_offset: [0.0, 0.6375],   open_travel: 1.2588}
+  scanning_room_1:     {type: slide, mesh: Ct_1,             axis: [0.0, 1.0],  closed_offset: [0.0, -0.85001], open_travel: 1.71951}

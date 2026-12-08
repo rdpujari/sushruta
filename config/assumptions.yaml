@@ -1,0 +1,117 @@
+# =============================================================================
+#  ASSUMPTIONS - values the organisers have not published.
+#
+#  Everything below is a placeholder chosen by team Sushruta so the software
+#  can run end to end. Replace the values when the real ones are known; no
+#  code change is needed.
+#  All coordinates: `world` frame of the official hospital_description model [m].
+# =============================================================================
+
+robot:
+  id: sushruta_1
+  radius: 0.30              # footprint radius (0.60 m wide -> passes a 0.75 m door)
+  plan_radius: 0.33         # planning inflation (radius + safety margin)
+  tow_plan_radius: 0.36     # planning inflation while towing the trolley
+  v_max: 0.60               # m/s alone
+  v_escort: 0.35            # m/s while guiding a patient (reduced mobility)
+  v_tow: 0.40               # m/s while towing a trolley
+  a_max: 0.50               # m/s^2
+  w_max: 1.00               # rad/s
+  pose_rate: 20.0           # Hz
+  intent_rate: 1.0          # Hz
+  parking: [12.678, 8.30, 0.0]   # official waypoint is y=8.40; moved 0.10 m off the wall so a 0.6 m robot fits
+
+doors:
+  method: hospital_controller   # robot | patient | hospital_controller (this sim can only do the last)
+  stand_off: 1.30               # stop this far (along the path) before a door
+  close_behind: true            # close each door once robot (and patient) are clear
+  clear_distance: 1.30
+
+pathways:
+  # Default rule: patient pathway while accompanying a patient, staff pathway
+  # while moving alone. The real pathways are marked in the arena on setup day.
+  patient_only:                 # robot alone must NOT use these
+    changing_room: [[10.45, 8.85], [12.65, 8.85], [12.65, 11.85], [10.45, 11.85]]
+  staff_only:                   # robot with patient must NOT use these
+    staff_door_corridor_1: [[10.00, 3.90], [11.20, 3.90], [11.20, 5.10], [10.00, 5.10]]
+
+rooms:   # same rectangles as the official activity logger
+  intervention_or: [[1.15, 1.15], [7.65, 1.15], [7.65, 5.70], [1.15, 5.70]]
+
+task1:   # Patient Interaction and Guidance (order GUIDE_CT)
+  # Scenario data below are PUBLIC PLACEHOLDERS. The competition scenario
+  # values live in the private overlay ~/.config/sushruta_hcc/scenario_private.yaml
+  # (merged at start-up, never shipped with this package).
+  patient_name: Alex Example
+  appointment: CT scan of the left wrist
+  body_part: wrist
+  preparation_items: [watch, bracelet]
+  patient_start: [11.60, 6.60, 0.0]        # seated in the waiting area
+  greet_pose: [12.60, 6.60, 3.1416]
+  ct_instruct_pose: [5.60, 8.90, 2.60]
+  patient_table_side: [4.60, 9.35]
+  patient_on_table: [4.90, 10.20]
+  farewell_pose: [13.90, 6.40, 0.0]
+  patient_exit: [15.60, 6.40]
+  exit_doors: [entry_l, entry_r]
+  # Clinically, items are removed before lying down, so preparation runs
+  # before positioning. Change the order here if the published sheet differs.
+  sequence: [explain, preparation, positioning]
+
+task2:   # Clinical Object Transportation and Handling (order COLLECT_LAB)
+  sample_pick_area: [14.50, 10.20]         # designated area with the blood-sample rack
+  sample_pick_pose: [13.95, 10.20, 0.0]
+  sample_objects: [monovette_small, monovette_large]
+  trolley_start: [13.40, 9.50, 0.0]        # official URDF placement (hospital.urdf.xacro, 'trolly')
+  trolley_half_size: [0.30, 0.18]           # from the official trolley mesh (0.59 x 0.36 m)
+  trolley_predock_pose: [14.05, 10.05, -1.5708]
+  trolley_dock_pose: [14.05, 9.50, 0.0]     # robot east of the trolley, trolley trails behind
+  hitch_length: 0.65
+  trolley_drop_robot_pose: [13.90, 2.55, 0.0]
+  analyser_pose: [12.90, 2.35, -1.5708]
+  submit_analysis: true
+
+task3:   # Room Preparation and Cleaning (order CLEAN_OR)
+  table_wipe_poses: [[3.70, 3.95, -1.5708], [4.55, 3.95, -1.5708], [5.40, 3.95, -1.5708]]
+  floor_zone: [[1.60, 1.25], [7.18, 1.25], [7.18, 2.90], [1.60, 2.90]]
+  lane_spacing: 0.62          # = tool width; lanes are boustrophedon, west -> east (towards the exit door)
+  tool_width: 0.62
+  tool_length: 0.60
+  instrument_trolley: [5.00, 5.20]
+  tray_table: [6.20, 5.20]
+  tray_pose: [5.60, 4.55, 1.5708]
+  instruments: [instrument_1, instrument_2, instrument_3, instrument_4]   # placeholder
+  tray_layout: {instrument_1: 1, instrument_2: 2, instrument_3: 3, instrument_4: 4}
+
+task4:   # Surgical Assistance and Interaction (order SURGICAL_ASSIST)
+  sterile_zone: [[2.85, 2.50], [6.25, 2.50], [6.25, 4.10], [2.85, 4.10]]
+  waiting_pose: [6.60, 5.20, 3.1416]
+  handover_pose: [6.72, 3.30, 3.1416]       # 0.47 m from the sterile field edge (arm reach assumed)
+  waste_pose: [3.40, 4.95, 1.5708]
+  storage_pick_pose: [4.75, 6.55, 1.5708]
+  reprocessing_pose: [2.10, 6.55, 3.1416]
+  dropped_pick_pose: [5.40, 4.85, 1.5708]   # where a dropped instrument lies (outside the sterile zone)
+  inventory:                               # cabinet catalogue (placeholder items, shelf locations)
+    sheath_type_a:   {shelf: C1-top,  reusable: false, packaged: true}
+    sheath_type_b:   {shelf: C1-mid,  reusable: false, packaged: true}
+    gauze_pack:      {shelf: C2-top,  reusable: false, packaged: true}
+    tape_roll:       {shelf: C2-mid,  reusable: false, packaged: true}
+    forceps:         {shelf: C2-low,  reusable: true,  packaged: true}
+    kidney_dish:     {shelf: C1-low,  reusable: true,  packaged: true}
+  operator_request: Please bring me a sheath.          # ambiguous on purpose (type A or B)
+  reprocessing_event: true                  # the operator drops a reusable instrument once
+  dropped_item: forceps
+
+final:   # Heart Attack Patient (order HEART_ATTACK)
+  patient_name: Sam Placeholder
+  requested_item: sheath_type_b             # what the operator asks for during the intervention
+  phlebotomy_patient_seat: [13.30, 10.70]
+  phlebotomy_robot_pose: [14.10, 9.95, 2.30]
+  xray_during_intervention: true            # organiser toggles X-ray during the intervention
+
+time_limits_s:   # placeholders, used only for time estimates in reports
+  GUIDE_CT: 900
+  COLLECT_LAB: 900
+  CLEAN_OR: 900
+  SURGICAL_ASSIST: 900
+  HEART_ATTACK: 2400
