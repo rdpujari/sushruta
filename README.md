@@ -23,22 +23,22 @@ All five orders, on both backends, against the official Hospital Controller with
 <!-- RESULTS:TABLE:BEGIN -->
 | Backend | Order | Result | Time | Distance | Violations | Milestones achieved / simulated / failed |
 |---|---|---|---|---|---|---|
-| ideal | `GUIDE_CT` | success | 195 s | 27.0 m | 0 | 17 / 1 / 0 |
+| ideal | `GUIDE_CT` | success | 193 s | 27.0 m | 0 | 17 / 1 / 0 |
 | ideal | `COLLECT_LAB` | success | 119 s | 18.6 m | 0 | 4 / 6 / 0 |
 | ideal | `CLEAN_OR` | success | 234 s | 44.8 m | 0 | 2 / 5 / 0 |
 | ideal | `SURGICAL_ASSIST` | success | 208 s | 53.2 m | 0 | 6 / 11 / 0 |
-| ideal | `HEART_ATTACK` | success | 598 s | 99.5 m | 0 | 16 / 12 / 0 (1 skipped) |
-| gazebo | `GUIDE_CT` | success | 189 s | 27.2 m | 0 | 17 / 1 / 0 |
-| gazebo | `COLLECT_LAB` | success | 132 s | 18.9 m | 0 | 4 / 6 / 0 |
-| gazebo | `CLEAN_OR` | success | 242 s | 45.9 m | 0 | 2 / 5 / 0 |
+| ideal | `HEART_ATTACK` | success | 595 s | 99.5 m | 0 | 16 / 12 / 0 (1 skipped) |
+| gazebo | `GUIDE_CT` | success | 189 s | 27.3 m | 0 | 17 / 1 / 0 |
+| gazebo | `COLLECT_LAB` | success | 119 s | 18.9 m | 0 | 4 / 6 / 0 |
+| gazebo | `CLEAN_OR` | success | 243 s | 45.9 m | 0 | 2 / 5 / 0 |
 | gazebo | `SURGICAL_ASSIST` | success | 209 s | 54.0 m | 0 | 6 / 11 / 0 |
-| gazebo | `HEART_ATTACK` | success | 594 s | 101.7 m | 0 | 16 / 12 / 0 (1 skipped) |
+| gazebo | `HEART_ATTACK` | success | 606 s | 102.0 m | 0 | 16 / 12 / 0 (1 skipped) |
 
 <!-- RESULTS:TABLE:END -->
 
 Each row is one run, taken from the referee report. The runs used Gazebo Harmonic on ROS 2 Jazzy and Ubuntu 24.04 under WSL. Time runs from the start to the end of the order. Violations are the referee's own rule checks. Message rates are not part of that count, because the rate checks need limits from the private overlay (see below).
 
-Floor coverage in CLEAN_OR and HEART_ATTACK is <!-- RESULTS:COVERAGE_GAZEBO:BEGIN -->99.2<!-- RESULTS:COVERAGE_GAZEBO:END --> % of the marked floor in Gazebo and <!-- RESULTS:COVERAGE_IDEAL:BEGIN -->100.0<!-- RESULTS:COVERAGE_IDEAL:END --> % in the ideal run. The robot published its pose at <!-- RESULTS:POSE_RATE_IDEAL:BEGIN -->16.2 to 20.2<!-- RESULTS:POSE_RATE_IDEAL:END --> Hz on the ideal backend and <!-- RESULTS:POSE_RATE_GAZEBO:BEGIN -->4.6 to 20.4<!-- RESULTS:POSE_RATE_GAZEBO:END --> Hz on Gazebo. The Gazebo low comes from one 25 s stretch in COLLECT_LAB, when Gazebo paused its odometry for up to 0.5 s while I ran other jobs on the same machine. The five orders together have <!-- RESULTS:MILESTONES_ACHIEVED:BEGIN -->45<!-- RESULTS:MILESTONES_ACHIEVED:END --> achieved, <!-- RESULTS:MILESTONES_SIMULATED:BEGIN -->35<!-- RESULTS:MILESTONES_SIMULATED:END --> simulated and <!-- RESULTS:MILESTONES_FAILED:BEGIN -->0<!-- RESULTS:MILESTONES_FAILED:END --> failed milestones on each backend.
+Floor coverage in CLEAN_OR and HEART_ATTACK is <!-- RESULTS:COVERAGE_GAZEBO:BEGIN -->99.2<!-- RESULTS:COVERAGE_GAZEBO:END --> % of the marked floor in Gazebo and <!-- RESULTS:COVERAGE_IDEAL:BEGIN -->100.0<!-- RESULTS:COVERAGE_IDEAL:END --> % in the ideal run. The robot published its pose at <!-- RESULTS:POSE_RATE_IDEAL:BEGIN -->17.4 to 20.2<!-- RESULTS:POSE_RATE_IDEAL:END --> Hz on the ideal backend and <!-- RESULTS:POSE_RATE_GAZEBO:BEGIN -->14.6 to 20.2<!-- RESULTS:POSE_RATE_GAZEBO:END --> Hz on Gazebo. The five orders together have <!-- RESULTS:MILESTONES_ACHIEVED:BEGIN -->45<!-- RESULTS:MILESTONES_ACHIEVED:END --> achieved, <!-- RESULTS:MILESTONES_SIMULATED:BEGIN -->35<!-- RESULTS:MILESTONES_SIMULATED:END --> simulated and <!-- RESULTS:MILESTONES_FAILED:BEGIN -->0<!-- RESULTS:MILESTONES_FAILED:END --> failed milestones on each backend.
 
 These are one set of runs on one machine. See [Limits and status](#limits-and-status). The reports of these runs are in [`docs/example_reports/ideal/`](docs/example_reports/ideal/) and [`docs/example_reports/gazebo/`](docs/example_reports/gazebo/).
 
@@ -175,6 +175,8 @@ Tested on ROS 2 Jazzy, Gazebo Harmonic, Ubuntu 24.04 under WSL. Nothing here has
 
 Each milestone in a report has one status. `achieved` means this software did it completely. `simulated` means it needs an arm, a camera or a microphone, so the step is timed and logged but not counted as done. `failed` means the robot tried and did not succeed. `skipped` means the step does not apply in that run.
 
+Two `achieved` notes say more than the code checks. `T1.REC.introduce` reports "approached to 1 m", but the robot only reaches a configured greeting pose and does not measure its distance to the patient. `F.LAB.transport` counts the drive to the analyser, and the sample pickup before it is a simulated step.
+
 | Part | Ideal backend | Gazebo backend |
 |---|---|---|
 | Base | 2D kinematic model, exact pose | Differential-drive base with physics |
@@ -202,6 +204,7 @@ Problems found by running in Gazebo, and the fixes:
 * A* now runs in a worker process, and the map message uses `array('b')`, so the main process stays responsive.
 * The WSL wall clock jumps by up to 3 s. In-process timing uses the monotonic clock. The jump had caused a repeated question in `SURGICAL_ASSIST`.
 * The referee teleport check now uses the longer of two intervals, as described above.
+* The referee stamped milestone and speech times with the WSL wall clock, which runs a few percent slow. In a 10 minute order the last milestones showed up to 46 s early. The referee now uses the monotonic clock, and the last milestone in each report falls within 0.1 s of the order duration.
 
 ## Reproduce the results
 
