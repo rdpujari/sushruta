@@ -1,52 +1,50 @@
 # sushruta_hcc
 
-Sushruta is a ROS 2 Jazzy package for the Healthcare Challenge at RoboCup 2027,
-written by Rohit Pujari. A mobile robot does all four tasks and the final. It works
-against the official
-[Hospital Controller](https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER)
-software, without hardware.
+A ROS 2 Jazzy package that runs the five Healthcare Challenge orders of RoboCup 2027 against the unmodified official Hospital Controller, in an ideal 2D model or in Gazebo Harmonic. The launch file passes the official parameters with our robot id added and the official example robot off.
 
-This is an independent student project. The organisers and Siemens Healthineers
-do not endorse or maintain it.
+![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)
+![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420)
+
+![Floor plan with the recorded Gazebo route of each order](docs/media/routes.svg)
+
+Recorded Gazebo route of each order on the floor plan, built from the official collision meshes. Every route starts and ends at the parking spot.
+
+I am Rohit Pujari, a solo developer. I am looking for a RoboCup 2027 Healthcare Challenge team that has a physical robot. Contact is through GitHub only. The [project website](https://sushruta-robotics.vercel.app) has more.
+
+This is an independent student project. The organisers and Siemens Healthineers do not endorse or maintain it.
+
+Contents: [Results](#results), [What it does](#what-it-does), [Quick start](#quick-start), [How it works](#how-it-works), [Limits and status](#limits-and-status), [Reproduce the results](#reproduce-the-results).
 
 ## Results
 
-One run of all five orders against the official Hospital Controller, with the
-placeholder scenario in this repository (8 December 2026):
+All five orders, on both backends, against the official Hospital Controller with the placeholder scenario in this repository. Run date: <!-- RESULTS:RUNDATE:BEGIN -->8 December 2026<!-- RESULTS:RUNDATE:END -->.
 
-| Order | Result | Milestones achieved / simulated / failed | Time | Distance | Rule violations |
-|---|---|---|---|---|---|
-| `GUIDE_CT` | success | 17 / 1 / 0 | 184 s | 26.9 m | 0 |
-| `COLLECT_LAB` | success | 4 / 6 / 0 | 109 s | 19.1 m | 0 |
-| `CLEAN_OR` | success | 2 / 5 / 0 | 218 s | 44.7 m | 0 |
-| `SURGICAL_ASSIST` | success | 6 / 11 / 0 | 192 s | 53.2 m | 0 |
-| `HEART_ATTACK` | success | 16 / 12 / 0 (1 skipped) | 553 s | 99.6 m | 0 |
+<!-- RESULTS:TABLE:BEGIN -->
+| Backend | Order | Result | Time | Distance | Violations | Milestones achieved / simulated / failed |
+|---|---|---|---|---|---|---|
+| ideal | `GUIDE_CT` | success | 195 s | 27.0 m | 0 | 17 / 1 / 0 |
+| ideal | `COLLECT_LAB` | success | 119 s | 18.6 m | 0 | 4 / 6 / 0 |
+| ideal | `CLEAN_OR` | success | 234 s | 44.8 m | 0 | 2 / 5 / 0 |
+| ideal | `SURGICAL_ASSIST` | success | 208 s | 53.2 m | 0 | 6 / 11 / 0 |
+| ideal | `HEART_ATTACK` | success | 598 s | 99.5 m | 0 | 16 / 12 / 0 (1 skipped) |
+| gazebo | `GUIDE_CT` | success | 189 s | 27.2 m | 0 | 17 / 1 / 0 |
+| gazebo | `COLLECT_LAB` | success | 132 s | 18.9 m | 0 | 4 / 6 / 0 |
+| gazebo | `CLEAN_OR` | success | 242 s | 45.9 m | 0 | 2 / 5 / 0 |
+| gazebo | `SURGICAL_ASSIST` | success | 209 s | 54.0 m | 0 | 6 / 11 / 0 |
+| gazebo | `HEART_ATTACK` | success | 594 s | 101.7 m | 0 | 16 / 12 / 0 (1 skipped) |
 
-The robot published its pose at 18.0 to 20.2 Hz and its intent at 1.0 to 1.6 Hz.
-In the final, the X-ray came on before the robot entered the operating room. The
-robot waited outside until the X-ray was off. The full referee
-reports are in [`docs/example_reports/`](docs/example_reports/).
+<!-- RESULTS:TABLE:END -->
 
-"Simulated" milestones need an arm, a camera or a microphone, which this
-simulation does not have. See
-[What is real and what is simulated](#what-is-real-and-what-is-simulated).
+Each row is one run, taken from the referee report. The runs used Gazebo Harmonic on ROS 2 Jazzy and Ubuntu 24.04 under WSL. Time runs from the start to the end of the order. Violations are the referee's own rule checks. Message rates are not part of that count, because the rate checks need limits from the private overlay (see below).
 
-## What the robot does
+Floor coverage in CLEAN_OR and HEART_ATTACK is <!-- RESULTS:COVERAGE_GAZEBO:BEGIN -->99.2<!-- RESULTS:COVERAGE_GAZEBO:END --> % of the marked floor in Gazebo and <!-- RESULTS:COVERAGE_IDEAL:BEGIN -->100.0<!-- RESULTS:COVERAGE_IDEAL:END --> % in the ideal run. The robot published its pose at <!-- RESULTS:POSE_RATE_IDEAL:BEGIN -->16.2 to 20.2<!-- RESULTS:POSE_RATE_IDEAL:END --> Hz on the ideal backend and <!-- RESULTS:POSE_RATE_GAZEBO:BEGIN -->4.6 to 20.4<!-- RESULTS:POSE_RATE_GAZEBO:END --> Hz on Gazebo. The Gazebo low comes from one 25 s stretch in COLLECT_LAB, when Gazebo paused its odometry for up to 0.5 s while I ran other jobs on the same machine. The five orders together have <!-- RESULTS:MILESTONES_ACHIEVED:BEGIN -->45<!-- RESULTS:MILESTONES_ACHIEVED:END --> achieved, <!-- RESULTS:MILESTONES_SIMULATED:BEGIN -->35<!-- RESULTS:MILESTONES_SIMULATED:END --> simulated and <!-- RESULTS:MILESTONES_FAILED:BEGIN -->0<!-- RESULTS:MILESTONES_FAILED:END --> failed milestones on each backend.
 
-The robot accepts the five official orders on the `ExecuteTask` action:
+These are one set of runs on one machine. See [Limits and status](#limits-and-status). The reports of these runs are in [`docs/example_reports/ideal/`](docs/example_reports/ideal/) and [`docs/example_reports/gazebo/`](docs/example_reports/gazebo/).
 
-| Order | Competition task |
-|---|---|
-| `GUIDE_CT` | Task 1: meet a patient and guide them to the CT scan |
-| `COLLECT_LAB` | Task 2: collect blood samples and tow a trolley to the lab |
-| `CLEAN_OR` | Task 3: clean the operating room and set out the instruments |
-| `SURGICAL_ASSIST` | Task 4: bring an item to the surgeon and handle the waste |
-| `HEART_ATTACK` | Final: one heart-attack patient, all phases in one run |
+## What it does
 
-There is no dedicated order for Task 2. `COLLECT_LAB` has the same workflow, so
-the robot uses it.
-
-## How it fits together
+The robot node serves the official `ExecuteTask` action. The official RViz panel can send orders to it, and the official activity logger records the rooms it visits. The official example robot is switched off.
 
 ```mermaid
 flowchart LR
@@ -60,6 +58,7 @@ flowchart LR
     ACT["actors<br/>patient, staff, X-ray switch"]
     REF["referee<br/>rule checks, reports"]
     DEMO["demo<br/>dispatches orders"]
+    GZ["gz_sync<br/>doors and trolley in Gazebo"]
   end
   PANEL -- ExecuteTask --> ROBOT
   DEMO -- ExecuteTask --> ROBOT
@@ -67,161 +66,202 @@ flowchart LR
   HC -- "door and room states" --> ROBOT
   ROBOT -- "/say" --> ACT
   ACT -- "/hear" --> ROBOT
-  ROBOT -- "pose 20 Hz, intent 1 Hz" --> REF
+  ROBOT -- "pose, intent" --> REF
   ROBOT -- pose --> LOG
   HC -- states --> REF
+  HC -- door states --> GZ
+  ROBOT -- "trolley pose" --> GZ
+  DEMO -- "X-ray, cleanliness, task events" --> HC
+  ACT -- "X-ray, cleanliness, task events" --> HC
 ```
 
-The official example robot is switched off (`use_robots:=false`). Our robot,
-`sushruta_1`, uses the same interfaces. The official RViz panel can send orders to
-it, and the official activity logger records the rooms it visits.
+* `robot` plans paths on a map built from the official meshes, drives, and calls the Hospital Controller.
+* `actors` plays the patient, the staff and the organiser. They react only to `/say` and answer on `/hear`. A human can answer on `/hear`, for example `ros2 topic pub --once /hospital/sushruta_1/hear std_msgs/String "data: 'operator|Type B'"`. The launch file starts all four scripted roles. To disable one, set the `actors` parameter `patient`, `physician`, `operator` or `organiser` to false.
+* `referee` checks the rules independently of the robot and writes one report per order.
 
-| Node | Job |
+The five orders:
+
+| Order | Task |
 |---|---|
-| `robot` | Runs the mission server `/hospital/sushruta_1/ward/execute_task`. It plans paths, drives, and calls the Hospital Controller. |
-| `actors` | Plays the patient, the staff and the organiser who switches the X-ray. They react only to what the robot says on `/say` and answer on `/hear`. A human can take any role with `ros2 topic pub`. |
-| `referee` | Checks the rules independently of the robot. It writes a report for each order to `~/hcc_reports/`. |
-| `demo` | Plays the organiser. It resets the operating room, sends the orders and starts the recording. |
+| `GUIDE_CT` | Task 1: meet a patient and guide them to the CT scan |
+| `COLLECT_LAB` | Task 2: collect blood samples and tow a trolley to the lab |
+| `CLEAN_OR` | Task 3: clean the operating room and set out the instruments |
+| `SURGICAL_ASSIST` | Task 4: bring an item to the surgeon and handle the waste |
+| `HEART_ATTACK` | Final: one heart-attack patient, all phases in one run |
 
-## What is real and what is simulated
+The robot has no separate order for Task 2 and uses `COLLECT_LAB`, which has the same workflow.
 
-Each milestone in a report has one status:
+## Quick start
 
-| Status | Meaning | Examples |
-|---|---|---|
-| achieved | This software did it completely. | Path planning on the official map. Doors, CT, lab and operating room through the Hospital Controller. Dialogue decisions. Parking. |
-| simulated | It needs an arm, a camera or a microphone. This simulation has none, so the step is timed and logged but not counted as done. | Grasping tubes and instruments. Wiping contact. Opening a sterile pouch. Detecting the patient with a camera. Speech: dialogue goes as text on `/say` and `/hear`. |
-| failed | The robot tried and did not succeed. | |
-| skipped | The step does not apply in this run. It is not scored. | |
+| Requirement | Version |
+|---|---|
+| OS | Ubuntu 24.04 (tested under WSL) |
+| ROS | ROS 2 Jazzy |
+| Gazebo | Gazebo Harmonic, only for `sim:=gazebo` |
+| Official repository | Hospital Controller, cloned below |
 
-The referee gives two scores. The **strict** score counts achieved milestones
-only. The **projected** score also counts simulated ones. Both are our own
-estimates, not official results. The jury also judges technical and medical
-quality, and this software does not estimate that.
+`rosdep` installs `ros_gz_sim`, `ros_gz_bridge`, `ros_gz_interfaces` and `xacro` from `package.xml`. Headless Gazebo uses EGL rendering, so it needs working Mesa or GPU drivers. On a fresh machine, install the tools first:
 
-### How close is this to a real robot?
-
-The robot model is idealised and is not a 1:1 copy of a real robot. These
-results do not predict what a physical robot would score:
-
-* It is a 2D kinematic model, not a physics simulation.
-* It knows its position exactly. It has no sensors, no sensor noise and no
-  wheel slip.
-* The patient and the staff follow a script.
-* Speed, size, arm reach and hitch length are assumptions in
-  [`config/assumptions.yaml`](config/assumptions.yaml). The team has not chosen
-  its hardware yet.
-
-The organisers' example robot waits a fixed time and then jumps to the next
-room. Our robot drives every path with speed and acceleration limits.
-
-## Robot behaviour
-
-* Drive: Differential drive, 0.60 m wide. The motion model updates at 20 Hz
-  with limits on speed (0.60 m/s), acceleration and turn rate.
-* Map: The robot builds a 5 cm grid from the official collision meshes at
-  start-up. Doors are obstacles that open and close with `/hospital/doors/states`.
-* Path planning: A* with a clearance cost, then line-of-sight smoothing.
-* Pathways: The robot does not use the patient pathway without a patient. It
-  does not use the staff-only door while it guides a patient.
-* Doors: The robot stops 1.3 m before a closed door. It sends OPEN and waits
-  until the door is fully open. It goes through and closes the door when the
-  robot, the patient and the trolley are clear.
-* Guiding: The robot slows to 0.35 m/s. It waits if the patient is more than
-  2.2 m behind.
-* Towing: The trolley follows the robot's track on a 0.65 m hitch.
-* Cleaning: Parallel lanes cover 100 % of the marked floor. The lanes run
-  towards the exit door, so the robot never drives on floor it has cleaned.
-* X-ray: The robot does not enter the operating room while X-ray is on. It
-  waits outside.
-* Sterile zone: The planner keeps the robot body at least 10 cm from the
-  sterile field.
-* Safety stop: The robot checks its path ahead and stops before contact.
-  Then it plans again and follows the new path exactly.
-
-Known limit: if X-ray switches on while the robot is already in the operating
-room, the robot stays and continues its work.
-
-## Build and run
-
-You need Ubuntu 24.04 and ROS 2 Jazzy.
+```bash
+sudo apt install git python3-colcon-common-extensions python3-rosdep
+sudo rosdep init && rosdep update
+```
 
 ```bash
 mkdir -p ~/hcc_ws/src && cd ~/hcc_ws/src
 git clone https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER.git
-git clone https://github.com/rdpujari/sushruta-hcc.git sushruta_hcc
-cd ~/hcc_ws
-rosdep install --from-paths src -y --ignore-src
-colcon build --symlink-install
-source install/setup.bash
+# The folder name must match the package name.
+git clone https://github.com/rdpujari/sushruta.git sushruta_hcc
+source /opt/ros/jazzy/setup.bash
+cd ~/hcc_ws && rosdep install --from-paths src -y --ignore-src
+colcon build --symlink-install && source install/setup.bash
+ros2 launch sushruta_hcc sushruta.launch.py use_rviz:=false demo:=true
 ```
 
-Run it:
+It worked when the log prints `Reports: ~/hcc_reports`. One markdown report per order is in that folder. The official logger writes its own logs.
+
+More launch lines:
 
 ```bash
-# RViz with the official panel (not yet tested end to end, see below).
+# One order, in Gazebo, without a window.
+ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=true sequence:="['CLEAN_OR']"
+
+# RViz with the official panel. Not tested end to end.
 ros2 launch sushruta_hcc sushruta.launch.py
-
-# All five orders, one after the other.
-ros2 launch sushruta_hcc sushruta.launch.py demo:=true
-
-# One order only, without RViz.
-ros2 launch sushruta_hcc sushruta.launch.py use_rviz:=false demo:=true sequence:="['CLEAN_OR']"
 ```
 
-The reports go to `~/hcc_reports/`. The official logger writes to
-`~/hospital_logs/`.
+| Launch argument | Default | Meaning |
+|---|---|---|
+| `sim` | `ideal` | `ideal` is the built-in 2D model. `gazebo` starts Gazebo Harmonic. |
+| `gz_gui` | `false` | With `sim:=gazebo`, also open the Gazebo window. |
+| `use_rviz` | `true` | Start RViz with the official panel. |
+| `demo` | `false` | Dispatch the orders automatically. |
+| `sequence` | all five | Orders for the demo, for example `"['GUIDE_CT','CLEAN_OR']"`. |
 
-All results above come from headless runs (`use_rviz:=false`). The RViz launch
-is not yet tested end to end, and neither is sending orders from the RViz panel.
+## How it works
 
-### Test without ROS
+| Module | Role |
+|---|---|
+| [`robot_node.py`](sushruta_hcc/robot_node.py) | Mission server, planner calls, motion loop, Hospital Controller calls |
+| [`missions.py`](sushruta_hcc/missions.py) | The five mission scripts |
+| [`sim_core.py`](sushruta_hcc/sim_core.py) | Ideal 2D motion model |
+| [`geometry.py`](sushruta_hcc/geometry.py) | Map from the official meshes, A* planner, cleaning lanes |
+| [`hc_client.py`](sushruta_hcc/hc_client.py) | Client for the Hospital Controller actions and topics |
+| [`actors_node.py`](sushruta_hcc/actors_node.py) | Scripted patient, staff and X-ray switch |
+| [`referee_node.py`](sushruta_hcc/referee_node.py) | Rule checks and reports |
+| [`gz_world.py`](sushruta_hcc/gz_world.py) | Builds the Gazebo world from the official meshes |
+| [`gz_sync_node.py`](sushruta_hcc/gz_sync_node.py) | Moves doors and the trolley in Gazebo with `set_pose` |
+| [`demo_node.py`](sushruta_hcc/demo_node.py) | Plays the organiser and sends the orders |
 
-This test runs the real mission code ten times faster against a fake controller.
-The fake doors take time to move and refuse commands while they move.
+Robot behaviour:
+
+* Drive: differential drive, 0.60 m wide, 20 Hz motion update, limits on speed (0.60 m/s), acceleration and turn rate.
+* Map: a 5 cm grid from the official collision meshes. Doors are obstacles that follow `/hospital/doors/states`.
+* Planning: A* with a clearance cost, then line-of-sight smoothing. It runs in a worker process.
+* Pathways: the robot avoids patient-only areas without a patient and staff-only areas while guiding a patient. The area shapes in `config/assumptions.yaml` are placeholders.
+* Doors: stop 1.3 m before a closed door, send OPEN, wait until it is fully open, close it when the robot, patient and trolley are clear.
+* Guiding: 0.35 m/s, and a wait if the patient is more than 2.2 m behind.
+* Towing: the trolley follows the robot's track on a 0.65 m hitch.
+* Cleaning: parallel lanes run towards the exit door, so the robot avoids cleaned floor. The report counts re-entries.
+* X-ray: the robot does not enter the operating room while the X-ray is on. It waits outside.
+* Sterile zone: while the zone is active, the planner keeps the robot body 10 cm clear of it. The path follower can cut corners slightly. The referee checks the real pose.
+* Safety stop: the robot checks the path ahead, stops before contact, plans again and follows the new path.
+
+The referee checks collision, teleport, X-ray, sterile zone and pathways. Message rates are only reported unless the private overlay supplies limits. It computes teleport speed over the longer of the receipt and header-stamp intervals, so a stall in the referee does not look like a jump.
+
+## Limits and status
+
+Tested on ROS 2 Jazzy, Gazebo Harmonic, Ubuntu 24.04 under WSL. Nothing here has run on a physical robot.
+
+Each milestone in a report has one status. `achieved` means this software did it completely. `simulated` means it needs an arm, a camera or a microphone, so the step is timed and logged but not counted as done. `failed` means the robot tried and did not succeed. `skipped` means the step does not apply in that run.
+
+| Part | Ideal backend | Gazebo backend |
+|---|---|---|
+| Base | 2D kinematic model, exact pose | Differential-drive base with physics |
+| Pose | Exact | Taken from Gazebo ground truth. There is no localisation yet. |
+| Lidar, RGB-D camera | None | Published, but the robot node does not use them yet |
+| Doors | Hospital Controller states | Moved with `set_pose` to follow the Hospital Controller |
+| Trolley | Follows the hitch model | Moved kinematically. It has no collision shape. |
+| Perception, grasping | Simulated milestones | Simulated milestones |
+| Patient and staff | Scripted | Scripted |
+
+Other limits:
+
+* Speed, size, arm reach and hitch length are assumptions in [`config/assumptions.yaml`](config/assumptions.yaml). No hardware is chosen.
+* If the X-ray switches on while the robot is already in the operating room, the robot stays and continues.
+* The RViz launch and orders from the RViz panel are not tested end to end. All results come from headless runs.
+* With the private overlay, the referee also gives a strict score (achieved milestones only) and a projected score (achieved plus simulated). Both are my own estimates. Without it, the referee reports milestones and rates but no score.
+
+Problems found by running in Gazebo, and the fixes:
+
+* The Gazebo base answers commands one step late, and the robot rocked in place at the trolley dock. Turning is now proportional to the heading error.
+* A solid trolley shoved the robot, so the trolley has no collision shape. The planner and referee use its footprint instead.
+* The towed trolley ended behind the robot and closed the strip along the lab counter. A search on the real map now picks the lab drop pose and the analyser pose. See `test/lab_layout_check.py`.
+* A 1 cm gap between the motion deadband (0.06 m) and the arrival tolerance (0.05 m) stopped HEART_ATTACK at a table wipe position. The deadband is now 0.04 m.
+* The `rclpy` MultiThreadedExecutor missed about 1 in 5 ticks of a 20 Hz timer. The control loop now runs on its own single-threaded executor.
+* A* now runs in a worker process, and the map message uses `array('b')`, so the main process stays responsive.
+* The WSL wall clock jumps by up to 3 s. In-process timing uses the monotonic clock. The jump had caused a repeated question in `SURGICAL_ASSIST`.
+* The referee teleport check now uses the longer of two intervals, as described above.
+
+## Reproduce the results
+
+Run one order or all five with the launch lines in [Quick start](#quick-start). The referee writes one report per order to `~/hcc_reports/`. The results table copies the numbers from those reports.
+
+`bash ~/hcc_ws/src/sushruta_hcc/test/run_headless_demo.sh` builds the workspace in `~/hcc_ws` and runs all five orders on the ideal backend only. For Gazebo, use the `sim:=gazebo` launch line in [Quick start](#quick-start).
+
+Tests. Run them from the repository root. `MESH` is the collision mesh folder of the official repository:
 
 ```bash
-python3 test/offline_mission_sim.py <path>/hospital_description/meshes/collision
-python3 test/offline_mission_sim.py <path>/hospital_description/meshes/collision GUIDE_CT --silent-patient
+cd ~/hcc_ws/src/sushruta_hcc
+MESH=~/hcc_ws/src/HOSPITAL-CONTROLLER/src/hospital_description/meshes/collision
+
+# All five orders without ROS, 10x speed, against a fake controller.
+python3 test/offline_mission_sim.py "$MESH"
+
+# Safety gate: a silent patient must stop the scan. Expected: ISSUES: ['GUIDE_CT']
+python3 test/offline_mission_sim.py "$MESH" GUIDE_CT --silent-patient
+
+# Lab layout check against the real map.
+python3 test/lab_layout_check.py "$MESH"
 ```
 
-The second command checks a safety gate: the patient does not answer, so the
-robot must not start the scan. The expected result is `ISSUES: ['GUIDE_CT']`,
-with `T1.SCN.start` among the failed milestones.
-
-`test/referee_negative_test.py` checks the referee itself. It sends a fake robot
-that jumps into a wall. The referee must report a jump and a collision.
+`test/referee_negative_test.py` feeds the referee a fake robot that jumps into a wall. The referee must report a teleport and a collision. Run it on an isolated domain with `ROS_DOMAIN_ID=42`, as described in the file header.
 
 ## Assumptions and the private overlay
 
-The public material does not give every value. We put each missing value in
-[`config/assumptions.yaml`](config/assumptions.yaml), with a comment. Examples:
-robot size and speed, stand-off distances, object positions, the cleaning zone
-and the sterile zone. Door hinge positions in
-[`config/doors.yaml`](config/doors.yaml) come from the official meshes. The
-trolley start pose comes from the official model.
+The public material does not give every value. Each missing value sits in [`config/assumptions.yaml`](config/assumptions.yaml) with a comment. Door hinges and travel in [`config/doors.yaml`](config/doors.yaml) come from the official URDF and joint bridge source.
 
-The scenario data in that file are placeholders: names, appointment,
-instruments, inventory and spoken lines. A team can keep its real competition
-values in a private file outside the repository:
+The scenario data in the public file are placeholders. I keep rule-derived scenario data out of this repository, in `~/.config/sushruta_hcc/scenario_private.yaml` (or the path in `$SUSHRUTA_PRIVATE`). The robot merges that file at start-up, see `sushruta_hcc/config.py`. Without it, the robot runs the placeholder scenario.
+
+Not in this repository: the competition rulebook and its text, and the licensed 3D arena model (`*.glb`). The task flows follow my reading of the rules.
+
+## Repository layout
+
+Main files and folders:
 
 ```
-~/.config/sushruta_hcc/scenario_private.yaml    # or the path in $SUSHRUTA_PRIVATE
+sushruta_hcc/    ROS 2 nodes and the Gazebo world builder
+launch/          sushruta.launch.py
+config/          assumptions.yaml, doors.yaml
+test/            offline mission sim, lab layout check, referee test
+docs/            example reports, media/routes.svg
+resource/        ament index marker
+package.xml, setup.py, setup.cfg, LICENSE
 ```
 
-The robot merges this file at start-up (see `sushruta_hcc/config.py`). The file can
-also hold a `scoring` section and `interface_limits`. Without it, the robot runs
-the placeholder scenario. The referee then reports milestones and publish rates,
-but no score.
+## Citation
 
-## What is not in this repository
-
-* The competition rulebook, its text, its scoring numbers and the real scenario
-  data.
-* The licensed 3D arena model (`*.glb`).
-
-The task flows follow the team's reading of the competition rules.
+```bibtex
+@software{pujari2026sushruta,
+  author = {Pujari, Rohit},
+  title  = {sushruta\_hcc: Healthcare Challenge orders on the Hospital Controller},
+  year   = {2026},
+  url    = {https://github.com/rdpujari/sushruta}
+}
+```
 
 ## License
 
 GPL-3.0-or-later, the same as the Hospital Controller. See [`LICENSE`](LICENSE).
+
+The floor plan in `docs/media/routes.svg` is drawn from the collision meshes in `hospital_description/meshes/` of the [Hospital Controller](https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER), copyright 2026 Siemens Healthineers AG, GPL-3.0-or-later.
