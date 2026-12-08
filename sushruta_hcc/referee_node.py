@@ -142,13 +142,19 @@ class Referee(Node):
         now = time.monotonic()
         self.pose_t.append(now)
         x, y = msg.pose.position.x, msg.pose.position.y
+        stamp = msg.header.stamp.sec + 1e-9 * msg.header.stamp.nanosec
         if self.last_pose is not None:
-            t0, x0, y0 = self.last_pose
-            dt = now - t0
+            t0, s0, x0, y0 = self.last_pose
+            # Speed over the longer of two intervals: receipt times (a stall in the robot)
+            # and header stamps (a stall in this referee delivers an old and a new pose back
+            # to back). A real jump is fast by both. A stamp interval that is negative or
+            # over 1 s is a clock step, so then only the receipt interval counts.
+            ds = stamp - s0
+            dt = max(now - t0, ds if 0.0 < ds < 1.0 else 0.0)
             if dt > 1e-3 and math.hypot(x - x0, y - y0) / dt > TELEPORT_SPEED and \
                     math.hypot(x - x0, y - y0) > 0.15:
                 self.violation('teleport', x=x, y=y, jump=math.hypot(x - x0, y - y0))
-        self.last_pose = (now, x, y)
+        self.last_pose = (now, stamp, x, y)
         if self.run is None:
             return
         self.run['path_len'] += 0.0 if self.run['last_xy'] is None else \
