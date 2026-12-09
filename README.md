@@ -1,0 +1,73 @@
+# sushruta-website
+
+The source of the Sushruta site: a static page that replays five recorded simulation runs of the Sushruta mission
+software (ROS 2 Jazzy) for the Healthcare Challenge @ RoboCup 2027. It is an independent project. It has not qualified
+or been accepted, the runs are not official results, and no physical robot has run this code. The scenarios are
+simulated; nothing here is clinically validated.
+
+There is no build step and no framework, and the page makes no third-party requests. The page is `index.html`,
+`styles.css` and `app.js`. The recorded runs load on demand from `data/`, and the fonts are local subsets in `fonts/`.
+
+## Run it locally
+
+Any static file server works:
+
+    python -m http.server 8000
+
+then open http://localhost:8000/. The security headers in `vercel.json` (a strict Content-Security-Policy with no
+inline styles or scripts) apply only when a server sends them. If you change the page, test with a server that sends
+them. Useful query strings:
+- `?order=HEART_ATTACK` opens a run in the Explorer, and `&xt=486.8` seeks it to a recorded time.
+- `?t=486.8` holds the hero on a recorded time inside its excerpt (458 to 541 s).
+- `?pace=fixed` plays at a fixed 24x instead of reading pace.
+
+## Rebuild the floor model (corresponding source)
+
+The page footer and `licenses/floor-model.txt` name this repository at tag `v1.0` as the corresponding source.
+The tag must stay where it is for as long as the page is offered.
+
+The raised floor model in the page is derived from the Hospital Controller collision meshes. Those meshes are in
+`upstream/meshes/`, unmodified, as published at commit bf678d5, with the upstream LICENSE and NOTICE files (see
+`upstream/meshes/README.txt`). To rebuild:
+
+    pip install numpy contourpy        # tested with numpy 2.3.3 and contourpy 1.3.3
+    python tools/make_plan_layers.py upstream/meshes plan-layers.json
+    python -c "import json,sys; sys.path.insert(0,'tools'); from make_model import model; open('model-h.svg.txt','w',encoding='utf-8').write(model(json.load(open('plan-layers.json',encoding='utf-8')),'h')[0])"
+    python -c "h=open('index.html',encoding='utf-8').read(); b=h.split('<!-- DATA:BEGIN model-h -->')[1].split('<!-- DATA:END model-h -->')[0].strip(chr(10)); print('same as the page:', b==open('model-h.svg.txt',encoding='utf-8').read())"
+
+`model-h.svg.txt` is the same markup as the block between `<!-- DATA:BEGIN model-h -->` and
+`<!-- DATA:END model-h -->` in `index.html`, character for character. The Explorer clones that block when the page
+starts. `tools/build_data.py` writes it into the page in the same way. `og.png` is a screenshot of the page's own
+model and route, made by `tools/make_og.py`.
+
+## What cannot be rebuilt from this repository
+
+- **The recorded routes** (`data/*.json`). `tools/build_data.py` makes them from the simulation recordings, which are
+  not published. They hold private test material, and lab values spoken during a run are withheld (`tools/redact.py`
+  shows how). The files in `data/` are the published result.
+- **The result numbers in the page.** `tools/fill.py` writes them from the run reports in JSON form, which are not
+  published. The same reports in Markdown, from the same runs, are in the mission-software repository at a pinned
+  revision. Every evidence link in the page points at that revision.
+
+## Checks
+
+    python tools/check.py IDEAL_DIR GAZEBO_DIR PHASE_B_DIR PREVIOUS_INDEX   # static checks: numbers, claims, links, privacy, page weight
+    python tools/qa.py sweep|picker|touch|loadrace|agree|firstvisit|focusvis|reflow|targets|contrast|net http://localhost:8000 index.html
+    python tools/qa.py perf  http://localhost:8000 index.html [OUT.json]
+
+`check.py` needs the private run directories. `qa.py` needs Playwright for Python. Its tests drive a real browser:
+- `agree`: the data, the drawing, the timeline and the transcript agree for every run;
+- `loadrace`: switching runs while one loads;
+- `firstvisit`: the first visit loads one run, lazily;
+- `focusvis` and `reflow`: focus, zoom and text spacing;
+- `targets`: pointer target size;
+- `contrast`: the marks on the floor model keep 3:1 against both floor tones;
+- `net`: headers on every response, no other origin, no CSP violation.
+
+## Licence
+
+The page, its scripts and the tools are under GPL-3.0-or-later (`licenses/GPL-3.0.txt`). The floor model is derived
+from the Hospital Controller collision meshes, Copyright (c) 2026 Siemens Healthineers AG, GPL-3.0-or-later (see
+`licenses/floor-model.txt` and `upstream/meshes/`). The fonts are under the SIL Open Font License 1.1 (see
+`fonts/LICENSES.txt`). The licence covers copyright only. It grants no rights in the project name or its visual
+identity.

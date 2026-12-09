@@ -1,0 +1,6 @@
+Fonts shipped with this site. Each is licensed under the SIL Open Font License 1.1.
+The files are subsets. Anek Latin keeps its variable axes. Anek Devanagari holds only the seven code points of the name, with its axes and layout features unchanged.
+
+fonts/anek-latin.woff2        Anek Latin. Copyright 2021 The Anek Project Authors. Licence: fonts/OFL-aneklatin.txt
+fonts/anek-devanagari.woff2   Anek Devanagari. Copyright 2021 The Anek Project Authors. Licence: fonts/OFL-anekdevanagari.txt
+fonts/geist-mono.woff2        Geist Mono. Copyright 2024 The Geist Project Authors. Licence: fonts/OFL-geist.txt
