@@ -77,7 +77,7 @@ flowchart LR
 
 * `robot` plans paths on a map built from the official meshes, drives, and calls the Hospital Controller.
 * `actors` plays the patient, the staff and the organiser. They react only to `/say` and answer on `/hear`. A human can answer on `/hear`, for example `ros2 topic pub --once /hospital/sushruta_1/hear std_msgs/String "data: 'operator|Type B'"`. The launch file starts all four scripted roles. To disable one, set the `actors` parameter `patient`, `physician`, `operator` or `organiser` to false.
-* `referee` is the automated rule checker. It checks the rules from the robot's pose and the controller's states, never commands the robot, and writes one report per order.
+* `referee` is the automated rule checker. It reads the robot's pose, intent and events and the controller's door and operating-room states, checks the rules, never commands the robot, and writes one report per order.
 
 The five orders:
 
