@@ -155,7 +155,7 @@ tbody th[scope=row]{font-family:var(--mono);font-size:13px;font-weight:600}
 /* name */
 .name-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:40px;align-items:center;margin-top:24px}
 .deva{font-family:var(--deva);font-size:96px;line-height:1.35;font-weight:520;font-stretch:92%}
-.deva-in{font-family:var(--deva);font-size:32px;line-height:1;font-weight:520;font-stretch:92%;white-space:nowrap}
+.deva-in{font-family:var(--deva);font-size:1em;line-height:1;font-weight:520;font-stretch:92%;white-space:nowrap}
 .name .small{color:var(--mute);margin-top:12px}
 .ref{font-size:15px;margin-left:4px}
 .name p{max-width:62ch}

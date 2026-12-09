@@ -23,8 +23,9 @@ them. Useful query strings:
 
 ## Rebuild the floor model (corresponding source)
 
-The page footer and `licenses/floor-model.txt` name this repository at tag `v1.0` as the corresponding source.
-The tag must stay where it is for as long as the page is offered.
+The page footer and `licenses/floor-model.txt` name this repository at the tag the deployed page was built from
+(`v1.1` since 9 December 2026; `v1.0` was the first release). Tags are never moved or deleted while a page built
+from them is offered.
 
 The raised floor model in the page is derived from the Hospital Controller collision meshes. Those meshes are in
 `upstream/meshes/`, unmodified, as published at commit bf678d5, with the upstream LICENSE and NOTICE files (see

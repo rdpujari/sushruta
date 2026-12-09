@@ -311,11 +311,11 @@ def main():
             ok(os.path.exists(os.path.join(repo_root, mm.group(1))), "callout target exists in the repository checkout: %s" % mm.group(1))
     ok(not re.search(r"rdpujari/sushruta/(?:blob|tree)/main/", page + js), "no evidence link follows the moving main branch")
     # GPL 6(d): the corresponding source is named next to the object code, at a fixed tag
-    SRC = "https://github.com/rdpujari/sushruta-website/tree/v1.0"
+    SRC = "https://github.com/rdpujari/sushruta-website/tree/v1.1"
     foot = page[page.index("<footer"):]
-    ok('href="%s"' % SRC in foot, "footer links the source repository at tag v1.0")
-    ok(SRC in read("licenses/floor-model.txt"), "floor-model.txt names the corresponding source at tag v1.0")
-    ok(not re.search(r"sushruta-website/(?:blob|tree)/(?!v1\.0)", page + read("licenses/floor-model.txt")), "source links point at the tag, never at a branch")
+    ok('href="%s"' % SRC in foot, "footer links the source repository at its tag")
+    ok(SRC in read("licenses/floor-model.txt"), "floor-model.txt names the corresponding source at the same tag")
+    ok(not re.search(r"sushruta-website/(?:blob|tree)/(?!v\d+\.\d+\b)", page + read("licenses/floor-model.txt")), "source links point at the tag, never at a branch")
     ok('href="licenses/GPL-3.0.txt"' in foot and "no warranty" in foot and "&#169; 2026 Rohit Pujari" in foot, "footer has the licence link, the copyright and the no-warranty line")
     # every hero flag and figure has a link
     ok(not re.search(r"(?i)(private_sushruta|phase_b|[A-Z]:\\|file://|hcc_public8|run_20261208)", page + js), "no local or private path on the page")
@@ -383,7 +383,10 @@ def main():
     ok(re.search(r'<span class="deva-in" lang="sa">\u0938\u0941\u0936\u094d\u0930\u0941\u0924 \u0938\u0902\u0939\u093f\u0924\u093e</span>', page) is not None, "title in the name sentence is live text in .deva-in")
     ok(re.search(r'<text class="dv" x="1760" y="1278" lang="sa">\u0938\u0941\u0936\u094d\u0930\u0941\u0924</text>', page) is not None, "header lockup name is live SVG text with the ID3+ geometry")
     ok('<path d="M0 1278V618H255.5V0H1733V149H404.5V618H660V1278Z"/>' in page and 'M0 1278V618H255.5V0H1380V1278H1231V149H404.5V618H660V1278Z' in page, "both lockup paths equal ID3+ svg geometry")
-    for pat, lab in ((r"\.deva\{[^}]*font-size:(\d+)px", ".deva"), (r"\.deva-in\{[^}]*font-size:(\d+)px", ".deva-in")):
+    # the title inside the name sentence is set at the size of the sentence (owner, 9 Dec); the 32 px floor is for the
+    # large name and the bilingual lockup (DESIGN.md)
+    ok(re.search(r"\.deva-in\{[^}]*font-size:1em", css) is not None, ".deva-in is the size of the text around it")
+    for pat, lab in ((r"\.deva\{[^}]*font-size:(\d+)px", ".deva"),):
         m = re.search(pat, css)
         ok(bool(m) and int(m.group(1)) >= 32, "%s is 32 px or larger (%s)" % (lab, m.group(1) if m else "?"))
     ok(all(int(x) >= 32 for x in re.findall(r"\.deva\{font-size:(\d+)px", css)), "all .deva size rules are 32 px or larger")
