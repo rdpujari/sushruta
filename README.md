@@ -89,9 +89,9 @@ The five orders:
 | `SURGICAL_ASSIST` | Surgical Assistance | bring an item to the surgeon and handle the waste |
 | `HEART_ATTACK` | Final: Heart Attack Patient | one heart-attack patient, all phases in one run |
 
-The task names are the organisers' own, from the public pages of the [Healthcare Challenge @ RoboCup 2027](https://2027.robocup.org/hcc). In the software each task is an order with a name in capitals.
+The task names are the organisers' own, from the public pages of the [Healthcare Challenge @ RoboCup 2027](https://2027.robocup.org/hcc) and the [Robotics Institute Germany](https://robotics-institute-germany.de/healthcare-challenge-robocup-2027/). In the software each task is an order with a name in capitals.
 
-The robot has no separate order for Clinical Object Transportation and uses `COLLECT_LAB`, which has the same workflow.
+`COLLECT_LAB` covers Clinical Object Transportation: the robot has no separate order for that task, because the workflow is the same.
 
 ## Quick start
 
