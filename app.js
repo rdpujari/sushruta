@@ -910,7 +910,7 @@ ready(() => {
   }
   /* optional 3D view: its code and model load only on request; the plan stays the default and the fallback */
   const b3 = $('ex-3d');
-  if (b3 && window.WebGLRenderingContext && matchMedia('(min-width:960px)').matches) {
+  if (b3 && window.WebGLRenderingContext && matchMedia('(min-width:960px) and (pointer:fine)').matches) {
     b3.hidden = false;
     b3.addEventListener('click', () => {
       const on = b3.getAttribute('aria-pressed') !== 'true';

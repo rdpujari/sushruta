@@ -19,7 +19,7 @@ const P2W = (px, py) => [px / 100 + 0.40, 12.60 - py / 100];
 const W3 = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
 const CENTER = W3(8, 6.5);
 const C = { dark: 0x111320, paper: 0xF7F6F2, acc: 0x8E93DE, accDeep: 0x4248A1, ahead: 0x8A8B92 };
-const TAG = '3D model from the public Hospital Controller meshes. Doors hidden; the robot is a neutral disc.';
+const TAG = 'Simulation replay, recorded. 3D model from the public Hospital Controller meshes; doors hidden, the robot a neutral disc.';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 export async function mount(fig) {
@@ -125,7 +125,8 @@ export async function mount(fig) {
     });
     bar.append(b);
   }
-  fig.append(canvas, bar);
+  const tag = document.createElement('p'); tag.className = 'stage-tag v3tag'; tag.textContent = TAG;
+  fig.querySelector('svg').after(canvas); (fig.querySelector('.stage-tag') || canvas).after(tag); fig.append(bar);   /* same order as the plan and its caption */
 
   /* drawing on demand: frames only while the camera moves or the replay changes */
   let pending = false;
@@ -154,9 +155,8 @@ export async function mount(fig) {
   }
   new ResizeObserver(resize).observe(canvas);
 
-  const tag = fig.querySelector('.stage-tag'), plain = tag ? tag.textContent : '';
   return {
-    show(on) { fig.classList.toggle('v3on', on); if (tag) tag.textContent = on ? TAG : plain; if (on) resize(); },
+    show(on) { fig.classList.toggle('v3on', on); if (on) resize(); },
     draw(d, t) { if (!fig.classList.contains('v3on')) return; if (d !== D) { D = d; routes(); } T = t; place(); need(); }
   };
 }

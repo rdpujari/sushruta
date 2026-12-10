@@ -278,7 +278,8 @@ def main():
     ok(not re.search(r"\son[a-z]+\s*=", page, re.I), "no inline event handlers")
     ok("javascript:" not in page.lower(), "no javascript: links")
     ok(not re.search(r"\.style\b|cssText|setAttribute\(\s*['\"]style", js), "app.js never writes styles")
-    ok(not re.search(r"XMLHttpRequest|WebSocket|sendBeacon|EventSource|import\(|importScripts|eval\(|new Function|innerHTML\s*=", js), "app.js has no network or unsafe APIs besides fetch")
+    ok(not re.search(r"XMLHttpRequest|WebSocket|sendBeacon|EventSource|importScripts|eval\(|new Function|innerHTML\s*=", js), "app.js has no network or unsafe APIs besides fetch and the one module import")
+    ok(re.findall(r"import\(([^)]*)\)", js) == ["'./3d/view3d.js'"], "app.js imports one module, the optional 3D view, by a relative path")
     for f in re.findall(r"fetch\(([^)]*)", js):
         ok("http" not in f, "fetch uses a relative url: %s" % f.strip()[:50])
     ok("connect-src 'self'" in read("vercel.json") and "default-src 'none'" in read("vercel.json"), "vercel.json keeps the CSP and has connect-src 'self'")
