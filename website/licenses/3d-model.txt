@@ -9,7 +9,7 @@ the Mission Explorer offers the same view through its "3D view" button. Its mode
   Copyright (c) 2026 Siemens Healthineers AG
   Licence: GPL-3.0-or-later (full text: GPL-3.0.txt in this folder)
 
-Corresponding source: https://github.com/rdpujari/sushruta/tree/site-v1.7/website
+Corresponding source: https://github.com/rdpujari/sushruta/tree/site-v1.8/website
 (upstream/visual holds the meshes as received; tools/pack_public.py packs them; README.md says how to rebuild it.)
 
 Modified: the Sushruta project packed the meshes on 10 December 2026. Only the public meshes are used. It is

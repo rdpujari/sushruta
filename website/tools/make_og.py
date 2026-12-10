@@ -36,7 +36,7 @@ COMPOSE = r"""async () => {
   document.body.replaceChildren();
   document.body.className = 'og';
   const card = document.createElement('div'); card.className = 'og-card';
-  card.innerHTML = '<div class="og-t"><h1>Five hospital missions. Every move on record.</h1>'
+  card.innerHTML = '<div class="og-t"><h1>A hospital robot has to know when to wait.</h1>'
     + '<p>Mission software for an autonomous hospital robot, tested only in simulation. No physical robot yet.</p></div>'
     + '<div class="og-m hero-stage"></div>'
     + '<p class="og-c">Recorded route of one simulation run (Gazebo). Floor plan from the official collision meshes; heights illustrative. Not an official score.</p>';
