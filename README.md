@@ -55,16 +55,16 @@ All five orders, on both backends, against the official Hospital Controller with
 <!-- RESULTS:TABLE:BEGIN -->
 | Backend | Order | Result | Time | Distance | Violations | Milestones achieved / simulated / failed |
 |---|---|---|---|---|---|---|
-| ideal | `GUIDE_CT` | success | 193 s | 27.0 m | 0 | 17 / 1 / 0 |
-| ideal | `COLLECT_LAB` | success | 119 s | 18.6 m | 0 | 4 / 6 / 0 |
-| ideal | `CLEAN_OR` | success | 234 s | 44.8 m | 0 | 2 / 5 / 0 |
-| ideal | `SURGICAL_ASSIST` | success | 208 s | 53.2 m | 0 | 6 / 11 / 0 |
-| ideal | `HEART_ATTACK` | success | 595 s | 99.5 m | 0 | 16 / 12 / 0 (1 skipped) |
-| gazebo | `GUIDE_CT` | success | 189 s | 27.3 m | 0 | 17 / 1 / 0 |
-| gazebo | `COLLECT_LAB` | success | 119 s | 18.9 m | 0 | 4 / 6 / 0 |
-| gazebo | `CLEAN_OR` | success | 243 s | 45.9 m | 0 | 2 / 5 / 0 |
-| gazebo | `SURGICAL_ASSIST` | success | 209 s | 54.0 m | 0 | 6 / 11 / 0 |
-| gazebo | `HEART_ATTACK` | success | 606 s | 102.0 m | 0 | 16 / 12 / 0 (1 skipped) |
+| ideal | `GUIDE_CT` | success | 193&nbsp;s | 27.0&nbsp;m | 0 | 17 / 1 / 0 |
+| ideal | `COLLECT_LAB` | success | 119&nbsp;s | 18.6&nbsp;m | 0 | 4 / 6 / 0 |
+| ideal | `CLEAN_OR` | success | 234&nbsp;s | 44.8&nbsp;m | 0 | 2 / 5 / 0 |
+| ideal | `SURGICAL_ASSIST` | success | 208&nbsp;s | 53.2&nbsp;m | 0 | 6 / 11 / 0 |
+| ideal | `HEART_ATTACK` | success | 595&nbsp;s | 99.5&nbsp;m | 0 | 16 / 12 / 0 (1 skipped) |
+| gazebo | `GUIDE_CT` | success | 189&nbsp;s | 27.3&nbsp;m | 0 | 17 / 1 / 0 |
+| gazebo | `COLLECT_LAB` | success | 119&nbsp;s | 18.9&nbsp;m | 0 | 4 / 6 / 0 |
+| gazebo | `CLEAN_OR` | success | 243&nbsp;s | 45.9&nbsp;m | 0 | 2 / 5 / 0 |
+| gazebo | `SURGICAL_ASSIST` | success | 209&nbsp;s | 54.0&nbsp;m | 0 | 6 / 11 / 0 |
+| gazebo | `HEART_ATTACK` | success | 606&nbsp;s | 102.0&nbsp;m | 0 | 16 / 12 / 0 (1 skipped) |
 
 <!-- RESULTS:TABLE:END -->
 
