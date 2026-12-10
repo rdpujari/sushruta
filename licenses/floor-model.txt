@@ -8,7 +8,7 @@ collision meshes of the Hospital Controller:
   Copyright (c) 2026 Siemens Healthineers AG
   Licence: GPL-3.0-or-later (full text: GPL-3.0.txt in this folder)
 
-Corresponding source: https://github.com/rdpujari/sushruta-website/tree/v1.1
+Corresponding source: https://github.com/rdpujari/sushruta-website/tree/v1.2
 (upstream/meshes holds the meshes as received; tools/ holds the scripts that turn them
 into the drawing; README.md says how to rebuild it.)
 

@@ -6,6 +6,7 @@ sizes.forEach(([w, h]) => {
   const f = document.createElement('iframe'); f.width = w; f.height = h; f.style.border = 0; f.src = '/?t=536';
   f.onload = () => setTimeout(() => {
     const d = f.contentDocument, win = f.contentWindow;
+    d.querySelectorAll('section').forEach(e => { e.style.contentVisibility = 'visible'; });  /* skipped sections report placeholder boxes: paint them all */
     const H = d.documentElement.scrollHeight, cos = [...d.querySelectorAll('.co')].filter(c => !c.closest('details:not([open])'));  /* a closed panel paints nothing */
     const abs = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + win.scrollY, b: r.bottom + win.scrollY }; };
     const rects = cos.map(abs);
@@ -15,7 +16,9 @@ sizes.forEach(([w, h]) => {
     // text that is not inside the callout, overlapping its box
     let text = 0; const bad = [];
     const walker = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
-    const nodes = []; while (walker.nextNode()) { const n = walker.currentNode; if (n.nodeValue.trim() && !n.parentElement.closest('script,style,.sr,svg,[hidden]') && !(n.parentElement.closest('details:not([open])') && !n.parentElement.closest('summary'))) nodes.push(n); }
+    /* painted text only: inside a closed panel only that panel's own summary is painted, and only if every outer panel is open */
+    const painted = e => { for (let x = e; x; x = x.parentElement) { const dt = x.parentElement && x.parentElement.closest('details:not([open])'); if (!dt) return true; const sm = x.closest('summary'); if (!(sm && sm.parentElement === dt)) return false; x = dt; } return true; };
+    const nodes = []; while (walker.nextNode()) { const n = walker.currentNode; if (n.nodeValue.trim() && !n.parentElement.closest('script,style,.sr,svg,[hidden]') && painted(n.parentElement)) nodes.push(n); }
     cos.forEach((c, i) => {
       nodes.forEach(n => {
         if (c.contains(n)) return;

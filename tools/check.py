@@ -270,6 +270,9 @@ def main():
     # ---------------- 3. hard rules on the page ----------------
     outside = MARK.sub(lambda m: m.group(1) + m.group(5), page)
     ok(not re.search(r"\sstyle\s*=", page), "no inline style attribute in index.html")
+    # the room test in app.js (floorPolys) reads only M, L and Z commands: a curve or H/V in a floor outline would be misread
+    fd = re.findall(r'<path class="m-floor[^"]*"[^>]*?\sd="([^"]*)"', page)
+    ok(len(fd) >= 5 and all(re.fullmatch(r"[MmLlZz0-9 .,eE-]*", d) for d in fd), "floor outlines use only M, L and Z commands (%d paths)" % len(fd))
     ok(not re.search(r"<style", page, re.I), "no <style> element")
     ok(not re.search(r"<script(?![^>]*\ssrc=)", page, re.I), "no inline script")
     ok(not re.search(r"\son[a-z]+\s*=", page, re.I), "no inline event handlers")
@@ -311,7 +314,7 @@ def main():
             ok(os.path.exists(os.path.join(repo_root, mm.group(1))), "callout target exists in the repository checkout: %s" % mm.group(1))
     ok(not re.search(r"rdpujari/sushruta/(?:blob|tree)/main/", page + js), "no evidence link follows the moving main branch")
     # GPL 6(d): the corresponding source is named next to the object code, at a fixed tag
-    SRC = "https://github.com/rdpujari/sushruta-website/tree/v1.1"
+    SRC = "https://github.com/rdpujari/sushruta-website/tree/v1.2"
     foot = page[page.index("<footer"):]
     ok('href="%s"' % SRC in foot, "footer links the source repository at its tag")
     ok(SRC in read("licenses/floor-model.txt"), "floor-model.txt names the corresponding source at the same tag")
@@ -480,6 +483,33 @@ def main():
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "fill.py"), ideal_dir, gz_dir], check=True, capture_output=True)
     after = hashlib.sha256(open(os.path.join(ROOT, "index.html"), "rb").read()).hexdigest()
     ok(before == after, "fill.py run twice changes nothing")
+
+    # every character the site can render is in its fonts: the page, the scripts, the stylesheet and every replay
+    # file. Anek Latin is a subset (fonts/LICENSES.txt), so new copy outside it would otherwise fall back silently.
+    try:
+        from fontTools.ttLib import TTFont
+        cmap = set(TTFont(os.path.join(ROOT, "fonts", "anek-latin.woff2")).getBestCmap()) | set(TTFont(os.path.join(ROOT, "fonts", "anek-devanagari.woff2")).getBestCmap())
+
+        def _strings(o):
+            if isinstance(o, str):
+                yield o
+            elif isinstance(o, dict):
+                for k, v in o.items():
+                    yield k
+                    yield from _strings(v)
+            elif isinstance(o, list):
+                for v in o:
+                    yield from _strings(v)
+        src = htmllib.unescape(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read())
+        for f in ("app.js", "styles.css"):
+            t = open(os.path.join(ROOT, f), encoding="utf-8").read()
+            src += t + "".join(chr(int(h, 16)) for h in re.findall(r"\\u([0-9a-fA-F]{4})", t))  # escaped characters in script strings
+        for f in sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))):
+            src += "".join(_strings(json.load(open(f, encoding="utf-8"))))
+        miss = sorted({c for c in src if ord(c) > 0x20 and ord(c) not in cmap})
+        ok(not miss, "every character the site can render is in Anek Latin or Anek Devanagari%s" % ("" if not miss else ": missing " + " ".join("U+%04X" % ord(c) for c in miss)))
+    except ImportError:
+        ok(False, "fontTools and brotli are installed (needed for the font coverage check)")
 
     # transfer size of the first view
     first = ["index.html", "styles.css", "app.js", "fonts/anek-latin.woff2", "fonts/geist-mono.woff2", "fonts/anek-devanagari.woff2", "favicon.svg", "data/HEART_ATTACK.json"]

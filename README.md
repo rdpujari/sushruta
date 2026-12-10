@@ -5,6 +5,8 @@ software (ROS 2 Jazzy) for the Healthcare Challenge @ RoboCup 2027. It is an ind
 or been accepted, the runs are not official results, and no physical robot has run this code. The scenarios are
 simulated; nothing here is clinically validated.
 
+**[Live site](https://sushruta-robotics.vercel.app)** · [Mission software](https://github.com/rdpujari/sushruta) · [Run it locally](#run-it-locally) · [Licence](#licence)
+
 There is no build step and no framework, and the page makes no third-party requests. The page is `index.html`,
 `styles.css` and `app.js`. The recorded runs load on demand from `data/`, and the fonts are local subsets in `fonts/`.
 
@@ -24,7 +26,7 @@ them. Useful query strings:
 ## Rebuild the floor model (corresponding source)
 
 The page footer and `licenses/floor-model.txt` name this repository at the tag the deployed page was built from
-(`v1.1` since 9 December 2026; `v1.0` was the first release). Tags are never moved or deleted while a page built
+(`v1.2` since 10 December 2026; `v1.1` and `v1.0` were the earlier releases). Tags are never moved or deleted while a page built
 from them is offered.
 
 The raised floor model in the page is derived from the Hospital Controller collision meshes. Those meshes are in

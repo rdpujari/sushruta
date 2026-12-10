@@ -206,9 +206,11 @@ def _(c):
     for o in ORDERS:
         r = c.gz[o]
         mc = r["milestone_counts"]
-        sq = "".join(glyph(k) for k in KINDS for _ in range(mc[k]))
-        rows.append('<div class="crow"><a class="cname src" href="%s">%s</a><span class="units" aria-hidden="true">%s</span><span class="ctext">%s</span></div>' % (
-            REPORTS % ("gazebo", o), o, sq, kind_counts_text(r)))
+        # the row of squares is hidden as a whole (aria-hidden on .units), so each square needs no attribute of its own
+        sq = "".join(glyph(k).replace(' aria-hidden="true"', '') for k in KINDS for _ in range(mc[k]))
+        # a row is the mission's summary: its name and order id, one square per milestone, the counts, its time and distance
+        rows.append('<div class="crow"><p class="cname"><span class="ctitle">%s</span><a class="src" href="%s">%s</a></p><span class="units" aria-hidden="true">%s</span><p class="ctext">%s<span class="cmeta">%s</span></p></div>' % (
+            escape(TITLE[o]), REPORTS % ("gazebo", o), o, sq, kind_counts_text(r), pick(r)))
     return "\n" + "\n".join(rows) + "\n"
 
 

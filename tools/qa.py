@@ -497,9 +497,19 @@ def reflow(base, page):
             p = c.new_page(); p.goto("%s/%s?order=COLLECT_LAB&xt=81" % (base, page)); settle(p, 1500)
             if sp:
                 p.add_style_tag(content=TEXT_SPACING); p.wait_for_timeout(500)
+            # paint every section: content-visibility:auto skips layout off screen, and its paint containment clips an
+            # overflowing section instead of scrolling the page, so also look for any box that runs past the viewport
+            p.evaluate("() => document.querySelectorAll('section').forEach(e => e.style.contentVisibility = 'visible')"); p.wait_for_timeout(300)
             r = p.evaluate("""() => {
               const hs = document.documentElement.scrollWidth > innerWidth + 1;
               const clipped = [];
+              document.querySelectorAll('main *').forEach(e => {
+                if (!e.getClientRects().length || e.closest('[hidden], details:not([open]) > :not(summary), .sr, .ph-sr, svg *')) return;
+                let sc = e.parentElement; while (sc && sc !== document.body && !/auto|scroll/.test(getComputedStyle(sc).overflowX)) sc = sc.parentElement;
+                if (sc && sc !== document.body) return;
+                const r = e.getBoundingClientRect();
+                if (r.right > innerWidth + 1 && r.width > 0) clipped.push('past the viewport: ' + (e.id || e.className.baseVal || e.className || e.tagName) + ' right ' + Math.round(r.right));
+              });
               document.querySelectorAll('main p, main li, main h1, main h2, main h3, main button, main summary, main td, main th, main label, main a').forEach(e => {
                 if (!e.getClientRects().length || e.closest('[hidden], details:not([open]) > :not(summary), .sr, .ph-sr')) return;
                 const cs = getComputedStyle(e);
@@ -549,7 +559,8 @@ def targets(base, page):
         for w, h, phone in [(1440, 900, False), (390, 844, True)]:
             c = ctx(b, w, h, phone); p = c.new_page()
             p.goto("%s/%s?order=COLLECT_LAB&xt=81" % (base, page)); settle(p, 1500)
-            p.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)"); p.wait_for_timeout(300)
+            # sections below the fold are skipped by content-visibility:auto and report placeholder boxes: paint them all first
+            p.evaluate("() => { document.querySelectorAll('details').forEach(d => d.open = true); document.querySelectorAll('section').forEach(e => e.style.contentVisibility = 'visible'); }"); p.wait_for_timeout(300)
             for r in p.evaluate(TARGETS_JS):
                 if r["inline"] or r["spaced"]:
                     continue
@@ -745,6 +756,79 @@ def perf(base, page, out=None):
     return rows
 
 
+ROOMS_JS = """async () => {
+  const out = {};
+  for (const o of ['GUIDE_CT', 'COLLECT_LAB', 'CLEAN_OR', 'SURGICAL_ASSIST', 'HEART_ATTACK']) {
+    const d = await (await fetch('data/' + o + '.json')).json();
+    const fl = [...document.querySelectorAll('#h-svg .m-floor[data-room]')];
+    let bad = 0, n = 0, first = null;
+    for (let i = 0; i < d.r.length / 2; i++) {
+      const x = d.r[2 * i], y = d.r[2 * i + 1], pt = new DOMPoint(x, y);
+      let a = ''; for (const f of fl) if (f.isPointInFill(pt)) { a = f.dataset.room; break; }
+      let b = ''; for (const f of fl) if (window.__inPolys(window.__floorPolys(f.getAttribute('d') || ''), x, y)) { b = f.dataset.room; break; }
+      n++; if (a !== b) { bad++; if (!first) first = [i, x, y, a, b]; }
+    }
+    out[o] = {n, bad, first};
+  }
+  return out;
+}"""
+
+
+def rooms(base, page):
+    """The room under the robot comes from a script polygon test (floorPolys and inPolys in app.js), not from the
+    browser. For every recorded pose of all five runs, it must name the same room as the browser's isPointInFill on the
+    same floor paths. The two functions are read from the served app.js, so the test runs the shipped code."""
+    import urllib.request
+    src = urllib.request.urlopen("%s/app.js" % base).read().decode("utf-8")
+    code = src[src.index("function floorPolys"):src.index("function Stage(")]
+    fails = 0
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        c = b.new_context(bypass_csp=True); p = c.new_page()
+        p.goto("%s/%s" % (base, page), wait_until="networkidle")
+        p.evaluate("(code) => { const f = new Function(code + '; return [floorPolys, inPolys];')(); window.__floorPolys = f[0]; window.__inPolys = f[1]; }", code)
+        for o, r in p.evaluate(ROOMS_JS).items():
+            print("%-15s %5d poses, %d disagree%s" % (o, r["n"], r["bad"], "" if not r["first"] else ", first " + str(r["first"])))
+            fails += r["bad"] + (r["n"] == 0)
+        b.close()
+    print("rooms failures: %d" % fails)
+    return fails
+
+
+MONO_JS = r"""() => { document.querySelectorAll('main section').forEach(s => s.style.contentVisibility = 'visible');
+  document.querySelectorAll('details').forEach(d => d.open = true);
+  const all = document.getElementById('tx-all'); if (all && all.getAttribute('aria-pressed') !== 'true') all.click();
+  const out = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const e = n.parentElement; if (!e || !n.data.trim()) continue;
+    if (/^"?Geist Mono/.test(getComputedStyle(e).fontFamily)) for (const c of n.data) out.add(c);
+  }
+  for (const e of document.querySelectorAll('*')) for (const ps of ['::before', '::after']) {
+    const cs = getComputedStyle(e, ps); if (cs.content === 'none' || !/^"?Geist Mono/.test(cs.fontFamily)) continue;
+    if (/counter\(/.test(cs.content)) '0123456789'.split('').forEach(c => out.add(c)); else for (const c of cs.content.replace(/^"|"$/g, '')) out.add(c);
+  }
+  return [...out].join(''); }"""
+
+
+def mono(base, page):
+    """Every character the page sets in Geist Mono is in the Geist Mono file: all five runs loaded, every folded section
+    open, every transcript entry shown (code, source links, times, milestone ids, step numbers)."""
+    from fontTools.ttLib import TTFont
+    cmap = set(TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts", "geist-mono.woff2")).getBestCmap())
+    seen = set()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        p = b.new_page(viewport={"width": 1440, "height": 900})
+        for o in ["GUIDE_CT", "COLLECT_LAB", "CLEAN_OR", "SURGICAL_ASSIST", "HEART_ATTACK"]:
+            p.goto("%s/%s?order=%s&xt=0" % (base, page, o), wait_until="networkidle"); p.wait_for_timeout(800)
+            seen |= set(p.evaluate(MONO_JS))
+        b.close()
+    miss = sorted(c for c in seen if ord(c) > 0x20 and ord(c) not in cmap)
+    print("Geist Mono: %d characters set in it, %d missing%s" % (len(seen), len(miss), "" if not miss else ": " + " ".join("U+%04X" % ord(c) for c in miss)))
+    print("mono failures: %d" % len(miss))
+    return len(miss)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "shots" and len(sys.argv) == 6:
@@ -763,7 +847,7 @@ if __name__ == "__main__":
         n = loadrace(sys.argv[2], sys.argv[3])
         print("loadrace failures:", n)
         sys.exit(1 if n else 0)
-    elif cmd in ("agree", "firstvisit", "focusvis", "reflow", "targets", "net", "contrast") and len(sys.argv) == 4:
+    elif cmd in ("agree", "rooms", "mono", "firstvisit", "focusvis", "reflow", "targets", "net", "contrast") and len(sys.argv) == 4:
         sys.exit(1 if globals()[cmd](sys.argv[2], sys.argv[3]) else 0)
     elif cmd == "perf" and len(sys.argv) in (4, 5):
         perf(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) == 5 else None)

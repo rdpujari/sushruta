@@ -11,6 +11,8 @@ const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn();
 const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+/* on a phone the mission rows above carry each order's counts, time and distance, so the two full tables start folded */
+ready(() => { const t = $('res-tables'); if (t && matchMedia('(max-width:760px)').matches) t.open = false; });
 const STATUS = { a: 'achieved', s: 'simulated', k: 'skipped', f: 'failed' };
 const REPORT = 'https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/';
 const EDITED = 'Edited: the simulated lab values are not published.';
@@ -96,12 +98,43 @@ function Pace(d) {
 }
 
 /* ---------------------------------------------------------------- the stage */
+/* floor outlines are written as M x y, then relative l pairs, then z (tools/make_model.py) */
+function floorPolys(d) {
+  const out = []; let cur = null, x = 0, y = 0, cmd = '';
+  const tok = d.match(/[MmLlZz]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+  for (let i = 0; i < tok.length;) {
+    const c = tok[i];
+    if (/[A-Za-z]/.test(c)) { cmd = c; i++; if (cmd === 'z' || cmd === 'Z') { cur = null; } continue; }
+    const a = +tok[i], b = +tok[i + 1]; i += 2;
+    if (cmd === 'M' || cmd === 'm') { x = cmd === 'M' || !cur ? a : x + a; y = cmd === 'M' || !cur ? b : y + b; cur = [x, y]; out.push(cur); cmd = cmd === 'M' ? 'L' : 'l'; }
+    else { x = cmd === 'L' ? a : x + a; y = cmd === 'L' ? b : y + b; if (!cur) { cur = []; out.push(cur); } cur.push(x, y); }
+  }
+  return out;
+}
+/* nonzero winding over all subpaths, the SVG default fill rule */
+function inPolys(polys, px, py) {
+  let wn = 0;
+  for (const q of polys) {
+    const n = q.length / 2;
+    for (let i = 0; i < n; i++) {
+      const x1 = q[2 * i], y1 = q[2 * i + 1], j = (i + 1) % n, x2 = q[2 * j], y2 = q[2 * j + 1];
+      const side = (x2 - x1) * (py - y1) - (px - x1) * (y2 - y1);
+      /* a point on an outline counts as inside, as it does for isPointInFill */
+      if (Math.abs(side) < 1e-6 && px >= Math.min(x1, x2) && px <= Math.max(x1, x2) && py >= Math.min(y1, y2) && py <= Math.max(y1, y2)) return true;
+      if (y1 <= py) { if (y2 > py && side > 0) wn++; } else if (y2 <= py && side < 0) wn--;
+    }
+  }
+  return wn !== 0;
+}
 function Stage(svg, rot) {
   const mq = matchMedia('(max-width:760px)');
   /* a model stage has a .stage-top group above its walls: the route stays on the floor (under the walls), the robot,
      stops and milestones draw on top so walls never hide them. Floors with data-room light up when the robot is inside. */
   const top = svg.querySelector('.stage-top') || rot;
   const floors = Array.from(svg.querySelectorAll('.m-floor[data-room]'));
+  /* each floor as polygons in its own (plan) units, parsed once: a frame tests the robot against them in script, so
+     drawing never asks the browser for geometry (isPointInFill forced a second layout on every frame) */
+  floors.forEach(f => { f._poly = floorPolys(f.getAttribute('d') || ''); });
   const roomLabs = Array.from(svg.querySelectorAll('.m-lab[data-room]'));
   const allLabs = Array.from(svg.querySelectorAll('.m-lab, .m-elab'));
   const inv = top.dataset ? top.dataset.inv : '';  /* undoes the floor transform, so text in the top layer stands upright */
@@ -119,8 +152,9 @@ function Stage(svg, rot) {
   stopBox.classList.add('off');
   /* data-pin: an ID3+ callout rises from the robot to a square and a label, drawn upright in the svg's own frame */
   const pin = 'pin' in svg.dataset ? svgEl('g', { class: 'pin', 'aria-hidden': 'true' }, svg) : null;
-  let pinLineO, pinLine, pinSq, pinT1, pinT2, pinT3;
+  let pinLineO, pinLine, pinSq, pinT1, pinT2, pinT3, pinBg;
   if (pin) {
+    pinBg = svgEl('rect', { class: 'pin-b' }, pin);  /* a black plate under the label: it reads on any floor or wall */
     pinLineO = svgEl('path', { class: 'pin-o' }, pin);  /* dark outline under the white leader: 3:1 on both floors */
     pinLine = svgEl('path', { class: 'pin-l' }, pin); pinSq = svgEl('rect', { class: 'pin-s' }, pin);
     const tx = svgEl('text', { class: 'pin-t' }, pin); pinT1 = svgEl('tspan', { class: 'pin-n' }, tx); pinT2 = svgEl('tspan', { class: 'pin-v', dx: 8 }, tx);
@@ -158,6 +192,9 @@ function Stage(svg, rot) {
     if (x + b.dx < tl.x + pad) x += tl.x + pad - (x + b.dx);
     else if (x + b.dx + b.w > br.x - pad) x -= x + b.dx + b.w - br.x + pad;
     tx.setAttribute('x', x); tx.setAttribute('y', y); pinT3.setAttribute('x', x);
+    const px_ = 5 * u, py_ = 3 * u;
+    pinBg.setAttribute('x', (x + b.dx - px_).toFixed(1)); pinBg.setAttribute('y', (y + b.dy - py_).toFixed(1));
+    pinBg.setAttribute('width', (b.w + 2 * px_).toFixed(1)); pinBg.setAttribute('height', (b.h + 2 * py_).toFixed(1));
     /* a room name under the callout gives way to it */
     if (allLabs.length) {
       const k = 3 * u, pr = { l: x + b.dx, r: x + b.dx + b.w, t: y + b.dy, b: y + b.dy + b.h };
@@ -192,7 +229,7 @@ function Stage(svg, rot) {
     orient();
     const m = svg.getScreenCTM();
     const u = S.u = m && m.a > 0.01 ? 1 / Math.hypot(m.a, m.b) : 2;
-    /* on the model the robot is the one round thing on a plan of squares: a dark disc on a white rim, its heading in green */
+    /* on the model the robot is the one round thing on a plan of squares: a dark disc on a white rim, its heading in the accent */
     const md = svg.classList.contains('model'), rb = md ? 7 : 10;
     rbBody.setAttribute('x', -rb * u); rbBody.setAttribute('y', -rb * u); rbBody.setAttribute('width', 2 * rb * u); rbBody.setAttribute('height', 2 * rb * u);
     if (md) { rbBody.setAttribute('rx', rb * u); rbBody.setAttribute('ry', rb * u); }
@@ -207,7 +244,7 @@ function Stage(svg, rot) {
       svg.classList.toggle('m-small', small);
       roomLabs.forEach(l => {
         if (!l.dataset.fs) l.dataset.fs = l.getAttribute('font-size') || 30;
-        l.setAttribute('font-size', (small ? 13 * u : Math.max(+l.dataset.fs, 10.5 * u)).toFixed(1));
+        l.setAttribute("font-size", (small ? 13 * u : Math.max(+l.dataset.fs, 12 * u)).toFixed(1));
       });
       svg.querySelectorAll('.m-elab').forEach(l => {  /* equipment names: same 10.5 px floor (hidden on small stages) */
         if (!l.dataset.fs) l.dataset.fs = l.getAttribute('font-size') || 17;
@@ -312,9 +349,8 @@ function Stage(svg, rot) {
     for (let i = k0 + 1; i <= k; i++) pa += 'L' + r[2 * i] + ' ' + r[2 * i + 1];
     active.setAttribute('d', pa + 'L' + x.toFixed(1) + ' ' + y.toFixed(1));
     if (floors.length) {
-      const pt = new DOMPoint(x, y);
       let here = '';
-      for (const f of floors) if (f.isPointInFill(pt)) { here = f.dataset.room; break; }
+      for (const f of floors) if (inPolys(f._poly, x, y)) { here = f.dataset.room; break; }
       if (here !== S.here) {
         S.here = here;
         const f = floors.find(q => q.dataset.room === here); S.hereName = f ? f.dataset.name : '';
@@ -342,7 +378,7 @@ function Stage(svg, rot) {
   if ('ResizeObserver' in window) new ResizeObserver(() => { layout(); }).observe(svg); else addEventListener('resize', layout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());  /* text widths change once the fonts are in */
   mq.addEventListener('change', layout);
-  return { setData: setData, draw: draw, layout: layout };
+  return { setData: setData, draw: draw, layout: layout, room: () => S.hereName || '' };
 }
 
 function intentAt(d, t) { const i = lastIndex(d.i, t, 0); return i >= 0 ? d.i[i][1] : ''; }
@@ -371,19 +407,21 @@ function lineNode(l, cls) {
 }
 /* the current line, with the line before it above it when that one was spoken shortly before */
 function setSub(el, d, t, line) {
-  const key = line + ':' + (line < 0 ? intentAt(d, t) : '');
-  if (el.dataset.k === key) return;
+  const past = line < 0 ? lastIndex(d.d, t, 0) : -1;
+  const key = line + ':' + past;
+  if (el.dataset.k === key) return false;
   el.dataset.k = key;
   el.replaceChildren();
   if (line >= 0) {
     const prev = line - 1;
     if (prev >= 0 && d.d[line][0] - d.d[prev][0] < 12) el.appendChild(lineNode(d.d[prev], 'prev'));
     el.appendChild(lineNode(d.d[line], 'cur'));
-  } else {
-    /* no dialogue now: on phones, where the readout is hidden, the slot carries the recorded intent */
-    const it = intentAt(d, t);
-    if (it) { const sp = document.createElement('span'); sp.className = 'si'; const b = document.createElement('b'); b.textContent = 'Now'; sp.append(b, cap1(it)); el.appendChild(sp); }
+  } else if (past >= 0) {
+    /* nobody is speaking: the last recorded line stays, dimmed and marked with its recorded time, so it never reads as current */
+    const at = document.createElement('span'); at.className = 'at'; at.textContent = 'Last line, at ' + f1(d.d[past][0]) + ' s';
+    const n = lineNode(d.d[past], 'past'); n.prepend(at); el.appendChild(n);
   }
+  return true;
 }
 function rateText(rate, fixed) {
   if (fixed) return 'Playback ' + fixed + 'x';
@@ -392,6 +430,10 @@ function rateText(rate, fixed) {
 }
 
 ready(() => {
+  /* printing opens every folded section, so a printout has all the text; the page folds them back afterwards */
+  let folded = [];
+  addEventListener('beforeprint', () => { folded = [...document.querySelectorAll('details:not([open])')]; folded.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { folded.forEach(d => { d.open = false; }); folded = []; });
   /* menu */
   const btn = document.querySelector('.menu-btn');
   const nav = $('site-nav');
@@ -438,7 +480,35 @@ ready(() => {
       const s = svgEl('svg', { class: 'bb', 'aria-hidden': 'true', focusable: 'false', width: '100%', height: 4 });
       svgEl('line', { class: 'bb-0', x1: 0, x2: '100%', y1: 2, y2: 2 }, s); svgEl('line', { class: 'bb-1', x1: 0, x2: '0%', y1: 2, y2: 2 }, s);
       b.prepend(s);
+      /* each step's name becomes a button that plays the excerpt from that step */
+      const name = b.querySelector('b');
+      if (name) {
+        const bt = document.createElement('button');
+        bt.type = 'button'; bt.className = 'bt';
+        bt.setAttribute('aria-label', 'Play from step ' + (beats.indexOf(b) + 1) + ': ' + name.textContent);
+        name.replaceWith(bt); bt.appendChild(name);
+      }
     });
+    /* the step that is playing, set large beside the model: a copy for the eye only, the list keeps the words for
+       screen readers. The robot's recorded line is set as a quotation; the summaries say they are summaries. */
+    const voice = $('h-voice'), live = voice && voice.querySelector('.v-live');
+    const vL = live && live.querySelector('.v-l'), vT = live && live.querySelector('.v-t'), vS = live && live.querySelector('.v-s');
+    const fill = (box, b) => {
+      const q = b.querySelector('q'), sp = q || b.querySelector('span'), src = b.querySelector('i');
+      box.querySelector('.v-l').textContent = (beats.indexOf(b) + 1) + ' ' + b.querySelector('b').textContent;
+      box.querySelector('.v-t').textContent = q ? '“' + q.textContent + '”' : (sp ? sp.textContent : '');
+      box.querySelector('.v-s').textContent = src ? src.textContent : '';
+      box.classList.toggle('v-q', !!q);
+    };
+    /* every step is also set, invisible, in the same cell: the block is as tall as the longest step at any width,
+       so the bar below never moves and no fixed reserve is needed */
+    if (live) beats.forEach(b => { const s = live.cloneNode(true); s.className = 'v-sz'; fill(s, b); voice.appendChild(s); });
+    let vOn = null;
+    const setVoice = b => {
+      if (!voice || b === vOn) return; vOn = b;
+      if (!b) { voice.classList.remove('on'); return; }
+      fill(live, b); voice.classList.add('on');
+    };
     const H = { w: 0, t: 0, line: -1, rate: BASE, playing: false, last: 0, raf: 0, d: null, P: null, t0: 0, t1: 0, w0: 0, w1: 0 };
     const wOf = t => fixedPace ? t / BASE : H.P.wAt(t);
     const paint = () => {
@@ -450,8 +520,11 @@ ready(() => {
         const a = +b.dataset.t0, z = +b.dataset.t1;
         const pl = b.querySelector('.bb-1'); if (pl) pl.setAttribute('x2', (Math.max(0, Math.min(1, (H.t - a) / (z - a))) * 100).toFixed(1) + '%');
         const on = H.t >= +b.dataset.t0 - 1e-6 && (H.t < +b.dataset.t1 || b === beats[beats.length - 1]);
-        b.classList.toggle('on', on); b.classList.toggle('done', H.t >= +b.dataset.t1 && !on);
-        if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        if (b.classList.contains('on') !== on) b.classList.toggle('on', on);
+        const dn = H.t >= +b.dataset.t1 && !on;
+        if (b.classList.contains('done') !== dn) b.classList.toggle('done', dn);
+        if (on) { if (!b.hasAttribute('aria-current')) b.setAttribute('aria-current', 'step'); setVoice(b); }
+        else if (b.hasAttribute('aria-current')) b.removeAttribute('aria-current');
       });
     };
     const atEnd = () => H.w >= H.w1 - 1e-6;
@@ -481,6 +554,11 @@ ready(() => {
       if (H.vis && H.playing && !H.raf) { H.last = performance.now(); H.raf = requestAnimationFrame(tick); }
     }).observe(sec);
     el.pp.addEventListener('click', () => H.playing ? pause() : play());
+    beats.forEach(b => { const bt = b.querySelector('.bt'); if (bt) bt.addEventListener('click', () => {
+      if (!H.d) return;
+      pause(); seekW(wOf(+b.dataset.t0)); paint();
+      if (!reduce) play(); else setBtn();
+    }); });
     /* "Watch the whole run" opens the Explorer on that order */
     sec.querySelectorAll('a[data-order]').forEach(a => a.addEventListener('click', () => {
       pause();
@@ -529,7 +607,7 @@ ready(() => {
       li.className = 'tx-' + it.kind;
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tx-t'; b.textContent = f1(it.t) + ' s';
-      b.setAttribute('aria-label', 'Go to ' + f1(it.t) + ' seconds');
+      b.setAttribute('aria-label', 'Go to ' + f1(it.t) + ' s');
       b.addEventListener('click', () => { pause(); if (it.kind === 'say') seekW(E.P.wAtLine(it.line)); else setT(it.t); });
       const body = document.createElement('span'); body.className = 'tx-b';
       if (it.kind === 'say') body.appendChild(lineNode(it.l));
@@ -572,8 +650,28 @@ ready(() => {
     E.txCur = -2; paintTranscript();
   });
 
+  /* the subtitle, intent and status lines keep the height of the tallest text the loaded run can put in them: a hidden
+     copy of each possible text sits in the same grid cell (.slot), so the playback bar below never moves while the run
+     plays, at any width, with nothing measured */
+  /* on phones the reserve leaves out the line before; it shows above the current line only when the reserve has room, so the controls never move */
+  function fitSub() {
+    const s = el.sub; s.classList.remove('nofit');
+    if (s.querySelector('.prev') && s.parentNode.offsetHeight > s.parentNode.querySelector('.sl-sz').offsetHeight) s.classList.add('nofit');
+  }
+  function sizeReserves() {
+    const d = E.d; if (!d || E.sized === d) return; E.sized = d;
+    const fill = (node, make) => {
+      const box = node.parentNode.querySelector('.sl-sz'); box.replaceChildren();
+      make(() => { const c = node.cloneNode(false); c.removeAttribute('id'); c.removeAttribute('data-k'); box.appendChild(c); return c; });
+    };
+    fill(el.sub, add => d.d.forEach((l, i) => [i, -1].forEach(line => setSub(add(), d, l[0] + 1e-3, line))));
+    const rooms = [...new Set([...document.querySelectorAll('#h-svg .m-floor[data-name]')].map(f => f.dataset.name))];
+    fill(el.stop, add => rooms.concat(['']).forEach(r => { add().textContent = (r ? 'In the ' + r + '. ' : '') + 'Stopped 888 s, since ' + f1(d.dur) + ' s'; }));
+    fill(el.intent, add => ['Not started'].concat(d.i.map(x => cap1(x[1]))).forEach(txt => { add().textContent = txt; }));
+  }
   function buildTimeline() {
     if (!E.d) return;
+    sizeReserves();
     const d = E.d, svg = el.tl;
     const W = Math.max(240, Math.round(svg.parentNode.clientWidth));
     const pad = 8, x0 = pad, x1 = W - pad;
@@ -621,7 +719,7 @@ ready(() => {
       const room = Math.floor((x1 - xs) / 5.6);
       if (room < 8) return;
       const tx = svgEl('text', { class: 'tl-stl', x: xs, y: y + 6 + row * 12 }, svg);
-      tx.textContent = txt.length > room ? txt.slice(0, Math.max(3, room - 1)) + '…' : txt;
+      tx.textContent = txt.length > room ? txt.slice(0, Math.max(3, room - 3)) + '...' : txt;  /* three stops: the Geist Mono subset has no ellipsis glyph */
       rowEnd[row] = xs + Math.min(txt.length, room) * 5.6;
     });
     y += 30;
@@ -667,11 +765,13 @@ ready(() => {
       E.lastI = ii; el.intent.textContent = ii >= 0 ? cap1(d.i[ii][1]) : 'Not started';
       if (E.bands) E.bands.forEach((b, k) => b.classList.toggle('now', k === ii));
     }
-    const stTxt = info.stop >= 0 ? stopText(d, t, info.stop) + ', since ' + f1(d.w[info.stop][0]) + ' s' : (t <= 0 ? 'At the start' : 'Moving');
+    /* the room the callout names, also as text: the drawing itself is one image to assistive technology */
+    const rm = stage.room();
+    const stTxt = (rm ? 'In the ' + (/^[A-Z][a-z]/.test(rm) ? rm.charAt(0).toLowerCase() + rm.slice(1) : rm) + '. ' : '') + (info.stop >= 0 ? stopText(d, t, info.stop) + ', since ' + f1(d.w[info.stop][0]) + ' s' : (t <= 0 ? 'At the start' : 'Moving'));
     if (el.stop.textContent !== stTxt) el.stop.textContent = stTxt;
     el.stop.classList.toggle('is-stop', info.stop >= 0);
     (E.spans || []).forEach(sp => sp.el.classList.toggle('now', info.stop >= 0 && sp.idx.indexOf(info.stop) >= 0));
-    setSub(el.sub, d, t, E.line);
+    if (setSub(el.sub, d, t, E.line)) fitSub();
     const ki = lastIndex(d.k, t, 0);
     if (ki !== E.lastK) { E.lastK = ki; el.door.textContent = ki >= 0 ? d.k[ki][1] + ' at ' + f1(d.k[ki][0]) + ' s (' + (ki + 1) + ' of ' + d.k.length + ' requests)' : 'none yet'; }
     if (E.tlHead) { const x = E.tlX(t); E.tlHead.setAttribute('x1', x); E.tlHead.setAttribute('x2', x); }
@@ -765,6 +865,7 @@ ready(() => {
       const t0 = (t === undefined || t === 'end') ? d.dur : Math.max(0, Math.min(d.dur, Number(t) || 0));
       E.t = t0; E.w = E.P.wAt(t0); E.line = E.P.at(E.w).line;
       buildTimeline();
+      ex.classList.add('has-run');
     }).catch(() => {
       if (E.order !== order) return;
       ex.classList.add('failed');
@@ -799,12 +900,12 @@ ready(() => {
   let started = false;
   const start = () => { if (started) return; started = true; showOrder(first, qt); };
   if (q.get('order') || q.get('xt') || !('IntersectionObserver' in window)) start();
-  else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '300px 0px' }).observe(ex);
+  else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '120px 0px' }).observe(ex);  /* close enough to be ready when it scrolls in, far enough that a desktop first view does not build it */
   ex.addEventListener('pointerdown', start, { once: true });
   ex.addEventListener('keydown', start, { once: true });
   if ('ResizeObserver' in window) {
     let w = 0;
-    new ResizeObserver(es => { const nw = Math.round(es[0].contentRect.width); if (nw !== w) { w = nw; buildTimeline(); } }).observe(el.tl.parentNode);
+    new ResizeObserver(es => { const nw = Math.round(es[0].contentRect.width); if (nw !== w) { w = nw; buildTimeline(); fitSub(); } }).observe(el.tl.parentNode);
   }
   /* test hook for tools/probe_*.html: read-only state */
   ex.sushruta = { state: () => ({ t: E.t, w: E.w, line: E.line, playing: E.playing, order: E.order, lastMs: E.lastMs, total: E.P ? E.P.total : 0, dur: E.d ? E.d.dur : 0 }), pace: () => E.P,
