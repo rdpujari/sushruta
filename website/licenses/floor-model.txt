@@ -1,0 +1,49 @@
+Floor model on this page: where it comes from
+
+The raised floor model in the hero and the Mission Explorer is derived from the
+collision meshes of the Hospital Controller:
+
+  https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER
+  commit bf678d5, src/hospital_description/meshes/collision
+  Copyright (c) 2026 Siemens Healthineers AG
+  Licence: GPL-3.0-or-later (full text: GPL-3.0.txt in this folder)
+
+Corresponding source: https://github.com/rdpujari/sushruta/tree/site-v1.4/website
+(upstream/meshes holds the meshes as received; tools/ holds the scripts that turn them
+into the drawing; README.md says how to rebuild it.)
+
+Modified: the meshes were turned into this drawing by the Sushruta project.
+The drawing and its tools last changed on 9 December 2026 (site commit 3dc32ca).
+
+How it was derived (tools/make_plan_layers.py and tools/make_model.py in this
+site's source):
+  * room_static.stl is sliced between 0.05 m and 1.80 m on a 5 cm grid to get the
+    walls; doorways are closed (hinged doors by their swing from the hinge in
+    hospital.urdf.xacro, sliding doors by their leaf) so rooms separate.
+  * a region is named after a room only when all of its named doors agree;
+    other regions are corridors.
+  * equipment: the CT scanner parts at their home pose and the hospital bed.
+    The trolley is left out because it moves in the scenarios.
+  * walls are cut at 1.5 m and drawn at 40 % of that height; equipment is cut at
+    1.5 m and drawn at 40 % of its mesh height. The heights on the page are
+    illustrative.
+
+The model is not a recording. Only the robot's route, its stops, milestones,
+door requests and dialogue come from the recorded simulation runs.
+This page and its source are under GPL-3.0-or-later as well.
+
+The Hospital Controller's NOTICE file at that commit, verbatim (indented by two spaces):
+
+  Hospital Controller (ROS 2)
+  Copyright (c) 2026 Siemens Healthineers AG
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This project is licensed under the GNU General Public License,
+  version 3 or later (GPL-3.0-or-later). See the LICENSE file for the full text and
+  THIRD_PARTY_LICENSES.md for third-party notices.
+
+  Trademarks
+
+  Siemens Healthineers and the Siemens Healthineers logo are trademarks of
+  Siemens Healthineers AG. The GPL-3.0-or-later license does not grant any rights to
+  use these trademarks.

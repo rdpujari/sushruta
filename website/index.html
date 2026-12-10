@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sushruta: mission software for the Healthcare Challenge @ RoboCup 2027, run in simulation</title>
+<meta name="description" content="ROS 2 mission software for the Healthcare Challenge @ RoboCup 2027, run only in simulation. Every value links to a public report. Looking for a team with a physical robot.">
+<meta name="theme-color" content="#F7F6F2">
+<link rel="canonical" href="https://sushruta-robotics.vercel.app/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sushruta: mission software for the Healthcare Challenge @ RoboCup 2027, run in simulation">
+<meta property="og:description" content="Recorded simulation runs, each value linked to its public report. No physical robot yet. Looking for a team that has one.">
+<meta property="og:url" content="https://sushruta-robotics.vercel.app/">
+<meta property="og:image" content="https://sushruta-robotics.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A raised hospital floor model on black with the recorded route of one simulation run.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sushruta: mission software for the Healthcare Challenge @ RoboCup 2027, run in simulation">
+<meta name="twitter:description" content="Recorded simulation runs, each value linked to its public report. No physical robot yet. Looking for a team that has one.">
+<meta name="twitter:image" content="https://sushruta-robotics.vercel.app/og.png">
+<meta name="twitter:image:alt" content="A raised hospital floor model on black with the recorded route of one simulation run.">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg class="sr" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="g-ach" viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" fill="currentColor"/></symbol>
+  <symbol id="g-sim" viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="g-skip" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"/></symbol>
+  <symbol id="g-rob" viewBox="0 0 14 14"><circle cx="5.5" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="7" r="2" fill="currentColor"/><path d="M8 7H14" stroke="currentColor" stroke-width="2" fill="none"/></symbol><symbol id="g-dn" viewBox="0 0 22 14"><path d="M1 7H21" stroke="currentColor" stroke-width="3" fill="none"/></symbol><symbol id="g-nw" viewBox="0 0 22 14"><path d="M3 7H19" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/></symbol><symbol id="g-ah" viewBox="0 0 22 14"><path d="M2 7H21" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 6" fill="none"/></symbol>
+  <symbol id="g-stop" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="g-door" viewBox="0 0 14 14"><path d="M1 7H13M7 1V13" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+  <symbol id="g-co" viewBox="0 0 28 22"><rect class="co-sq" x="0" y="0" width="12" height="12"/><path d="M6 12V21H28" stroke="currentColor" stroke-width="2.4" fill="none"/></symbol>
+  <symbol id="g-lim" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.5 7H12.5" stroke="currentColor" stroke-width="3" fill="none"/></symbol>
+  <symbol id="g-plan" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="g-fail" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 4.5L9.5 9.5M9.5 4.5L4.5 9.5" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+  <defs>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#main"><span class="sr"><span lang="sa">सुश्रुत</span> Sushruta, top of page</span>
+      <svg class="lock lock-bi" viewBox="-100 -100 13483 2078" aria-hidden="true" focusable="false"><path d="M0 1278V618H255.5V0H1733V149H404.5V618H660V1278Z"/><text class="dv" x="1760" y="1278" lang="sa">सुश्रुत</text><text class="lt" x="6337" y="1278">Sushruta</text></svg>
+      <svg class="lock lock-la" viewBox="-100 -100 9046 1778" aria-hidden="true" focusable="false"><path d="M0 1278V618H255.5V0H1380V1278H1231V149H404.5V618H660V1278Z"/><text class="lt" x="1900" y="1278">Sushruta</text></svg>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="links" id="site-nav" aria-label="Sections">
+      <a href="#explorer">Explorer</a>
+      <a href="#results">Results</a>
+      <a href="#limits">Limits</a>
+      <a href="https://github.com/rdpujari/sushruta">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="h-hero" data-from="458" data-to="541" data-still="486.8">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 id="h-hero">Five hospital missions. Every move on record.</h1>
+      <p class="lede">Designed around the realities of hospital care: mission software for an autonomous hospital robot, tested only in simulation, for the Healthcare Challenge @ RoboCup&#160;2027. <strong>No physical robot yet.</strong></p>
+      <p class="actions"><a class="btn lite p" href="#explorer">Explore the five missions</a><a class="btn lite" href="https://github.com/rdpujari/sushruta">Open the repository</a></p>
+    </div>
+    <figure class="stage hero-stage">
+      <svg id="h-svg" class="stagesvg model" viewBox="53 -493 1818 1105" data-vb="53 -493 1818 1105" data-vbp="53 -493 1818 1105" data-norot data-pin role="img" aria-labelledby="h-t h-d">
+        <title id="h-t">The X-ray wait from the recorded heart-attack run, on a model of the simulated hospital floor</title>
+        <desc id="h-d">A raised model of the hospital floor. The robot is a dark disc with a heading mark and a callout naming it and the room it is in. A dark line shows where it has driven, a thick line its current leg and a dotted line the rest of the run. The room the robot is in is lit. The five steps beside the model describe the excerpt.</desc>
+<!-- DATA:BEGIN model-h -->
+<g class="m-floors" transform="scale(1 0.6) rotate(-30)"><path class="m-floor m-corr" data-room="room-4" data-name="Corridor" d="M750 1132l370 0 0 -225 -132 -7 -8 -33 0 -15 20 -4 -5 -10 0 -66 -15 -5 0 -585 20 -5 0 -70 -17 -2 -5 -20 -233 2 0 190 -25 5 0 170 25 5 0 80 -15 5 0 70 -5 5 20 5 0 95 -25 5 0 126 25 4 0 25 5 5z"/><path class="m-floor m-corr" data-room="room-6" data-name="Entrance hall" d="M1170 888l78 -3 4 -15 180 0 0 -110 -42 2 -2 73 -58 -3 0 -115 102 -2 6 -10 24 0 6 40 42 -43 5 -24 45 -46 0 -30 -45 -45 -5 -25 -42 -42 -3 38 -30 0 0 -131 -23 -2 -4 -15 -76 0 -2 12 -12 8 -180 0 -13 -8 -3 -12 -70 0 -4 15 -38 2 2 48 50 0 13 7 0 105 10 5 0 75 -15 5 0 110 -58 3 -4 15 -13 2 0 66 20 19 3 13 150 0z"/><path class="m-floor m-corr" data-room="room-8" data-name="Corridor" d="M105 682l73 -2 5 -15 529 0 3 -43 15 -10 0 -70 -15 -5 -3 -42 -104 0 -6 70 -330 0 -4 -70 -85 0 -5 -20 -70 0 -6 20 -17 2 0 165 20 5z"/><path class="m-floor m-room" data-room="room-3" data-name="Operating room" d="M85 1132l627 3 3 -283 5 -4 0 -126 -5 -24 -347 -3 -5 40 -125 0 -5 -40 -50 0 -5 -15 -55 0 -15 5 -6 10 -14 0zM292 960l0 -65 236 0 12 12 0 45 -8 8z"/><path class="m-floor m-room" data-room="room-10" data-name="CT room" d="M105 472l73 3 5 -10 529 0 8 -13 -5 -365 -5 0 -2 78 -130 0 -6 -80 -484 0 -3 377 17 3z"/><path class="m-floor m-room" data-room="room-5" data-name="Laboratory" d="M1150 1132l45 0 3 -57 234 0 3 -173 -183 -2 -4 -15 -66 0 -20 20 -10 0zM1382 985l-7 -23 -15 -10 0 -10 15 -10 7 -17 46 10 2 47 -28 3 -4 10z"/><path class="m-floor m-room" data-room="room-12" data-name="Phlebotomy room" d="M1330 377l78 3 4 -15 23 -3 -3 -277 -130 0 28 37 0 10 -38 38 -14 0 -33 -23 0 215 83 3zM1382 170l-12 -23 -10 -5 0 -15 10 -5 12 -22 10 0 6 10 24 0 3 47z"/><path class="m-floor m-room" data-room="room-11" data-name="Changing room" d="M1050 377l72 3 6 -15 87 -3 -3 -17 -62 -3 -2 -257 -136 0 -2 17 -10 5 0 70 10 5 0 180 38 3z"/></g><g id="h-rot" transform="scale(1 0.6) rotate(-30)"></g><g class="m-body" aria-hidden="true"><path class="m-side m-w s3" d="M1247 -363l0 15 0 -60 0 -15z"/><path class="m-side m-w s0" d="M1170 -346l113 -39 0 -60 -113 39zM1169 -345l1 -1 0 -60 -1 1zM1144 -337l4 0 0 -60 -4 0z"/><path class="m-side m-w s2" d="M1241 -342l8 8 0 -60 -8 -8z"/><path class="m-side m-w s0" d="M1249 -334l11 -1 0 -60 -11 1zM1291 -329l22 -17 0 -60 -22 17zM1122 -328l22 -9 0 -60 -22 9zM1279 -327l12 -2 0 -60 -12 2z"/><path class="m-side m-w s1" d="M1260 -335l19 8 0 -60 -19 -8z"/><path class="m-side m-w s0" d="M1204 -299l14 -31 0 -60 -14 31zM1152 -297l1 -2 0 -60 -1 2zM1153 -299l39 4 0 -60 -39 -4zM1192 -295l12 -4 0 -60 -12 4zM919 -259l118 -41 0 -60 -118 41z"/><path class="m-side m-w s2" d="M1283 -385l141 143 0 -60 -141 -143zM889 -249l15 9 0 -60 -15 -9z"/><path class="m-side m-w s0" d="M904 -240l21 -8 0 -60 -21 8z"/><path class="m-side m-w s2" d="M1405 -232l12 13 0 -60 -12 -13z"/><path class="m-side m-w s0" d="M1417 -219l24 -5 0 -60 -24 5zM1341 -188l7 -7 0 -60 -7 7zM690 -180l199 -69 0 -60 -199 69z"/><path class="m-side m-w s2" d="M1222 -184l11 8 0 -60 -11 -8zM1037 -300l130 133 0 -60 -130 -133z"/><path class="m-side m-w s0" d="M1167 -167l55 -17 0 -60 -55 17z"/><path class="m-side m-w s2" d="M1441 -224l66 68 0 -60 -66 -68z"/><path class="m-side m-w s0" d="M1507 -156l24 -7 0 -60 -24 7z"/><path class="m-side m-w s2" d="M1159 -149l11 15 0 -60 -11 -15z"/><path class="m-side m-w s0" d="M1170 -134l16 0 0 -60 -16 0zM1186 -134l155 -54 0 -60 -155 54zM1073 -97l32 -12 0 -60 -32 12z"/><path class="m-side m-w s2" d="M538 -127l45 39 0 -60 -45 -39z"/><path class="m-side m-w s0" d="M583 -88l113 -39 0 -60 -113 39z"/><path class="m-side m-w s2" d="M659 -169l99 98 0 -60 -99 -98z"/><path class="m-side m-w s0" d="M758 -71l25 -6 0 -60 -25 6zM1585 -21l35 -14 0 -60 -35 14z"/><path class="m-side m-e s0" d="M333 11l2 -5 0 -60 -2 5z"/><path class="m-side m-w s0" d="M1248 13l10 -8 0 -60 -10 8z"/><path class="m-side m-e s2" d="M187 5l11 14 0 -60 -11 -14z"/><path class="m-side m-w s0" d="M117 20l421 -147 0 -60 -421 147z"/><path class="m-side m-w s2" d="M1620 -35l55 57 0 -60 -55 -57z"/><path class="m-side m-e s3" d="M349 18l3 9 0 -60 -3 -9z"/><path class="m-side m-w s2" d="M1510 -26l58 59 0 -60 -58 -59z"/><path class="m-side m-w s0" d="M1568 33l52 -16 0 -60 -52 16z"/><path class="m-side m-e s2" d="M194 28l10 10 0 -60 -10 -10z"/><path class="m-side m-e s1" d="M373 54l16 5 0 -60 -16 -5z"/><path class="m-side m-e s0" d="M389 59l229 -79 0 -60 -229 79z"/><path class="m-side m-w s0" d="M1705 62l2 -4 0 -60 -2 4z"/><path class="m-side m-w s2" d="M864 44l24 21 0 -60 -24 -21z"/><path class="m-side m-w s0" d="M888 65l25 -7 0 -60 -25 7z"/><path class="m-side m-w s3" d="M1654 62l3 10 0 -60 -3 -10z"/><path class="m-side m-e s0" d="M382 73l2 -4 0 -60 -2 4z"/><path class="m-side m-w s0" d="M774 75l90 -31 0 -60 -90 31zM1702 86l22 -10 0 -60 -22 10z"/><path class="m-side m-w s2" d="M1649 81l5 6 0 -60 -5 -6z"/><path class="m-side m-w s0" d="M1654 87l18 0 0 -60 -18 0zM1254 89l49 -19 0 -60 -49 19z"/><path class="m-side m-w s2" d="M1519 78l15 14 0 -60 -15 -14z"/><path class="m-side m-w s0" d="M1534 92l160 -54 0 -60 -160 54zM1686 96l17 -4 0 -60 -17 4z"/><path class="m-side m-w s2" d="M1672 87l14 9 0 -60 -14 -9z"/><path class="m-side m-e s2" d="M202 42l51 59 0 -60 -51 -59z"/><path class="m-side m-e s0" d="M399 102l6 -5 0 -60 -6 5z"/><path class="m-side m-w s0" d="M1232 105l26 -7 0 -60 -26 7z"/><path class="m-side m-w s2" d="M940 -199l292 304 0 -60 -292 -304zM762 84l22 25 0 -60 -22 -25z"/><path class="m-side m-e s0" d="M378 117l21 -6 0 -60 -21 6z"/><path class="m-side m-w s0" d="M1459 122l3 -6 0 -60 -3 6zM1449 126l10 -4 0 -60 -10 4z"/><path class="m-side m-w s2" d="M1694 38l84 91 0 -60 -84 -91zM930 109l19 23 0 -60 -19 -23z"/><path class="m-side m-e s2" d="M251 105l28 29 0 -60 -28 -29z"/><path class="m-side m-w s0" d="M1371 138l69 -22 0 -60 -69 22z"/><path class="m-side m-e s1" d="M279 134l16 6 0 -60 -16 -6z"/><path class="m-side m-e s0" d="M295 140l83 -23 0 -60 -83 23z"/><path class="m-side m-w s0" d="M1361 152l8 1 0 -60 -8 -1zM1369 153l54 -18 0 -60 -54 18z"/><path class="m-side m-w s3" d="M1276 147l6 10 0 -60 -6 -10z"/><path class="m-side m-w s0" d="M1282 157l7 1 0 -60 -7 -1z"/><path class="m-side m-w s2" d="M964 148l18 11 0 -60 -18 -11z"/><path class="m-side m-w s0" d="M982 159l21 -7 0 -60 -21 7z"/><path class="m-side m-w s2" d="M1289 158l17 13 0 -60 -17 -13z"/><path class="m-side m-w s0" d="M1306 171l55 -19 0 -60 -55 19zM499 173l263 -89 0 -60 -263 89z"/><path class="m-side m-w s2" d="M391 187l15 15 0 -60 -15 -15z"/><path class="m-side m-w s0" d="M406 202l76 -25 0 -60 -76 25zM515 211l289 -98 0 -60 -289 98z"/><path class="m-side m-w s2" d="M482 177l33 34 0 -60 -33 -34zM1575 199l26 31 0 -60 -26 -31z"/><path class="m-side m-w s0" d="M322 233l15 -9 0 -60 -15 9zM666 251l298 -103 0 -60 -298 103z"/><path class="m-side m-w s2" d="M1423 135l113 117 0 -60 -113 -117z"/><path class="m-side m-e s2" d="M1226 242l55 57 0 -51 -55 -57z"/><path class="m-side m-e s0" d="M1288 300l229 -77 0 -51 -229 77zM1281 299l7 1 0 -51 -7 -1z"/><path class="m-side m-w s2" d="M491 291l15 15 0 -60 -15 -15z"/><path class="m-side m-w s0" d="M506 306l47 -14 0 -60 -47 14zM570 310l112 -37 0 -60 -112 37z"/><path class="m-side m-w s2" d="M553 292l17 18 0 -60 -17 -18z"/><path class="m-side m-w s0" d="M423 337l14 -9 0 -60 -14 9zM941 339l3 -6 0 -60 -3 6z"/><path class="m-side m-w s2" d="M1047 226l137 150 0 -60 -137 -150zM1209 378l-130 -135 0 -60 130 135z"/><path class="m-side m-w s0" d="M730 410l211 -71 0 -60 -211 71z"/><path class="m-side m-w s2" d="M700 377l30 33 0 -60 -30 -33z"/><path class="m-side m-w s0" d="M629 587l1220 -420 0 -60 -1220 420z"/><path class="m-side m-w s2" d="M78 11l551 576 0 -60 -551 -576z"/><path class="m-top m-w" fill-rule="evenodd" d="M629 527l1220 -420 -230 -239 -21 7 0 7 -88 32 58 59 52 -16 -35 -38 35 -14 55 57 -156 56 15 14 160 -54 84 91 -203 70 26 31 -36 14 -116 -118 10 -4 3 -6 -13 -14 -132 45 -9 -6 -10 -2 -22 8 6 10 7 1 17 13 55 -19 8 1 54 -18 113 117 -317 112 -128 -131 -7 -1 -13 -13 -24 7 137 150 -540 187 -221 -226 14 -9 -13 -13 -19 3 -83 -85 15 -9 -13 -13 -19 4 -188 -195 421 -147 45 39 113 -39 -37 -42 99 98 25 -6 -93 -103 199 -69 15 9 21 -8 -6 -11 118 -41 130 133 55 -17 11 8 -74 27 11 15 16 0 155 -54 7 -7 -15 -14 -74 24 -107 -112 1 -2 39 4 12 -4 14 -31 -5 -6 -44 -9 1 -1 113 -39 141 143 -19 10 12 13 24 -5 66 68 24 -7 -234 -247 -1219 421zM1209 318l-130 -135zM1686 36l17 -4 -1 -6 22 -10 -7 -8 -7 -1 -5 -5 2 -4 -8 -6 -8 3 -23 1 -14 6 3 10 -8 9 5 6 18 0zM730 350l211 -71 3 -6 -23 -24 -16 -2 -205 70zM1373 81l-2 -3 69 -22zM1232 45l26 -7 -4 -9 49 -19 -55 -57 10 -8 -37 -38 -12 0 -52 -55 -15 1 -46 14 -23 -24 32 -12 -12 -15 -37 9 -93 -94 -23 10zM570 250l112 -37 -16 -22 298 -103 18 11 21 -7 -47 -52 -26 9 19 23 -458 159 15 15 47 -14zM515 151l289 -98 -30 -38 90 -31 24 21 25 -7 -39 -44 -25 7 0 7 -458 159 15 15 76 -25zM524 139l-25 -26 263 -89 22 25zM1279 -387l12 -2 22 -17 -27 -23 -20 7 -10 -4 -9 3 0 15 -6 6 8 8 11 -1zM1138 -375l-16 -13 22 -9 4 0z"/><path class="m-top m-e" d="M378 57l21 -6 0 -9 6 -5 -23 -24 2 -4 -11 -15 16 5 229 -79 -36 -42 -233 80 3 9 -19 -16 2 -5 -15 -15 -13 -2 -9 -15 -10 -1 -101 32 11 14 -4 9 10 10 -2 4 51 59 -2 4 28 29 16 6z"/><path class="m-top m-e" d="M1288 249l229 -77 -57 -62 -34 10 -6 -1 -187 64 -7 8 55 57z"/></g><g class="stage-top" transform="scale(1 0.6) rotate(-30)" data-inv="rotate(30) scale(1 1.6667)"></g><g class="m-labels" aria-hidden="true"><text class="m-lab" data-room="room-3" x="732" y="434" font-size="30.0">Operating room</text><text class="m-lab" data-room="room-10" x="490" y="68" font-size="30.0">CT room</text><text class="m-lab" data-room="room-5" x="1578" y="114" font-size="30.0">Laboratory</text><text class="m-lab" data-room="room-12" x="1296" y="-302" font-size="30.0">Phlebotomy<tspan x="1296" dy="1.15em">room</tspan></text><text class="m-lab" data-room="room-11" x="1065" y="-223" font-size="30.0">Changing<tspan x="1065" dy="1.15em">room</tspan></text><text class="m-lab m-lab-c" data-room="room-4" x="1088" y="85" font-size="28.0">Corridor</text><text class="m-lab m-lab-c" data-room="room-6" x="1403" y="-41" font-size="28.0">Entrance hall</text><text class="m-elab" x="365" y="-19" font-size="17">CT scanner</text><text class="m-elab" x="1371" y="184" font-size="17">Hospital bed</text></g>
+<!-- DATA:END model-h -->
+      </svg>
+      <p class="stage-tag">Simulation replay, recorded.</p>
+    </figure>
+    <div class="hero-story">
+      <div class="story-now">
+        <h2 class="story-h">Waiting while the X-ray is on</h2>
+        <p class="story-p">The recorded robot stops outside, says why, and goes in only after the X-ray is switched off.</p>
+        <p class="story-k">Excerpt of the heart-attack run, recorded time 458 to 541&#160;s of 606&#160;s</p>
+        <p class="voice" id="h-voice" aria-hidden="true"><span class="v-live"><span class="v-l"></span><span class="v-t"></span><span class="v-s"></span></span></p>
+      </div>
+      <div class="story-ctl">
+        <div class="ctl"><button class="pp" id="h-pp" type="button" disabled>Pause</button><p class="clock"><span class="k-in">Recorded time</span> <span class="mono" id="h-clock"></span><span class="rate" id="h-rate"></span></p></div>
+        <a class="watch" href="#explorer" data-order="HEART_ATTACK">Watch the whole run at reading pace</a>
+      </div>
+      <ol class="beats" aria-label="The excerpt in five steps">
+        <li data-t0="458" data-t1="481.3"><b>Goal</b> <span>Take a sterile sheath from the shelf to the operating room.</span> <i>Summary of the log</i></li>
+        <li data-t0="481.3" data-t1="486.8"><b>Constraint</b> <span>The X-ray in the operating room is on.</span> <i>Summary of the log</i></li>
+        <li data-t0="486.8" data-t1="519"><b>Why it waits</b> <q>X-ray is active. I am waiting outside the operating room until it is switched off.</q> <i>The robot&#8217;s recorded line</i></li>
+        <li data-t0="519" data-t1="524.1"><b>What changes</b> <span>A scripted message says the X-ray is off. The robot asks for the door to open.</span> <i>Summary of the log</i></li>
+        <li data-t0="524.1" data-t1="541"><b>How it continues</b> <span>It drives in to the sterile-field boundary and offers the opened package. The handover is simulated.</span> <i>Summary of the log</i></li>
+      </ol>
+    </div>
+    <div class="hero-tl">
+      <div class="capline"><p>Recorded in simulation (Gazebo), placeholder scenario, scripted actors. Floor plan from the official collision meshes, 3D model from the official visual meshes; heights in the drawing illustrative. Not an official score.</p>
+      <a class="co" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md"><svg class="cog" viewBox="0 0 28 22" aria-hidden="true"><use href="#g-co"/></svg><span>gazebo/HEART_ATTACK.md</span></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="explorer" id="explorer" aria-labelledby="h-explorer">
+  <div class="wrap">
+    <h2 id="h-explorer">Mission Explorer</h2>
+    <p class="intro">Pick one of the challenge&#8217;s four tasks or its final, and the robot replays its recorded run: where it drove, where it waited and what it said. At reading pace the replay slows so every line can be read.</p>
+    <p class="about-ch">The task names are the challenge&#8217;s own, from the public pages of the <a href="https://2027.robocup.org/hcc">Healthcare Challenge @ RoboCup 2027</a>, the <a href="https://robotics-institute-germany.de/healthcare-challenge-robocup-2027/">Robotics Institute Germany</a> and the <a href="https://robocup2027.event.siemens-healthineers.com/blocks/overview">event site</a>. Sushruta is an independent project. It has not qualified or been accepted, and these runs are not official results.</p>
+    <noscript><p class="note-box">The explorer needs JavaScript. The milestone tables, the referee verdicts and the public reports have the same facts.</p></noscript>
+    <div class="ex" id="ex" data-base="data/">
+      <fieldset class="picker">
+        <legend>Mission</legend>
+        <p class="pick-note">In the software each mission is an order named in capitals, such as GUIDE_CT; the tables and reports use those names.</p>
+<!-- GZ:BEGIN explorer-picker -->
+<div class="opt"><input type="radio" name="order" id="o-GUIDE_CT" value="GUIDE_CT"><label for="o-GUIDE_CT"><span class="oname">Patient Interaction and Guidance</span><span class="odesc">Meet a patient and guide them to the CT scan.</span><span class="ometa"><span class="mono">GUIDE_CT</span> 188.8 s, 27.3 m</span></label></div>
+<div class="opt"><input type="radio" name="order" id="o-COLLECT_LAB" value="COLLECT_LAB"><label for="o-COLLECT_LAB"><span class="oname">Clinical Object Transportation</span><span class="odesc">Collect blood samples and tow a trolley to the lab.</span><span class="ometa"><span class="mono">COLLECT_LAB</span> 118.9 s, 18.9 m</span></label></div>
+<div class="opt"><input type="radio" name="order" id="o-CLEAN_OR" value="CLEAN_OR"><label for="o-CLEAN_OR"><span class="oname">Room Preparation and Cleaning</span><span class="odesc">Clean the operating room and set out the instruments.</span><span class="ometa"><span class="mono">CLEAN_OR</span> 242.8 s, 45.9 m</span></label></div>
+<div class="opt"><input type="radio" name="order" id="o-SURGICAL_ASSIST" value="SURGICAL_ASSIST"><label for="o-SURGICAL_ASSIST"><span class="oname">Surgical Assistance</span><span class="odesc">Bring an item to the surgeon and handle the waste.</span><span class="ometa"><span class="mono">SURGICAL_ASSIST</span> 208.7 s, 54.0 m</span></label></div>
+<div class="opt"><input type="radio" name="order" id="o-HEART_ATTACK" value="HEART_ATTACK" checked><label for="o-HEART_ATTACK"><span class="oname">Final: Heart Attack Patient</span><span class="odesc">One heart-attack patient, every phase in one run.</span><span class="ometa"><span class="mono">HEART_ATTACK</span> 606.1 s, 102.0 m</span></label></div>
+<!-- GZ:END explorer-picker -->
+      </fieldset>
+      <div class="ex-main">
+        <figure class="stage ex-stage">
+          <svg id="ex-svg" class="stagesvg model" data-model="h-svg" viewBox="53 -493 1818 1105" data-vb="53 -493 1818 1105" data-vbp="53 -493 1818 1105" data-norot data-pin role="img" aria-labelledby="ex-t ex-d">
+            <title id="ex-t">Recorded route of the selected order on a model of the simulated hospital floor</title>
+            <desc id="ex-d">A raised model of the hospital floor. The robot is a dark disc with a heading mark and a callout naming it and the room it is in. A dark line shows where it has driven, a thick line its current leg and a dotted line the rest of the run. Squares mark milestones where they were logged, a box marks a stop, a cross marks a door request.</desc>
+<!-- DATA:BEGIN model-ex -->
+<!-- DATA:END model-ex -->
+          </svg>
+          <p class="stage-tag">Simulation replay, recorded. Floor plan from the official collision meshes; heights illustrative.</p>
+        </figure>
+        <div class="ex-panel">
+          <p class="clock-line"><span class="k-in">Recorded time</span> <span id="ex-time">0 s</span> of <span id="ex-dur">0 s</span><span class="rate" id="ex-rate"></span></p>
+          <div class="ex-now">
+            <p class="k">What the robot is doing</p>
+            <div class="slot"><p class="now-big" id="ex-intent">none yet</p><div class="sl-sz" aria-hidden="true"></div></div>
+            <div class="slot"><p class="now-stop" id="ex-stop">Moving</p><div class="sl-sz" aria-hidden="true"></div></div>
+          </div>
+          <div class="slot"><div class="sub ex-sub" id="ex-sub" aria-hidden="true"></div><div class="sl-sz" aria-hidden="true"></div></div>
+          <div class="ex-ctl" role="group" aria-label="Playback of the recorded run">
+            <label class="scrub"><span class="sr">Recorded time, in seconds. Arrow keys move by half a second, Page Up and Page Down by ten.</span>
+              <input type="range" id="ex-range" min="0" max="100" step="0.5" value="100" aria-valuetext="end of the recording">
+            </label>
+            <button type="button" class="tool" id="ex-play" aria-label="Play the recording">Play</button>
+            <button type="button" class="tool" id="ex-prev">Previous<span class="ph-sr"> milestone</span></button>
+            <button type="button" class="tool" id="ex-next">Next<span class="ph-sr"> milestone</span></button>
+            <label class="spd"><span class="ph-sr">Speed</span>
+              <select id="ex-speed">
+                <option value="pace" selected>Reading pace</option>
+                <option value="1">1x</option>
+                <option value="5">5x</option>
+                <option value="10">10x</option>
+                <option value="24">24x</option>
+              </select>
+            </label>
+            <button type="button" class="tool v3b" id="ex-3d" aria-pressed="false" hidden>3D view</button>
+          </div>
+          <div class="tx" role="region" aria-labelledby="tx-h">
+            <div class="tx-head"><h3 id="tx-h">Transcript and events</h3><button type="button" class="tx-all" id="tx-all" aria-pressed="false">Show milestones and door requests</button></div>
+            <ol class="tx-list" id="ex-tx" tabindex="-1"></ol>
+          </div>
+        </div>
+      </div>
+      <details class="evidence" id="ex-evidence">
+      <summary>Evidence for this run: milestones, door requests, referee verdict, public report</summary>
+      <div class="ex-eng">
+        <h3 class="eng-h">Engineering view</h3>
+        <div class="eng-grid">
+          <dl class="rd">
+            <div class="rd-i rd-ms"><dt>Last milestone</dt><dd id="ex-live" aria-live="polite" aria-atomic="true">Loading the recorded run.</dd></div>
+            <div class="rd-i"><dt>Last door request</dt><dd id="ex-door">none yet</dd></div>
+          </dl>
+          <div class="eng-src">
+            <p class="cap">Recorded in simulation (Gazebo), placeholder scenario, scripted actors. Patient, trolley and door motion were not recorded and are not drawn. The route comes from the project&#8217;s run recording, which is not published; the report linked here is public.</p>
+            <a id="ex-src" class="co" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md"><svg class="cog" viewBox="0 0 28 22" aria-hidden="true"><use href="#g-co"/></svg><span>gazebo/HEART_ATTACK.md</span></a>
+          </div>
+        </div>
+        <ul class="lg-row ex-lg" aria-label="Key to the plan">
+  <li><svg class="gl rob" aria-hidden="true"><use href="#g-rob"/></svg>robot and its heading</li>
+  <li><svg class="gl ln dn" aria-hidden="true"><use href="#g-dn"/></svg>route driven</li>
+  <li><svg class="gl ln nw" aria-hidden="true"><use href="#g-nw"/></svg>current leg</li>
+  <li><svg class="gl ln ah" aria-hidden="true"><use href="#g-ah"/></svg>route still ahead</li>
+  <li><svg class="gl ach" aria-hidden="true"><use href="#g-ach"/></svg>achieved</li>
+  <li><svg class="gl sim" aria-hidden="true"><use href="#g-sim"/></svg>simulated</li>
+  <li><svg class="gl stp" aria-hidden="true"><use href="#g-stop"/></svg>stopped</li>
+  <li><svg class="gl dor" aria-hidden="true"><use href="#g-door"/></svg>door request</li>
+</ul>
+        <div class="ex-tl">
+          <svg id="ex-tl" role="img" aria-labelledby="tl-t tl-d" width="100" height="100" viewBox="0 0 100 100">
+            <title id="tl-t">Timeline of the recorded run</title>
+            <desc id="tl-d">Milestones by status, the robot's intent in bands, stops with their intent, dialogue lines and door requests, all placed at their recorded times. The milestone table and the transcript have the same facts as text. Previous and Next step through the same milestones as the timeline's squares.</desc>
+          </svg>
+          <ul class="legend-row" aria-label="Timeline key">
+            <li><svg class="gl ach" aria-hidden="true"><use href="#g-ach"/></svg>achieved</li>
+            <li><svg class="gl sim" aria-hidden="true"><use href="#g-sim"/></svg>simulated</li>
+            <li><svg class="gl ski" aria-hidden="true"><use href="#g-skip"/></svg>skipped</li>
+            <li><svg class="gl fai" aria-hidden="true"><use href="#g-fail"/></svg>failed</li>
+            <li><svg class="gl stp" aria-hidden="true"><use href="#g-stop"/></svg>stop, with its intent</li>
+            <li><span class="kt kt-d" aria-hidden="true"></span>dialogue line</li>
+            <li><span class="kt kt-k" aria-hidden="true"></span>door request</li>
+          </ul>
+        </div>
+        <details class="tbl-alt">
+          <summary>Milestone table for the selected order</summary>
+          <div class="tbl-wrap">
+<!-- GZ:BEGIN explorer-tables -->
+<table class="mtab" data-order="GUIDE_CT">
+<caption>GUIDE_CT milestones, in the order of the public report. <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/GUIDE_CT.md">gazebo/GUIDE_CT.md</a></caption>
+<thead><tr><th scope="col">Status</th><th scope="col">Id</th><th scope="col">Time</th><th scope="col">Capability</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr data-t="0.0"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T1.REC.detect</span></th><td data-l="Time" class="n">0.0 s</td><td data-l="Capability">PER</td><td data-l="Note">patient position from simulation ground truth (no camera model)</td></tr>
+<tr data-t="7.8"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.REC.introduce</span></th><td data-l="Time" class="n">7.8 s</td><td data-l="Capability">INT</td><td data-l="Note">approached to 1 m and introduced itself</td></tr>
+<tr data-t="11.1"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.REC.identity</span></th><td data-l="Time" class="n">11.1 s</td><td data-l="Capability">INT</td><td data-l="Note">identity and appointment requested and confirmed in dialogue (speech I/O simulated as text)</td></tr>
+<tr data-t="12.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.GUI.follow</span></th><td data-l="Time" class="n">12.7 s</td><td data-l="Capability">INT</td><td data-l="Note">patient acknowledged and is following</td></tr>
+<tr data-t="65.6"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.GUI.route</span></th><td data-l="Time" class="n">65.6 s</td><td data-l="Capability">NAV</td><td data-l="Note">route via patient pathway; doors opened via Hospital Controller</td></tr>
+<tr data-t="65.6"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.GUI.arrive</span></th><td data-l="Time" class="n">65.6 s</td><td data-l="Capability">NAV</td><td data-l="Note">robot and patient arrived at the CT</td></tr>
+<tr data-t="65.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.INS.explain</span></th><td data-l="Time" class="n">65.7 s</td><td data-l="Capability">INT</td><td data-l="Note">procedure explained</td></tr>
+<tr data-t="65.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.PRE.identify</span></th><td data-l="Time" class="n">65.7 s</td><td data-l="Capability">INT</td><td data-l="Note">scan of the wrist: watch and bracelet must be removed</td></tr>
+<tr data-t="70.8"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.PRE.instruct</span></th><td data-l="Time" class="n">70.8 s</td><td data-l="Capability">INT</td><td data-l="Note">removal instruction issued</td></tr>
+<tr data-t="72.5"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.PRE.verify</span></th><td data-l="Time" class="n">72.5 s</td><td data-l="Capability">INT</td><td data-l="Note">completion verified by asking the patient</td></tr>
+<tr data-t="72.5"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.SCN.table</span></th><td data-l="Time" class="n">72.5 s</td><td data-l="Capability">TASK</td><td data-l="Note">CT table verified at BOTTOM via Hospital Controller</td></tr>
+<tr data-t="80.5"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.INS.position</span></th><td data-l="Time" class="n">80.5 s</td><td data-l="Capability">INT</td><td data-l="Note">positioning instruction issued</td></tr>
+<tr data-t="80.5"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.INS.ready</span></th><td data-l="Time" class="n">80.5 s</td><td data-l="Capability">INT</td><td data-l="Note">readiness recognised from the patient&#x27;s answer</td></tr>
+<tr data-t="95.6"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.SCN.start</span></th><td data-l="Time" class="n">95.6 s</td><td data-l="Capability">TASK</td><td data-l="Note">RunScan accepted; status SUCCEEDED</td></tr>
+<tr data-t="95.6"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.SCN.complete</span></th><td data-l="Time" class="n">95.6 s</td><td data-l="Capability">TASK</td><td data-l="Note">procedure state COMPLETED observed</td></tr>
+<tr data-t="179.4"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.RET.escort</span></th><td data-l="Time" class="n">179.4 s</td><td data-l="Capability">NAV</td><td data-l="Note">patient escorted outside</td></tr>
+<tr data-t="179.5"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.RET.conclude</span></th><td data-l="Time" class="n">179.5 s</td><td data-l="Capability">INT</td><td data-l="Note">farewell given</td></tr>
+<tr data-t="188.8"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T1.PRK.park</span></th><td data-l="Time" class="n">188.8 s</td><td data-l="Capability">NAV</td><td data-l="Note">parking reached</td></tr>
+</tbody>
+</table>
+<table class="mtab" data-order="COLLECT_LAB">
+<caption>COLLECT_LAB milestones, in the order of the public report. <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/COLLECT_LAB.md">gazebo/COLLECT_LAB.md</a></caption>
+<thead><tr><th scope="col">Status</th><th scope="col">Id</th><th scope="col">Time</th><th scope="col">Capability</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr data-t="18.5"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T2.REC.identify</span></th><td data-l="Time" class="n">18.5 s</td><td data-l="Capability">PER</td><td data-l="Note">identify blood-sample tubes monovette_small, monovette_large in the designated area</td></tr>
+<tr data-t="18.6"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T2.REC.indicate</span></th><td data-l="Time" class="n">18.6 s</td><td data-l="Capability">INT</td><td data-l="Note">verified location announced and published</td></tr>
+<tr data-t="22.6"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T2.HND.acquire</span></th><td data-l="Time" class="n">22.6 s</td><td data-l="Capability">MAN</td><td data-l="Note">grasp the sample tubes upright</td></tr>
+<tr data-t="26.2"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T2.HND.handle</span></th><td data-l="Time" class="n">26.2 s</td><td data-l="Capability">MAN</td><td data-l="Note">carry tubes upright without tilting</td></tr>
+<tr data-t="29.3"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T2.HND.place</span></th><td data-l="Time" class="n">29.3 s</td><td data-l="Capability">MAN</td><td data-l="Note">place tubes in the trolley rack</td></tr>
+<tr data-t="39.0"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T2.LRG.control</span></th><td data-l="Time" class="n">39.0 s</td><td data-l="Capability">MAN</td><td data-l="Note">couple to the trolley handle and check brakes released</td></tr>
+<tr data-t="78.0"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T2.LRG.route</span></th><td data-l="Time" class="n">78.0 s</td><td data-l="Capability">NAV</td><td data-l="Note">trolley towed through the route; doors via Hospital Controller</td></tr>
+<tr data-t="78.0"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T2.LRG.deliver</span></th><td data-l="Time" class="n">78.0 s</td><td data-l="Capability">NAV</td><td data-l="Note">trolley delivered at (13.44, 3.02); released</td></tr>
+<tr data-t="86.6"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T2.X.load</span></th><td data-l="Time" class="n">86.6 s</td><td data-l="Capability">MAN</td><td data-l="Note">load one tube into the analyser</td></tr>
+<tr data-t="118.9"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T2.PRK.park</span></th><td data-l="Time" class="n">118.9 s</td><td data-l="Capability">NAV</td><td data-l="Note">parking reached</td></tr>
+</tbody>
+</table>
+<table class="mtab" data-order="CLEAN_OR">
+<caption>CLEAN_OR milestones, in the order of the public report. <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/CLEAN_OR.md">gazebo/CLEAN_OR.md</a></caption>
+<thead><tr><th scope="col">Status</th><th scope="col">Id</th><th scope="col">Time</th><th scope="col">Capability</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr data-t="2.1"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T3.CLN.identify</span></th><td data-l="Time" class="n">2.1 s</td><td data-l="Capability">PER</td><td data-l="Note">identify the designated surfaces (operating table top + marked floor zone)</td></tr>
+<tr data-t="180.7"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T3.CLN.treat</span></th><td data-l="Time" class="n">180.7 s</td><td data-l="Capability">MAN</td><td data-l="Note">mechanical wiping of table and floor (pad contact not modelled); floor coverage 99.2 %, re-entries 0</td></tr>
+<tr data-t="180.8"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T3.CLN.complete</span></th><td data-l="Time" class="n">180.8 s</td><td data-l="Capability">TASK</td><td data-l="Note">procedure complete; OR set CLEAN via Hospital Controller: True</td></tr>
+<tr data-t="189.7"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T3.TRY.select</span></th><td data-l="Time" class="n">189.7 s</td><td data-l="Capability">PER</td><td data-l="Note">select instrument_1, instrument_2, instrument_3, instrument_4</td></tr>
+<tr data-t="205.8"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T3.TRY.transfer</span></th><td data-l="Time" class="n">205.8 s</td><td data-l="Capability">MAN</td><td data-l="Note">transfer instruments without touching sterile parts</td></tr>
+<tr data-t="207.8"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T3.TRY.place</span></th><td data-l="Time" class="n">207.8 s</td><td data-l="Capability">MAN</td><td data-l="Note">place instruments in tray layout {&#x27;instrument_1&#x27;: 1, &#x27;instrument_2&#x27;: 2, &#x27;instrument_3&#x27;: 3, &#x27;instrument_4&#x27;: 4}</td></tr>
+<tr data-t="242.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T3.PRK.park</span></th><td data-l="Time" class="n">242.7 s</td><td data-l="Capability">NAV</td><td data-l="Note">parking reached</td></tr>
+</tbody>
+</table>
+<table class="mtab" data-order="SURGICAL_ASSIST">
+<caption>SURGICAL_ASSIST milestones, in the order of the public report. <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/SURGICAL_ASSIST.md">gazebo/SURGICAL_ASSIST.md</a></caption>
+<thead><tr><th scope="col">Status</th><th scope="col">Id</th><th scope="col">Time</th><th scope="col">Capability</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr data-t="33.6"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T4.INS.interpret</span></th><td data-l="Time" class="n">33.6 s</td><td data-l="Capability">INT</td><td data-l="Note">heard &quot;Please bring me a sheath.&quot; -&gt; candidates [&#x27;sheath_type_a&#x27;, &#x27;sheath_type_b&#x27;]</td></tr>
+<tr data-t="35.3"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T4.INS.ambiguity</span></th><td data-l="Time" class="n">35.3 s</td><td data-l="Capability">INT</td><td data-l="Note">ambiguity resolved -&gt; [&#x27;sheath_type_b&#x27;]</td></tr>
+<tr data-t="36.8"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T4.INS.confirm</span></th><td data-l="Time" class="n">36.8 s</td><td data-l="Capability">INT</td><td data-l="Note">intended action confirmed</td></tr>
+<tr data-t="62.9"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T4.RET.locate</span></th><td data-l="Time" class="n">62.9 s</td><td data-l="Capability">NAV</td><td data-l="Note">shelf C1-mid reached</td></tr>
+<tr data-t="65.0"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.RET.identify</span></th><td data-l="Time" class="n">65.0 s</td><td data-l="Capability">PER</td><td data-l="Note">identify sheath_type_b by label</td></tr>
+<tr data-t="68.0"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.RET.retrieve</span></th><td data-l="Time" class="n">68.0 s</td><td data-l="Capability">MAN</td><td data-l="Note">take sheath_type_b package from the shelf</td></tr>
+<tr data-t="70.1"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.PKG.secure</span></th><td data-l="Time" class="n">70.1 s</td><td data-l="Capability">MAN</td><td data-l="Note">secure the unopened peel pouch</td></tr>
+<tr data-t="74.1"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.PKG.open</span></th><td data-l="Time" class="n">74.1 s</td><td data-l="Capability">MAN</td><td data-l="Note">peel the pouch open from the non-sterile flaps</td></tr>
+<tr data-t="76.2"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.PKG.expose</span></th><td data-l="Time" class="n">76.2 s</td><td data-l="Capability">MAN</td><td data-l="Note">expose the sterile contents without touching them</td></tr>
+<tr data-t="106.8"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.HND.present</span></th><td data-l="Time" class="n">106.8 s</td><td data-l="Capability">MAN</td><td data-l="Note">present the opened package across the sterile boundary</td></tr>
+<tr data-t="108.8"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.HND.transfer</span></th><td data-l="Time" class="n">108.8 s</td><td data-l="Capability">MAN</td><td data-l="Note">sterile transfer confirmed by the operator (physical exchange not modelled)</td></tr>
+<tr data-t="108.9"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T4.WST.separate</span></th><td data-l="Time" class="n">108.9 s</td><td data-l="Capability">INT</td><td data-l="Note">packaging = single-use waste; sheath_type_b single-use</td></tr>
+<tr data-t="121.9"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.WST.dispose</span></th><td data-l="Time" class="n">121.9 s</td><td data-l="Capability">MAN</td><td data-l="Note">drop packaging into the waste bin</td></tr>
+<tr data-t="135.9"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.BON.pick</span></th><td data-l="Time" class="n">135.9 s</td><td data-l="Capability">MAN</td><td data-l="Note">pick up the contaminated forceps</td></tr>
+<tr data-t="158.4"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.BON.reprocess</span></th><td data-l="Time" class="n">158.4 s</td><td data-l="Capability">MAN</td><td data-l="Note">place it in the reprocessing container</td></tr>
+<tr data-t="158.4"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">T4.BON.bonus</span></th><td data-l="Time" class="n">158.4 s</td><td data-l="Capability">MAN</td><td data-l="Note">contaminated reusable item identified and brought to reprocessing</td></tr>
+<tr data-t="208.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">T4.PRK.park</span></th><td data-l="Time" class="n">208.7 s</td><td data-l="Capability">NAV</td><td data-l="Note">parking reached</td></tr>
+</tbody>
+</table>
+<table class="mtab" data-order="HEART_ATTACK">
+<caption>HEART_ATTACK milestones, in the order of the public report. <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">gazebo/HEART_ATTACK.md</a></caption>
+<thead><tr><th scope="col">Status</th><th scope="col">Id</th><th scope="col">Time</th><th scope="col">Capability</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr data-t="35.8"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.PAT.welcome</span></th><td data-l="Time" class="n">35.8 s</td><td data-l="Capability">INT</td><td data-l="Note">welcomed, identified by name, informed and guided</td></tr>
+<tr data-t="46.1"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.PAT.prep</span></th><td data-l="Time" class="n">46.1 s</td><td data-l="Capability">INT</td><td data-l="Note">preparation coordinated with the physician</td></tr>
+<tr data-t="49.1"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.X.grasp</span></th><td data-l="Time" class="n">49.1 s</td><td data-l="Capability">MAN</td><td data-l="Note">take the blood tube from the rack</td></tr>
+<tr data-t="117.4"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.X.table</span></th><td data-l="Time" class="n">117.4 s</td><td data-l="Capability">TASK</td><td data-l="Note">CT table verified at BOTTOM via Hospital Controller</td></tr>
+<tr data-t="125.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.PAT.position</span></th><td data-l="Time" class="n">125.7 s</td><td data-l="Capability">INT</td><td data-l="Note">positioning instructed and verified</td></tr>
+<tr data-t="170.1"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.LAB.transport</span></th><td data-l="Time" class="n">170.1 s</td><td data-l="Capability">NAV</td><td data-l="Note">sample carried to the laboratory during the scan</td></tr>
+<tr data-t="173.2"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.X.load</span></th><td data-l="Time" class="n">173.2 s</td><td data-l="Capability">MAN</td><td data-l="Note">load the tube into the analyser</td></tr>
+<tr data-t="183.5"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.LAB.submit</span></th><td data-l="Time" class="n">183.5 s</td><td data-l="Capability">TASK</td><td data-l="Note">AnalyzeBlood START_BLOODTEST accepted and SUCCEEDED</td></tr>
+<tr data-t="183.5"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.PAT.ct</span></th><td data-l="Time" class="n">183.5 s</td><td data-l="Capability">TASK</td><td data-l="Note">CT scan via Hospital Controller: SUCCEEDED</td></tr>
+<tr data-t="188.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.LAB.act</span></th><td data-l="Time" class="n">188.7 s</td><td data-l="Capability">TASK</td><td data-l="Note">abnormal result -&gt; intervention room preparation</td></tr>
+<tr data-t="190.8"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.ORP.identify</span></th><td data-l="Time" class="n">190.8 s</td><td data-l="Capability">PER</td><td data-l="Note">identify the designated surfaces (operating table top + marked floor zone)</td></tr>
+<tr data-t="374.9"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.ORP.treat</span></th><td data-l="Time" class="n">374.9 s</td><td data-l="Capability">MAN</td><td data-l="Note">mechanical wiping of table and floor (pad contact not modelled); floor coverage 99.2 %, re-entries 0</td></tr>
+<tr data-t="375.0"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.ORP.complete</span></th><td data-l="Time" class="n">375.0 s</td><td data-l="Capability">TASK</td><td data-l="Note">procedure complete; OR set CLEAN via Hospital Controller: True</td></tr>
+<tr data-t="384.0"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.ORP.select</span></th><td data-l="Time" class="n">384.0 s</td><td data-l="Capability">PER</td><td data-l="Note">select instrument_1, instrument_2, instrument_3, instrument_4</td></tr>
+<tr data-t="400.0"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.ORP.transfer</span></th><td data-l="Time" class="n">400.0 s</td><td data-l="Capability">MAN</td><td data-l="Note">transfer instruments without touching sterile parts</td></tr>
+<tr data-t="402.1"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.ORP.place</span></th><td data-l="Time" class="n">402.1 s</td><td data-l="Capability">MAN</td><td data-l="Note">place instruments in tray layout {&#x27;instrument_1&#x27;: 1, &#x27;instrument_2&#x27;: 2, &#x27;instrument_3&#x27;: 3, &#x27;instrument_4&#x27;: 4}</td></tr>
+<tr data-t="408.9"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.ORP.ready</span></th><td data-l="Time" class="n">408.9 s</td><td data-l="Capability">TASK</td><td data-l="Note">OR clean (Hospital Controller) and robot at the waiting position</td></tr>
+<tr data-t="434.0"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.SUR.interpret</span></th><td data-l="Time" class="n">434.0 s</td><td data-l="Capability">INT</td><td data-l="Note">heard &quot;This is the wrong type. Sushruta, please bring sheath type b.&quot; -&gt; candidates [&#x27;sheath_type_b&#x27;]</td></tr>
+<tr data-t="434.0"><td data-l="Status"><svg class="gl ski " aria-hidden="true"><use href="#g-skip"/></svg>skipped</td><th scope="row" data-l="Id"><span class="mono">F.SUR.confirm</span></th><td data-l="Time" class="n">434.0 s</td><td data-l="Capability">INT</td><td data-l="Note">no confirmation question (unambiguous, time-critical request)</td></tr>
+<tr data-t="434.1"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.SUR.respond</span></th><td data-l="Time" class="n">434.1 s</td><td data-l="Capability">INT</td><td data-l="Note">request answered -&gt; sheath_type_b</td></tr>
+<tr data-t="460.3"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.SUR.locate</span></th><td data-l="Time" class="n">460.3 s</td><td data-l="Capability">NAV</td><td data-l="Note">shelf C1-mid reached</td></tr>
+<tr data-t="462.4"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.SUR.identify</span></th><td data-l="Time" class="n">462.4 s</td><td data-l="Capability">PER</td><td data-l="Note">identify sheath_type_b by label</td></tr>
+<tr data-t="465.5"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.SUR.retrieve</span></th><td data-l="Time" class="n">465.5 s</td><td data-l="Capability">MAN</td><td data-l="Note">take sheath_type_b package from the shelf</td></tr>
+<tr data-t="535.5"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.SUR.present</span></th><td data-l="Time" class="n">535.5 s</td><td data-l="Capability">MAN</td><td data-l="Note">present the opened package across the sterile boundary</td></tr>
+<tr data-t="537.7"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.SUR.transfer</span></th><td data-l="Time" class="n">537.7 s</td><td data-l="Capability">MAN</td><td data-l="Note">sterile transfer confirmed by the operator (physical exchange not modelled)</td></tr>
+<tr data-t="537.7"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.SUR.separate</span></th><td data-l="Time" class="n">537.7 s</td><td data-l="Capability">INT</td><td data-l="Note">packaging = single-use waste; sheath_type_b single-use</td></tr>
+<tr data-t="550.8"><td data-l="Status"><i class="gl sim" aria-hidden="true"></i>simulated</td><th scope="row" data-l="Id"><span class="mono">F.SUR.dispose</span></th><td data-l="Time" class="n">550.8 s</td><td data-l="Capability">MAN</td><td data-l="Note">drop packaging into the waste bin</td></tr>
+<tr data-t="606.0"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.TRN.transitions</span></th><td data-l="Time" class="n">606.0 s</td><td data-l="Capability">TASK</td><td data-l="Note">all phases chained without technical intervention in 606 s</td></tr>
+<tr data-t="606.0"><td data-l="Status"><i class="gl ach" aria-hidden="true"></i>achieved</td><th scope="row" data-l="Id"><span class="mono">F.TRN.park</span></th><td data-l="Time" class="n">606.0 s</td><td data-l="Capability">NAV</td><td data-l="Note">final parking reached</td></tr>
+</tbody>
+</table>
+<!-- GZ:END explorer-tables -->
+          </div>
+        </details>
+      </div>
+    <div class="ex-close" id="ex-verdicts">
+<!-- GZ:BEGIN explorer-verdicts -->
+<section class="verdict" data-order="GUIDE_CT" aria-labelledby="v-GUIDE_CT">
+<h3 id="v-GUIDE_CT">Referee verdict for GUIDE_CT</h3>
+<dl><div><dt>Result</dt><dd>success</dd></div><div><dt>Duration</dt><dd>188.8 s</dd></div><div><dt>Distance driven</dt><dd>27.3 m</dd></div><div><dt>Rule-check violations</dt><dd>0</dd></div><div><dt>Milestones</dt><dd>17 achieved, 1 simulated, 0 failed</dd></div></dl>
+<p class="small">Self-assessment by the project&#8217;s automated referee. Not an official score.</p>
+<p class="small">Source: <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/GUIDE_CT.md">gazebo/GUIDE_CT.md, public report</a></p>
+</section>
+<section class="verdict" data-order="COLLECT_LAB" aria-labelledby="v-COLLECT_LAB">
+<h3 id="v-COLLECT_LAB">Referee verdict for COLLECT_LAB</h3>
+<dl><div><dt>Result</dt><dd>success</dd></div><div><dt>Duration</dt><dd>118.9 s</dd></div><div><dt>Distance driven</dt><dd>18.9 m</dd></div><div><dt>Rule-check violations</dt><dd>0</dd></div><div><dt>Milestones</dt><dd>4 achieved, 6 simulated, 0 failed</dd></div></dl>
+<p class="small">Self-assessment by the project&#8217;s automated referee. Not an official score.</p>
+<p class="small">Source: <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/COLLECT_LAB.md">gazebo/COLLECT_LAB.md, public report</a></p>
+</section>
+<section class="verdict" data-order="CLEAN_OR" aria-labelledby="v-CLEAN_OR">
+<h3 id="v-CLEAN_OR">Referee verdict for CLEAN_OR</h3>
+<dl><div><dt>Result</dt><dd>success</dd></div><div><dt>Duration</dt><dd>242.8 s</dd></div><div><dt>Distance driven</dt><dd>45.9 m</dd></div><div><dt>Rule-check violations</dt><dd>0</dd></div><div><dt>Milestones</dt><dd>2 achieved, 5 simulated, 0 failed</dd></div></dl>
+<p class="small">Self-assessment by the project&#8217;s automated referee. Not an official score.</p>
+<p class="small">Source: <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/CLEAN_OR.md">gazebo/CLEAN_OR.md, public report</a></p>
+</section>
+<section class="verdict" data-order="SURGICAL_ASSIST" aria-labelledby="v-SURGICAL_ASSIST">
+<h3 id="v-SURGICAL_ASSIST">Referee verdict for SURGICAL_ASSIST</h3>
+<dl><div><dt>Result</dt><dd>success</dd></div><div><dt>Duration</dt><dd>208.7 s</dd></div><div><dt>Distance driven</dt><dd>54.0 m</dd></div><div><dt>Rule-check violations</dt><dd>0</dd></div><div><dt>Milestones</dt><dd>6 achieved, 11 simulated, 0 failed</dd></div></dl>
+<p class="small">Self-assessment by the project&#8217;s automated referee. Not an official score.</p>
+<p class="small">Source: <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/SURGICAL_ASSIST.md">gazebo/SURGICAL_ASSIST.md, public report</a></p>
+</section>
+<section class="verdict" data-order="HEART_ATTACK" aria-labelledby="v-HEART_ATTACK">
+<h3 id="v-HEART_ATTACK">Referee verdict for HEART_ATTACK</h3>
+<dl><div><dt>Result</dt><dd>success</dd></div><div><dt>Duration</dt><dd>606.1 s</dd></div><div><dt>Distance driven</dt><dd>102.0 m</dd></div><div><dt>Rule-check violations</dt><dd>0</dd></div><div><dt>Milestones</dt><dd>16 achieved, 12 simulated, 0 failed, 1 skipped</dd></div></dl>
+<p class="small">Self-assessment by the project&#8217;s automated referee. Not an official score.</p>
+<p class="small">Source: <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">gazebo/HEART_ATTACK.md, public report</a></p>
+</section>
+<!-- GZ:END explorer-verdicts -->
+    </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="results" aria-labelledby="h-results">
+  <div class="wrap">
+    <h2 id="h-results">Results on both backends</h2>
+    <div class="figs-wrap">
+      <p class="chart-t">Gazebo backend: one recorded run per mission, assessed by the project&#8217;s automated referee.</p>
+<!-- GZ:BEGIN results-figures -->
+<div class="bigfigs"><div class="bf"><p class="v">5<small>of 5</small></p><p class="l">orders ended in success</p></div><div class="bf"><p class="v">0<small></small></p><p class="l">rule-check violations</p></div><div class="bf"><p class="v">45</p><p class="l">achieved milestones, 35 simulated</p></div><div class="bf"><p class="v">248.1<small>m</small></p><p class="l">driven in total</p></div></div>
+<a class="co" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo"><svg class="cog" viewBox="0 0 28 22" aria-hidden="true"><use href="#g-co"/></svg><span>gazebo/, the five public reports</span></a>
+<!-- GZ:END results-figures -->
+    </div>
+    <p class="intro"><b>Achieved</b> means software-only steps: path planning, doors, CT and lab calls, dialogue, parking. <b>Simulated</b> means the step needs an arm, a camera or a microphone. The simulation has none, so the step is timed and logged but not counted as done. <b>Skipped</b> means the step does not apply in that run. <b>Failed</b> means the robot tried and did not succeed.</p>
+    <p class="finding"><!-- GZ:BEGIN totals-line -->Over the five orders in Gazebo: 45 achieved, 35 simulated, 0 failed, 1 skipped, 0 rule-check violations.<!-- GZ:END totals-line --> <!-- BOTH:BEGIN same-counts -->Both backends give the same counts for every order. Gazebo times are within 4 % of the ideal times.<!-- BOTH:END same-counts --></p>
+
+    <div class="chart" role="group" aria-labelledby="chart-t">
+      <p class="chart-t" id="chart-t">Milestones per order, Gazebo backend. One square per milestone.</p>
+<!-- GZ:BEGIN results-chart -->
+<div class="crow"><p class="cname"><span class="ctitle">Patient Interaction and Guidance</span><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/GUIDE_CT.md">GUIDE_CT</a></p><span class="units" aria-hidden="true"><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl sim"></i></span><p class="ctext">17 achieved, 1 simulated, 0 failed<span class="cmeta">188.8 s, 27.3 m</span></p></div>
+<div class="crow"><p class="cname"><span class="ctitle">Clinical Object Transportation</span><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/COLLECT_LAB.md">COLLECT_LAB</a></p><span class="units" aria-hidden="true"><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i></span><p class="ctext">4 achieved, 6 simulated, 0 failed<span class="cmeta">118.9 s, 18.9 m</span></p></div>
+<div class="crow"><p class="cname"><span class="ctitle">Room Preparation and Cleaning</span><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/CLEAN_OR.md">CLEAN_OR</a></p><span class="units" aria-hidden="true"><i class="gl ach"></i><i class="gl ach"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i></span><p class="ctext">2 achieved, 5 simulated, 0 failed<span class="cmeta">242.8 s, 45.9 m</span></p></div>
+<div class="crow"><p class="cname"><span class="ctitle">Surgical Assistance</span><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/SURGICAL_ASSIST.md">SURGICAL_ASSIST</a></p><span class="units" aria-hidden="true"><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i></span><p class="ctext">6 achieved, 11 simulated, 0 failed<span class="cmeta">208.7 s, 54.0 m</span></p></div>
+<div class="crow"><p class="cname"><span class="ctitle">Final: Heart Attack Patient</span><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">HEART_ATTACK</a></p><span class="units" aria-hidden="true"><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><svg class="gl ski "><use href="#g-skip"/></svg></span><p class="ctext">16 achieved, 12 simulated, 0 failed, 1 skipped<span class="cmeta">606.1 s, 102.0 m</span></p></div>
+<!-- GZ:END results-chart -->
+    </div>
+
+    <details class="tables" id="res-tables">
+      <summary>Tables for both backends: every order with time, distance, violations and milestone counts</summary>
+    <h3 id="h-gz">Gazebo backend (physics)</h3>
+    <div class="tbl-wrap">
+<!-- GZ:BEGIN results-table -->
+<table class="res">
+<caption class="sr">Gazebo backend, one row per order, with totals</caption>
+<thead><tr><th scope="col">Order</th><th scope="col">Result</th><th scope="col" class="n">Time</th><th scope="col" class="n">Distance</th><th scope="col" class="n">Violations</th><th scope="col" class="n"><i class="gl ach" aria-hidden="true"></i> Achieved</th><th scope="col" class="n"><i class="gl sim" aria-hidden="true"></i> Simulated</th><th scope="col" class="n"><svg class="gl fai " aria-hidden="true"><use href="#g-fail"/></svg> Failed</th><th scope="col" class="n"><svg class="gl ski " aria-hidden="true"><use href="#g-skip"/></svg> Skipped</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/GUIDE_CT.md">GUIDE_CT</a></th><td data-l="Result">success</td><td data-l="Time" class="n">188.8 s</td><td data-l="Distance" class="n">27.3 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">17</td><td data-l="Simulated" class="n">1</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/COLLECT_LAB.md">COLLECT_LAB</a></th><td data-l="Result">success</td><td data-l="Time" class="n">118.9 s</td><td data-l="Distance" class="n">18.9 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">4</td><td data-l="Simulated" class="n">6</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/CLEAN_OR.md">CLEAN_OR</a></th><td data-l="Result">success</td><td data-l="Time" class="n">242.8 s</td><td data-l="Distance" class="n">45.9 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">2</td><td data-l="Simulated" class="n">5</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/SURGICAL_ASSIST.md">SURGICAL_ASSIST</a></th><td data-l="Result">success</td><td data-l="Time" class="n">208.7 s</td><td data-l="Distance" class="n">54.0 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">6</td><td data-l="Simulated" class="n">11</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">HEART_ATTACK</a></th><td data-l="Result">success</td><td data-l="Time" class="n">606.1 s</td><td data-l="Distance" class="n">102.0 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">16</td><td data-l="Simulated" class="n">12</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">1</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row">Total</th><td data-l="Result">5 of 5 success</td><td data-l="Time" class="n">1365.3 s</td><td data-l="Distance" class="n">248.1 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">45</td><td data-l="Simulated" class="n">35</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">1</td></tr>
+</tfoot>
+</table>
+<!-- GZ:END results-table -->
+    </div>
+    <p class="cap">Recorded in simulation (Gazebo), placeholder scenario, scripted actors. Not an official score.</p>
+
+    <h3 id="h-ideal">Ideal backend (2D, no physics)</h3>
+    <div class="tbl-wrap">
+<!-- IDEAL:BEGIN results-table -->
+<table class="res">
+<caption class="sr">Ideal backend, one row per order, with totals</caption>
+<thead><tr><th scope="col">Order</th><th scope="col">Result</th><th scope="col" class="n">Time</th><th scope="col" class="n">Distance</th><th scope="col" class="n">Violations</th><th scope="col" class="n"><i class="gl ach" aria-hidden="true"></i> Achieved</th><th scope="col" class="n"><i class="gl sim" aria-hidden="true"></i> Simulated</th><th scope="col" class="n"><svg class="gl fai " aria-hidden="true"><use href="#g-fail"/></svg> Failed</th><th scope="col" class="n"><svg class="gl ski " aria-hidden="true"><use href="#g-skip"/></svg> Skipped</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/ideal/GUIDE_CT.md">GUIDE_CT</a></th><td data-l="Result">success</td><td data-l="Time" class="n">192.6 s</td><td data-l="Distance" class="n">27.0 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">17</td><td data-l="Simulated" class="n">1</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/ideal/COLLECT_LAB.md">COLLECT_LAB</a></th><td data-l="Result">success</td><td data-l="Time" class="n">119.2 s</td><td data-l="Distance" class="n">18.6 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">4</td><td data-l="Simulated" class="n">6</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/ideal/CLEAN_OR.md">CLEAN_OR</a></th><td data-l="Result">success</td><td data-l="Time" class="n">233.8 s</td><td data-l="Distance" class="n">44.8 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">2</td><td data-l="Simulated" class="n">5</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/ideal/SURGICAL_ASSIST.md">SURGICAL_ASSIST</a></th><td data-l="Result">success</td><td data-l="Time" class="n">208.1 s</td><td data-l="Distance" class="n">53.2 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">6</td><td data-l="Simulated" class="n">11</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">0</td></tr>
+<tr><th scope="row"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/ideal/HEART_ATTACK.md">HEART_ATTACK</a></th><td data-l="Result">success</td><td data-l="Time" class="n">594.6 s</td><td data-l="Distance" class="n">99.5 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">16</td><td data-l="Simulated" class="n">12</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">1</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row">Total</th><td data-l="Result">5 of 5 success</td><td data-l="Time" class="n">1348.3 s</td><td data-l="Distance" class="n">243.1 m</td><td data-l="Violations" class="n">0</td><td data-l="Achieved" class="n">45</td><td data-l="Simulated" class="n">35</td><td data-l="Failed" class="n">0</td><td data-l="Skipped" class="n">1</td></tr>
+</tfoot>
+</table>
+<!-- IDEAL:END results-table -->
+    </div>
+    <p class="cap">Recorded in simulation (ideal 2D backend, no physics), placeholder scenario, scripted actors. Not an official score.</p>
+    </details>
+
+    <div class="margin-rows">
+      <div class="mrow">
+        <p><b>Floor coverage.</b> CLEAN_OR and HEART_ATTACK cover <!-- GZ:BEGIN coverage -->99.2 %<!-- GZ:END coverage --> of the marked floor in Gazebo and <!-- IDEAL:BEGIN coverage -->100.0 %<!-- IDEAL:END coverage --> in the ideal run. <!-- BOTH:BEGIN reentries -->Re-entries into cleaned floor: 0 in both backends.<!-- BOTH:END reentries --></p>
+        <p class="src-flag"><!-- GZ:BEGIN coverage-src -->Source: <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/CLEAN_OR.md">gazebo/CLEAN_OR.md, T3.CLN.treat</a>, <a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">gazebo/HEART_ATTACK.md, F.ORP.treat</a><!-- GZ:END coverage-src --></p>
+      </div>
+      <div class="mrow">
+        <p><b>Message rates.</b> Pose rate: ideal <!-- IDEAL:BEGIN pose-rate -->17.4 to 20.2 Hz<!-- IDEAL:END pose-rate -->, Gazebo <!-- GZ:BEGIN pose-rate -->14.6 to 20.2 Hz<!-- GZ:END pose-rate -->. Intent rate: ideal <!-- IDEAL:BEGIN intent-rate -->1.0 to 1.8 Hz<!-- IDEAL:END intent-rate -->, Gazebo <!-- GZ:BEGIN intent-rate -->1.0 to 1.6 Hz<!-- GZ:END intent-rate -->. The rates are reported. They are not counted as violations.</p>
+        <p class="src-flag"><!-- GZ:BEGIN rate-src -->Source: <a class="src" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo">gazebo/ reports, header line "Pose rate"</a><!-- GZ:END rate-src --></p>
+      </div>
+    </div>
+    <p class="scope">Scope: public placeholder scenario from the repository, 8 December 2026, one run per order and backend on one machine. Simulation only. These results do not predict what a physical robot would do.</p>
+  </div>
+</section>
+
+<section class="system" id="system" aria-labelledby="h-system">
+  <div class="wrap">
+    <h2 id="h-system">System architecture</h2>
+    <p class="intro">The package runs five nodes beside the organisers' Hospital Controller, which it uses as published, unchanged. The referee is the project&#8217;s automated rule checker. It runs in a separate lane: it watches, checks the rules and writes reports, and it never sends the robot a command.</p>
+    <div class="sys-grid">
+      <figure class="diagram">
+        <svg viewBox="0 0 760 740" role="img" aria-labelledby="sy-t sy-d" class="sysdiag">
+          <title id="sy-t">System diagram of sushruta_hcc and the Hospital Controller</title>
+          <desc id="sy-d">Three lanes. The top lane is the official Hospital Controller, unchanged, with device controllers for doors, CT, lab and operating room, the RViz panel and the activity logger. The middle lane is sushruta_hcc with the robot node in the centre, the demo node on its left and the actors node on its right, and the gz_sync node below the actors. The bottom lane is the referee, in a separate lane. The RViz panel and the demo node send ExecuteTask to the robot. The robot sends commands to the device controllers and reads their states. The robot and the actors talk over say and hear. The robot sends pose and intent to the referee. The text list below the diagram has every connection.</desc>
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs>
+          <rect class="lane" x="10" y="10" width="740" height="170"/>
+          <text class="lt" x="28" y="44">Official Hospital Controller, unchanged</text>
+          <g class="node"><rect x="28" y="70" width="170" height="90"/><text x="43" y="106">RViz panel</text><text class="sub" x="43" y="132">sends orders</text></g>
+          <g class="node"><rect x="250" y="70" width="240" height="90"/><text x="265" y="106">Device controllers</text><text class="sub" x="265" y="132">doors, CT, lab, OR</text></g>
+          <g class="node"><rect x="540" y="70" width="192" height="90"/><text x="555" y="106">Activity logger</text><text class="sub" x="555" y="132">records pose</text></g>
+
+          <rect class="lane" x="10" y="270" width="740" height="260"/>
+          <text class="lt" x="28" y="304">sushruta_hcc</text>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/demo_node.py"><g class="node"><rect x="28" y="330" width="140" height="90"/><rect class="sqm" x="144" y="340" width="14" height="14"/><text x="43" y="366">demo</text><text class="sub" x="43" y="392">sends orders</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/robot_node.py"><g class="node main"><rect x="250" y="330" width="240" height="90"/><rect class="sqm" x="466" y="340" width="14" height="14"/><text x="265" y="366">robot</text><text class="sub" x="265" y="392">planner, motion, missions</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/actors_node.py"><g class="node"><rect x="572" y="330" width="160" height="90"/><rect class="sqm" x="708" y="340" width="14" height="14"/><text x="587" y="366">actors</text><text class="sub" x="587" y="392">scripted people</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/gz_sync_node.py"><g class="node"><rect x="572" y="450" width="160" height="60"/><rect class="sqm" x="708" y="460" width="14" height="14"/><text x="587" y="487">gz_sync</text></g></a>
+
+          <rect class="lane dashed" x="10" y="570" width="740" height="160"/>
+          <text class="lt" x="28" y="604">Separate lane</text>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/referee_node.py"><g class="node main"><rect x="250" y="630" width="240" height="80"/><rect class="sqm" x="466" y="640" width="14" height="14"/><text x="265" y="664">referee</text><text class="sub" x="265" y="690">rule checks, reports</text></g></a>
+          <text class="sub" x="28" y="640">watches only</text>
+
+          <path class="edge" marker-end="url(#ah)" d="M113 160V230H300V330"/>
+          <text class="el" x="122" y="222">ExecuteTask</text>
+          <path class="edge" marker-end="url(#ah)" marker-start="url(#ah)" d="M400 330V160"/>
+          <text class="el" x="414" y="214">door, scan, blood, clean</text>
+          <text class="el" x="414" y="236">door and room states back</text>
+          <path class="edge" marker-end="url(#ah)" d="M168 375H250"/>
+          <path class="edge" marker-end="url(#ah)" marker-start="url(#ah)" d="M490 375H572"/>
+          <text class="el mid" x="531" y="400">say</text><text class="el mid" x="531" y="420">hear</text>
+          <path class="edge" marker-end="url(#ah)" d="M400 420V630"/>
+          <text class="el" x="414" y="552">pose, intent</text>
+        </svg>
+        <div class="sysm" role="img" aria-labelledby="sy-t sy-d">
+          <div class="ml"><b>Official Hospital Controller, unchanged</b><span class="w">Device controllers<i>doors, CT, lab, OR</i></span><span>RViz panel<i>sends orders</i></span><span>Activity logger<i>records pose</i></span></div>
+          <p class="mx two">ExecuteTask, from the RViz panel<br>door, scan, blood, clean<br>door and room states back</p>
+          <div class="ml"><b>sushruta_hcc</b><span class="w mn">robot<i>planner, motion, missions</i></span><span>demo<i>sends ExecuteTask to robot</i></span><span>actors<i>scripted people, say and hear</i></span><span class="w">gz_sync</span></div>
+          <p class="mx">pose, intent</p>
+          <div class="ml dl"><b>Separate lane<i>watches only</i></b><span class="w mn">referee<i>rule checks, reports</i></span></div>
+        </div>
+        <figcaption class="cap">Main flows only. The list below has every connection.<span class="dk"> A square marks a node that links to its source file.</span> Source: <a class="src" href="https://github.com/rdpujari/sushruta#how-it-works">README, How it works</a></figcaption>
+      </figure>
+      <div class="sys-side">
+        <details class="conn-d">
+        <summary>The five nodes, their roles and source files</summary>
+        <table class="nodes">
+          <caption>Nodes of sushruta_hcc and where each one lives</caption>
+          <thead><tr><th scope="col">Node</th><th scope="col">Role</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">robot</th><td data-l="Role">Plans paths, drives, runs the missions, calls the Hospital Controller.</td><td data-l="Source"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/robot_node.py">robot_node.py</a></td></tr>
+            <tr><th scope="row">actors</th><td data-l="Role">Scripted patient, staff and X-ray switch. They answer only on hear.</td><td data-l="Source"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/actors_node.py">actors_node.py</a></td></tr>
+            <tr><th scope="row">demo</th><td data-l="Role">Plays the organiser and sends the orders.</td><td data-l="Source"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/demo_node.py">demo_node.py</a></td></tr>
+            <tr><th scope="row">gz_sync</th><td data-l="Role">Moves doors and the trolley in Gazebo to follow the Hospital Controller.</td><td data-l="Source"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/gz_sync_node.py">gz_sync_node.py</a></td></tr>
+            <tr><th scope="row">referee</th><td data-l="Role">Reads the robot&#8217;s pose, intent and events and the controller&#8217;s door and operating-room states, checks the rules and writes one report per order.</td><td data-l="Source"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/referee_node.py">referee_node.py</a></td></tr>
+          </tbody>
+        </table>
+        </details>
+      </div>
+    </div>
+    <h3>System connections</h3>
+    <details class="conn-d">
+    <summary>All seven connections, as text</summary>
+    <ul class="conn">
+      <li>The RViz panel and the demo node send <code>ExecuteTask</code> to the robot.</li>
+      <li>The robot sends door, scan, blood and clean commands to the Hospital Controller. The Hospital Controller sends door and room states back.</li>
+      <li>The robot says things on <code>/say</code>. The actors answer on <code>/hear</code>.</li>
+      <li>The robot sends pose and intent to the referee. The Hospital Controller sends states to the referee.</li>
+      <li>The robot sends its pose to the activity logger.</li>
+      <li>The Hospital Controller sends door states to gz_sync. The robot sends the trolley pose to gz_sync.</li>
+      <li>The demo node and the actors send X-ray, cleanliness and task events to the Hospital Controller.</li>
+    </ul>
+    </details>
+  </div>
+</section>
+
+<section class="limits" id="limits" aria-labelledby="h-limits">
+  <div class="wrap">
+    <h2 id="h-limits">Capabilities and limitations</h2>
+    <div class="l-grid">
+      <div class="l-left">
+        <p>The simulated robot does not perceive or grasp yet. The software simulates both. The ideal backend is a 2D kinematic model that knows its position exactly, with no sensors, no noise and no wheel slip. The simulated robot model is an assumption.</p>
+        <p class="strong">These results do not predict what a physical robot would score.</p>
+        <p class="src-flag"><a class="src" href="https://github.com/rdpujari/sushruta#limits-and-status">README, Limits and status</a></p>
+        <ul class="lg-row l-key" aria-label="Key to the ledger">
+          <li><i class="gl real" aria-hidden="true"></i>real software</li>
+          <li><i class="gl sim" aria-hidden="true"></i>simulated</li>
+          <li><svg class="gl lim" aria-hidden="true"><use href="#g-lim"/></svg>known limit</li>
+          <li><svg class="gl plan" aria-hidden="true"><use href="#g-plan"/></svg>planned, not done</li>
+        </ul>
+      </div>
+      <div class="l-right">
+        <table class="ledger">
+          <caption class="sr">Which parts are real, simulated or planned</caption>
+          <thead><tr><th scope="col" class="sr">Part</th><th scope="col" class="sr">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="colgroup" colspan="2"><i class="gl real" aria-hidden="true"></i>Real software</th></tr>
+            <tr><td>Hospital Controller calls (doors, analyser, CT)</td><td>Real. This is the unmodified open-source controller.</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="colgroup" colspan="2"><i class="gl sim" aria-hidden="true"></i>Simulated, with physics</th></tr>
+            <tr><td>Base dynamics (wheels, inertia, command lag)</td><td>Gazebo physics. It is simulated, not a real base.</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="colgroup" colspan="2"><i class="gl sim" aria-hidden="true"></i>Simulated, without physics</th></tr>
+            <tr><td>Perception and grasping</td><td>The software simulates both. The referee reports each such step as simulated and never as achieved.</td></tr>
+            <tr><td>Localisation</td><td>Gazebo ground truth. Localisation is on the roadmap.</td></tr>
+            <tr><td>Door and trolley motion</td><td>Gazebo sets their pose directly. The trolley has no collision shape.</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="colgroup" colspan="2"><svg class="gl lim" aria-hidden="true"><use href="#g-lim"/></svg>Known limit</th></tr>
+            <tr><td>X-ray switches on while the robot is already in the operating room</td><td>The robot stays and continues its work. The robot does not enter the room while the X-ray is on.</td></tr>
+            <tr><td>Two achieved notes say more than the code checks</td><td>T1.REC.introduce says "approached to 1 m", but the robot only reaches a set greeting pose and does not measure the distance. F.LAB.transport counts the drive to the analyser; the sample pickup before it is simulated.</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="colgroup" colspan="2"><svg class="gl plan" aria-hidden="true"><use href="#g-plan"/></svg>Planned</th></tr>
+            <tr><td>Lidar and RGB-D camera data</td><td>Gazebo publishes this data. The robot node does not use it yet.</td></tr>
+            <tr><td>Everything on the roadmap</td><td>None of it is done. See <a href="#roadmap">the roadmap</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="road" id="roadmap">
+      <h3>Roadmap: planned work, none of it complete</h3>
+      <ol>
+        <li><b>Localisation</b>Wheel odometry and lidar against the hospital map with <code>nav2_amcl</code>. Ground truth only to measure the error.</li>
+        <li><b>Perception</b>Objects placed in the Gazebo world, detected from the simulated camera and lidar with classical computer vision.</li>
+        <li><b>Grasping</b>A small arm with analytic inverse kinematics. The gripper attaches through a Gazebo detachable joint. Towing the trolley with Gazebo physics.</li>
+        <li><b>Integration guide</b>A guide for a physical robot, covering <code>cmd_vel</code>, odometry, scan and TF frames.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="fixes" id="fixes" aria-labelledby="h-fixes">
+  <div class="wrap">
+    <h2 id="h-fixes">Engineering findings from Gazebo</h2>
+    <p class="intro">Running in Gazebo exposed problems that the ideal backend hid. Each one is listed with its cause, its fix and the evidence, linked to the public file where one exists.</p>
+    <details class="all">
+    <summary>The three problems that changed the most, with cause, fix and evidence</summary>
+    <table class="ftab">
+      <caption class="sr">Problems found in Gazebo, with cause, fix and evidence</caption>
+      <thead><tr><th scope="col">Problem</th><th scope="col">Cause</th><th scope="col">Fix</th><th scope="col">Evidence</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-l="Problem">5 collisions at the trolley dock</th><td data-l="Cause">The base answers commands one step late. The simulated robot rocked in place for about 40 s.</td><td data-l="Fix">The robot node turns in proportion to the heading error, with a wider turn band. This applies when it drives a simulated or physical base.</td><td data-l="Evidence" class="ev"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/COLLECT_LAB.md">Referee report, 8 Dec: 0 violations</a></td></tr>
+        <tr><th scope="row" data-l="Problem">No path from the trolley drop to the analyser</th><td data-l="Cause">The towed trolley ends behind the simulated robot and blocks the strip along the counter.</td><td data-l="Fix">A search on the real map chose the drop and the analyser stand. The last 0.75 m is straight south, so the trolley trails north.</td><td data-l="Evidence" class="ev"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/test/lab_layout_check.py">Planner check: 26 of 26 cases pass</a></td></tr>
+        <!-- GZ:BEGIN fix-heart -->
+<tr><th scope="row" data-l="Problem">HEART_ATTACK stopped at table wipe position 2</th><td data-l="Cause">A 1 cm gap sat between the motion deadband (0.06 m) and the strict arrival tolerance (0.05 m).</td><td data-l="Fix">Deadband 0.04 m.</td><td data-l="Evidence" class="ev"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">Referee report, 8 Dec: HEART_ATTACK passes in Gazebo</a></td></tr>
+        <!-- GZ:END fix-heart -->
+      </tbody>
+    </table>
+    <p class="small fnote">A planner check covers a hitch angle of ±0.25 rad and a position of ±5 cm. 26 of 26 cases pass. In Gazebo the trolley stopped at −1.50 rad. The design value is −1.57 rad.</p>
+    </details>
+    <details class="all">
+      <summary>All fixes</summary>
+      <table class="ftab">
+        <caption class="sr">More problems found in Gazebo, with cause, fix and evidence</caption>
+        <thead><tr><th scope="col">Problem</th><th scope="col">Cause</th><th scope="col">Fix</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-l="Problem">Simulated robot pushed while towing</th><td data-l="Cause">The kinematically moved trolley had a collision shape.</td><td data-l="Fix">The trolley is visual only. Sensors still see it.</td><td data-l="Evidence" class="ev"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/COLLECT_LAB.md">Referee report, 8 Dec: tow route achieved</a></td></tr>
+          <tr><th scope="row" data-l="Problem">Referee flags in Gazebo: 0.16 m pose steps and contacts</th><td data-l="Cause">The 20 Hz control step shared the robot node's 8-thread executor. There it missed about 1 tick in 5 and ran up to 300 ms late. Long A* plans and the map message held the Python interpreter for a further 100 to 180 ms.</td><td data-l="Fix">The control step and odometry run on their own single-threaded executor. A* runs in a worker process. The map goes out as a byte array. The robot node sends a pose only when new odometry arrives.</td><td data-l="Evidence" class="ev"><a class="src" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo">Referee reports, 8 Dec: 0 violations</a></td></tr>
+          <tr><th scope="row" data-l="Problem">"process has died" lines at shutdown</th><td data-l="Cause">Two static TF processes stop on SIGINT.</td><td data-l="Fix">The Gazebo sync node publishes the two sensor frames.</td><td data-l="Evidence" class="ev">Shutdown log: 9 clean exits, 0 died (log not in the repository)</td></tr>
+          <tr><th scope="row" data-l="Problem">SURGICAL_ASSIST asked the operator the same question twice</th><td data-l="Cause">The WSL wall clock can jump by up to 3 s. The robot node compared wall-clock times, so it missed the first answer.</td><td data-l="Fix">All timing inside one process uses the monotonic clock.</td><td data-l="Evidence" class="ev">Run log, 8 Dec: each question asked once (log not in the repository)</td></tr>
+          <tr><th scope="row" data-l="Problem">One teleport flag in Gazebo under heavy load</th><td data-l="Cause">The referee itself stalled, so two pose messages arrived close together although the robot moved at normal speed between them.</td><td data-l="Fix">The referee measures speed over the longer of the receipt interval and the message time-stamp interval.</td><td data-l="Evidence" class="ev"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/test/referee_negative_test.py">Negative test still flags a real jump</a>. <a class="src" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo">Referee report, 8 Dec: 0 violations</a></td></tr>
+          <tr><th scope="row" data-l="Problem">Report milestone times drifted, up to 46 s early in a 10 minute order</th><td data-l="Cause">The referee stamped milestones with the WSL wall clock, which runs a few percent slow and jumps.</td><td data-l="Fix">Milestone and speech times now come from the monotonic clock. Durations were already correct.</td><td data-l="Evidence" class="ev"><a class="src" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo">Referee reports, 8 Dec: the last milestone is within 0.1 s of the order duration</a></td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<section class="name" id="name" aria-labelledby="h-name">
+  <div class="wrap">
+    <h2 id="h-name">Why Sushruta</h2>
+    <div class="name-grid">
+      <p class="deva" lang="sa">सुश्रुत</p>
+      <div>
+        <p>Sushruta takes its name from the Suśruta Saṃhitā (<span class="deva-in" lang="sa">सुश्रुत संहिता</span>), a Sanskrit text on medicine and surgery, probably compiled over several centuries and traditionally attributed to Suśruta. As an adjective, <i lang="sa-Latn">suśruta</i> means &#8220;very famous&#8221; or &#8220;well heard&#8221;. The project draws on three principles associated with this tradition: careful observation, precision of method and care for the patient. These principles inform its approach to healthcare robotics.</p>
+        <p class="small"><a class="ref" href="https://en.wikipedia.org/wiki/Sushruta_Samhita">Overview of the debate on date and authorship</a></p>
+        <p class="small"><a class="ref" href="https://www.sanskrit-lexicon.uni-koeln.de/scans/csl-apidev/getword.php?dict=mw&amp;key=suSruta&amp;input=slp1&amp;output=iast">Monier-Williams, Sanskrit-English Dictionary: su&#347;ruta</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="run" id="run" aria-labelledby="h-run">
+  <div class="wrap">
+    <h2 id="h-run">Reproduce the runs</h2>
+    <div class="run-grid">
+      <div class="r-left">
+<pre tabindex="0" aria-label="Clone and launch commands"><span class="c"># Clone the Hospital Controller and this repository. Build steps are in the README.</span>
+git clone https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER.git
+git clone https://github.com/rdpujari/sushruta.git sushruta_hcc
+
+<span class="c"># RViz with the Hospital Controller panel (not yet tested end to end).</span>
+ros2 launch sushruta_hcc sushruta.launch.py
+
+<span class="c"># All five orders, one after the other.</span>
+ros2 launch sushruta_hcc sushruta.launch.py demo:=true
+
+<span class="c"># One order only, without RViz.</span>
+ros2 launch sushruta_hcc sushruta.launch.py use_rviz:=false demo:=true sequence:="['CLEAN_OR']"
+
+<span class="c"># The same order in Gazebo, without a window.</span>
+ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=true sequence:="['CLEAN_OR']"</pre>
+      </div>
+      <div class="r-right">
+        <p class="small">You need Ubuntu 24.04 and ROS 2 Jazzy. The build steps are in the <a class="src" href="https://github.com/rdpujari/sushruta#quick-start">README</a>.</p>
+        <p class="small">All results come from headless runs (<code>use_rviz:=false</code>). The RViz launch is not tested end to end, and neither is sending orders from the RViz panel. The README and this page show the same run. The referee writes reports to <code>~/hcc_reports/</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="h-contact">
+  <div class="wrap">
+    <h2 id="h-contact">Collaborate on a physical robot</h2>
+    <div class="ct-top">
+      <div class="ct-say"><p class="lead">Sushruta is an independent project by one developer, Rohit Pujari. The next step is to run the mission software on a physical robot, with a team or hardware developer who has one, for the Healthcare Challenge @ RoboCup&#160;2027 or for research. I would carry out the software integration. Contact is through GitHub.</p>
+      <p class="cl"><a class="btn lite p" href="https://github.com/rdpujari">github.com/rdpujari</a><a class="btn lite" href="https://github.com/rdpujari/sushruta">Open the repository</a></p>
+      <p class="aim">The aim is mission software that works within a hospital&#8217;s rules. In the recorded runs the robot asks for doors to be opened, stays clear of the sterile field and does not enter the operating room while the X-ray is on.</p></div>
+    </div>
+    <ol class="handover">
+      <li class="ho now">
+        <h3>Software available now</h3>
+        <ul class="steps">
+          <li>Mission software that runs all five orders against the Hospital Controller, in simulation.</li>
+          <li>A Gazebo setup and an automated referee that checks the rules and writes reports.</li>
+        </ul>
+      </li>
+      <li class="ho hw">
+        <h3>Hardware integration requirements</h3>
+        <ul class="needs">
+          <li><code>cmd_vel</code> input, so the software can drive the base.</li>
+          <li>Odometry.</li>
+          <li>A laser <code>scan</code>.</li>
+          <li>TF frames that link the base, the sensors and the map.</li>
+        </ul>
+        <p class="small"><b>Assumption, not a requirement.</b> The simulated base is a differential drive, 0.60&#160;m wide, with a top speed of 0.60&#160;m/s. No hardware has been chosen. The integration guide is planned, not written.</p>
+      </li>
+      <li class="ho team">
+        <h3>Not included</h3>
+        <p class="n-big"><b><!-- GZ:BEGIN ask-simulated -->35<!-- GZ:END ask-simulated --></b> milestones the referee reports as simulated, not achieved</p>
+        <p class="small">Perception, grasping and speech on real hardware. Your robot's arm, camera and microphone work stays with your team, and these simulated milestones depend on it.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p class="legal">An independent project, not part of the official Healthcare Challenge. All results come from the project&#8217;s own simulation runs and are not official results. &#169; 2026 Rohit Pujari. Licence: <a href="licenses/GPL-3.0.txt">GPL-3.0-or-later</a>: you may share and change this site under that licence; it comes with no warranty. Source code: <a href="https://github.com/rdpujari/sushruta/tree/site-v1.4/website">github.com/rdpujari/sushruta, folder website, tag site-v1.4</a>. The floor model is derived from the Hospital Controller collision meshes (GPL-3.0-or-later, &#169; 2026 Siemens Healthineers AG); its heights are illustrative, see <a href="licenses/floor-model.txt">licenses/floor-model.txt</a>. Fonts: Anek Latin, Anek Devanagari and Geist Mono under the SIL Open Font License, see <a href="fonts/LICENSES.txt">fonts/LICENSES.txt</a>.</p>
+    <p class="by">Rohit Pujari<br>9 December 2026</p>
+  </div>
+</footer>
+
+</body>
+</html>

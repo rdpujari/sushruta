@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><body><pre id="o">wait</pre><script>
+/* Used by check.py. Loads the page in frames of several sizes and measures the source callouts (.co). */
+const sizes = [[1440, 900], [1920, 1080], [390, 844], [320, 700]];
+const res = []; let done = 0;
+sizes.forEach(([w, h]) => {
+  const f = document.createElement('iframe'); f.width = w; f.height = h; f.style.border = 0; f.src = '/?t=536';
+  f.onload = () => setTimeout(() => {
+    const d = f.contentDocument, win = f.contentWindow;
+    d.querySelectorAll('section').forEach(e => { e.style.contentVisibility = 'visible'; });  /* skipped sections report placeholder boxes: paint them all */
+    const H = d.documentElement.scrollHeight, cos = [...d.querySelectorAll('.co')].filter(c => !c.closest('details:not([open])'));  /* a closed panel paints nothing */
+    const abs = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + win.scrollY, b: r.bottom + win.scrollY }; };
+    const rects = cos.map(abs);
+    const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+    let pair = 0;
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (hit(rects[i], rects[j])) pair++;
+    // text that is not inside the callout, overlapping its box
+    let text = 0; const bad = [];
+    const walker = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+    /* painted text only: inside a closed panel only that panel's own summary is painted, and only if every outer panel is open */
+    const painted = e => { for (let x = e; x; x = x.parentElement) { const dt = x.parentElement && x.parentElement.closest('details:not([open])'); if (!dt) return true; const sm = x.closest('summary'); if (!(sm && sm.parentElement === dt)) return false; x = dt; } return true; };
+    const nodes = []; while (walker.nextNode()) { const n = walker.currentNode; if (n.nodeValue.trim() && !n.parentElement.closest('script,style,.sr,svg,[hidden]') && painted(n.parentElement)) nodes.push(n); }
+    cos.forEach((c, i) => {
+      nodes.forEach(n => {
+        if (c.contains(n)) return;
+        const r = d.createRange(); r.selectNodeContents(n);
+        for (const q of r.getClientRects()) { if (q.width < 1 || q.height < 1) continue; const a = { l: q.left, r: q.right, t: q.top + win.scrollY, b: q.bottom + win.scrollY }; if (hit(rects[i], a)) { text++; bad.push(n.nodeValue.trim().slice(0, 30)); break; } }
+      });
+    });
+    // callouts per viewport
+    let max = 0;
+    for (let y = 0; y <= H; y += 40) { const n = rects.filter(r => r.t >= y && r.b <= y + h).length; if (n > max) max = n; }
+    const hscroll = d.documentElement.scrollWidth > d.documentElement.clientWidth + 1;
+    res.push({ w, h, callouts: cos.length, pairOverlaps: pair, textOverlaps: text, bad: bad.slice(0, 3), maxPerViewport: max, hscroll });
+    if (++done === sizes.length) document.getElementById('o').textContent = JSON.stringify(res);
+  }, 2500);
+  document.body.appendChild(f);
+});
+</script>
