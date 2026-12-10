@@ -26,7 +26,7 @@ them. Useful query strings:
 ## Rebuild the floor model (corresponding source)
 
 The page footer and `licenses/floor-model.txt` name this repository at the tag the deployed page was built from
-(`v1.2` since 10 December 2026; `v1.1` and `v1.0` were the earlier releases). Tags are never moved or deleted while a page built
+(`v1.3` since 10 December 2026; `v1.2`, `v1.1` and `v1.0` were the earlier releases). Tags are never moved or deleted while a page built
 from them is offered.
 
 The raised floor model in the page is derived from the Hospital Controller collision meshes. Those meshes are in
@@ -42,6 +42,19 @@ The raised floor model in the page is derived from the Hospital Controller colli
 `<!-- DATA:END model-h -->` in `index.html`, character for character. The Explorer clones that block when the page
 starts. `tools/build_data.py` writes it into the page in the same way. `og.png` is a screenshot of the page's own
 model and route, made by `tools/make_og.py`.
+
+## Rebuild the 3D model (corresponding source)
+
+The optional 3D view in the Mission Explorer loads `3d/hospital.glb`. It is packed from the Hospital Controller
+visual meshes in `upstream/visual/`, unmodified, as published at commit bf678d5 (see `upstream/visual/README.txt`
+and `licenses/3d-model.txt`). To rebuild it and compare:
+
+    python tools/pack_public.py upstream/visual rebuilt
+    python -c "print('same as the page:', open('rebuilt/hospital.glb','rb').read()==open('3d/hospital.glb','rb').read())"
+
+The view is drawn with three.js r187 (MIT, `3d/three/LICENSE`). Its code and model load only when a visitor presses
+"3D view". Only that button is part of the first view. The view is offered on screens at least 960 px wide that
+support WebGL; elsewhere the plan drawing stays.
 
 ## What cannot be rebuilt from this repository
 
@@ -71,6 +84,7 @@ model and route, made by `tools/make_og.py`.
 
 The page, its scripts and the tools are under GPL-3.0-or-later (`licenses/GPL-3.0.txt`). The floor model is derived
 from the Hospital Controller collision meshes, Copyright (c) 2026 Siemens Healthineers AG, GPL-3.0-or-later (see
-`licenses/floor-model.txt` and `upstream/meshes/`). The fonts are under the SIL Open Font License 1.1 (see
+`licenses/floor-model.txt` and `upstream/meshes/`), and so is the 3D model (`licenses/3d-model.txt` and
+`upstream/visual/`). three.js is under the MIT licence (`licenses/three.js.txt`). The fonts are under the SIL Open Font License 1.1 (see
 `fonts/LICENSES.txt`). The licence covers copyright only. It grants no rights in the project name or its visual
 identity.

@@ -778,6 +778,7 @@ ready(() => {
     if (document.activeElement !== el.range || E.playing) el.range.value = String(Math.round(t * 2) / 2);
     el.range.setAttribute('aria-valuetext', f1(t) + ' seconds of recorded time' + (mi >= 0 ? ', last milestone ' + d.m[mi][0] : ', before the first milestone'));
     paintTranscript();
+    if (E.v) E.v.draw(d, t);
   }
   function setLive(mi) {
     const d = E.d; el.live.replaceChildren();
@@ -906,6 +907,17 @@ ready(() => {
   if ('ResizeObserver' in window) {
     let w = 0;
     new ResizeObserver(es => { const nw = Math.round(es[0].contentRect.width); if (nw !== w) { w = nw; buildTimeline(); fitSub(); } }).observe(el.tl.parentNode);
+  }
+  /* optional 3D view: its code and model load only on request; the plan stays the default and the fallback */
+  const b3 = $('ex-3d');
+  if (b3 && window.WebGLRenderingContext && matchMedia('(min-width:960px)').matches) {
+    b3.hidden = false;
+    b3.addEventListener('click', () => {
+      const on = b3.getAttribute('aria-pressed') !== 'true';
+      b3.setAttribute('aria-pressed', String(on)); b3.disabled = true;
+      (E.v3 = E.v3 || import('./3d/view3d.js').then(m => m.mount(el.svg.parentNode))).then(v => { E.v = v; v.show(on); b3.disabled = false; render(); },
+        () => { b3.setAttribute('aria-pressed', 'false'); b3.textContent = '3D view unavailable'; });
+    });
   }
   /* test hook for tools/probe_*.html: read-only state */
   ex.sushruta = { state: () => ({ t: E.t, w: E.w, line: E.line, playing: E.playing, order: E.order, lastMs: E.lastMs, total: E.P ? E.P.total : 0, dur: E.d ? E.d.dur : 0 }), pace: () => E.P,

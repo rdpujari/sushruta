@@ -1,0 +1,32 @@
+3D model in the optional 3D view: where it comes from
+
+The Mission Explorer has an optional 3D view, loaded only when a visitor presses "3D view". Its model
+(3d/hospital.glb and 3d/hospital_bed_tex0.png) is packed from the visual meshes of the Hospital Controller:
+
+  https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER
+  commit bf678d5, src/hospital_description/meshes/visual
+  Copyright (c) 2026 Siemens Healthineers AG
+  Licence: GPL-3.0-or-later (full text: GPL-3.0.txt in this folder)
+
+Corresponding source: https://github.com/rdpujari/sushruta-website/tree/v1.3
+(upstream/visual holds the meshes as received; tools/pack_public.py packs them; README.md says how to rebuild it.)
+
+Modified: the Sushruta project packed the meshes on 10 December 2026. Only the public meshes are used. It is
+not the separately distributed competition arena model.
+  * parts: the static parts at their home pose (room_static, hospital_bed and the CT scanner parts). The
+    doors, the trolley and the ceiling are left out: the replay has door requests but no door angles, and
+    the trolley moves in the scenarios.
+  * one glTF binary with quantized positions, normals and texture coordinates (KHR_mesh_quantization);
+    the geometry is not simplified. 17 triangles that collapse to zero area after quantization are dropped.
+  * in the browser, the floor and wall colours are re-toned to the page palette and the building is cut
+    at 1.4 m so the rooms can be seen. The equipment materials are as authored.
+
+The model is not a recording. Only the robot's route, heading and stops come from the recorded simulation
+runs. The robot is drawn as a neutral disc, not a physical robot, and no people are drawn.
+
+The 3D view uses three.js r187, MIT licence, copyright 2010-2026 three.js authors (full text:
+three.js.txt in this folder and 3d/three/LICENSE). Its files in 3d/three are unchanged, except that each
+add-on's import of 'three' names the relative path to three.module.js.
+
+The Hospital Controller's NOTICE file is quoted in floor-model.txt in this folder. It notes that the GPL
+grants no rights in the Siemens Healthineers trademarks.

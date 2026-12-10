@@ -346,6 +346,8 @@ footer{background:#111320;color:#B9B9BA;padding:0 0 64px}
 .opt input:focus-visible+label{outline:3px solid var(--src-d);outline-offset:3px}
 .ex-main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"stage read" "lg lg" "ctl ctl" "tl tl";gap:18px 40px;margin-top:30px;align-items:start}
 .ex-stage{grid-area:stage}
+.v3b{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px}
+@media (max-width:959px){.v3b{display:none}}
 .ex-stage .stagesvg{height:auto;max-height:78svh}
 .ex-stage .cap{color:var(--dim);margin-top:10px;max-width:none}
 .ex-main>.lg-row{grid-area:lg}
