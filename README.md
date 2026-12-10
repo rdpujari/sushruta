@@ -2,6 +2,8 @@
 
 A ROS 2 Jazzy package that runs the five orders of the Healthcare Challenge @ RoboCup 2027 against the unmodified official Hospital Controller, in an ideal 2D model or in Gazebo Harmonic. It has run only in simulation. The launch file passes the official parameters with this package's robot id added and the official example robot off.
 
+**[Website](https://sushruta-robotics.vercel.app)** · [Results](#results) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Limits and status](#limits-and-status)
+
 ![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)
 ![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420)
@@ -10,11 +12,9 @@ A ROS 2 Jazzy package that runs the five orders of the Healthcare Challenge @ Ro
 
 Recorded Gazebo route of each order on the floor plan, built from the official collision meshes. Every route starts and ends at the parking spot.
 
-Sushruta is an independent project by one developer, Rohit Pujari. The next step is to run it on a physical robot, with a team or hardware developer who has one, for the Healthcare Challenge @ RoboCup 2027 or for research. Contact is through GitHub only. The [project website](https://sushruta-robotics.vercel.app) has more.
+The [project website](https://sushruta-robotics.vercel.app) replays every recorded run in its Mission Explorer: where the robot drove, where it waited and what it said, with the referee verdict and the report for each run.
 
-This is an independent student project. The organisers and Siemens Healthineers do not endorse or maintain it.
-
-Contents: [Results](#results), [What it does](#what-it-does), [Quick start](#quick-start), [How it works](#how-it-works), [Limits and status](#limits-and-status), [Reproduce the results](#reproduce-the-results).
+Sushruta is an independent project by one developer, Rohit Pujari. The organisers and Siemens Healthineers do not endorse or maintain it. The next step is to run it on a physical robot, with a team or hardware developer who has one, for the Healthcare Challenge @ RoboCup 2027 or for research. Contact is through GitHub only.
 
 ## Results
 
