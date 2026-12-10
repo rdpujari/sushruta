@@ -45,7 +45,7 @@ All of it runs on the organisers' [Hospital Controller](https://github.com/Sieme
 - **All five orders, end to end.** Guidance, transport, cleaning, surgical assistance and the heart-attack final, each in one run, on both backends.
 - **The official controller, unchanged.** The robot serves the official `ExecuteTask` action, so the official RViz panel can send orders and the official logger records the run.
 - **A referee that never drives.** A separate node checks collision, teleport, X-ray, sterile zone and pathway rules from the robot's pose and the controller's states, and writes one report per order.
-- **Every step has a status.** Every step is `achieved`, `simulated`, `failed` or `skipped`. Steps that need an arm, a camera or a microphone are logged as simulated, never counted as done.
+- **Every step has a status:** `achieved`, `simulated`, `failed` or `skipped`. Steps that need an arm, a camera or a microphone are logged as simulated and never counted as done.
 - **Reproducible.** One launch line runs everything headless. The reports of the runs below are in this repository.
 
 ## Results

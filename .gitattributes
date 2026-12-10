@@ -1,2 +1,4 @@
-* text=auto eol=lf
-*.png binary
+# Vendored three.js (MIT) and the packed public mesh data: not this project's own code
+website/3d/three/** linguist-vendored
+website/upstream/** linguist-vendored
+website/data/** linguist-generated
