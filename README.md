@@ -2,7 +2,7 @@
 
 A ROS 2 Jazzy package that runs the five orders of the Healthcare Challenge @ RoboCup 2027 against the unmodified official Hospital Controller, in an ideal 2D model or in Gazebo Harmonic. It has run only in simulation. The launch file passes the official parameters with this package's robot id added and the official example robot off.
 
-**[Website](https://sushruta-robotics.vercel.app)** · [Results](#results) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Limits and status](#limits-and-status)
+**[Website](https://sushruta-robotics.vercel.app)** ([source](website/)) · [Results](#results) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Limits and status](#limits-and-status)
 
 ![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)
 ![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E)
@@ -238,7 +238,7 @@ The public material does not give every value. Each missing value sits in [`conf
 
 The scenario data in the public file are placeholders. Rule-derived scenario data stays out of this repository, in `~/.config/sushruta_hcc/scenario_private.yaml` (or the path in `$SUSHRUTA_PRIVATE`). The robot merges that file at start-up, see `sushruta_hcc/config.py`. Without it, the robot runs the placeholder scenario.
 
-Not in this repository: the competition rulebook and its text, and the licensed 3D arena model (`*.glb`). The task flows follow the developer's reading of the rules.
+Not in this repository: the competition rulebook and its text, and the separately distributed 3D arena model. The one `.glb` here, `website/3d/hospital.glb`, is packed from the public GPL visual meshes of the Hospital Controller (see `website/licenses/3d-model.txt`). The task flows follow the developer's reading of the rules.
 
 ## Repository layout
 
@@ -250,6 +250,7 @@ launch/          sushruta.launch.py
 config/          assumptions.yaml, doors.yaml
 test/            offline mission sim, lab layout check, referee test
 docs/            example reports, media/routes.svg
+website/         the project website (static page, 3D view, its tools and sources); see website/README.md
 resource/        ament index marker
 package.xml, setup.py, setup.cfg, LICENSE
 ```

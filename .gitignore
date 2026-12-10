@@ -2,6 +2,8 @@
 *private*.yaml
 # Licensed arena model and rulebook must never be added
 *.glb
+# except the site's 3D model, packed from the public GPL visual meshes (website/licenses/3d-model.txt)
+!website/3d/hospital.glb
 *.pdf
 __pycache__/
 *.pyc
