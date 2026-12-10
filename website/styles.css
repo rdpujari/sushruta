@@ -72,7 +72,7 @@ section>.wrap>h2:first-child{margin-top:0}
 i.gl.ach{padding:1px;background:currentColor;background-clip:content-box}
 i.gl.sim{box-shadow:inset 0 0 0 2.2px currentColor;transform:scale(.88)}
 .gl.ach{color:var(--ok)}
-.hero,.explorer,.system,.contact,footer{--sim:#BF842E;--ok:#2FBF9F;--source:#8E93DE}
+.hero,.explorer,.contact,footer{--sim:#BF842E;--ok:#2FBF9F;--source:#8E93DE}
 .gl.sim{color:var(--sim)}
 .gl.ski{color:#111320}
 .gl.fai{color:var(--fail)}
@@ -540,7 +540,7 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 .ex-close .verdict dl div{border-bottom-color:#43454E}
 .ex-close .verdict .small{color:var(--dim)}
 .ex-close .verdict a{color:#DBDAD8}
-.explorer+.results{border-top:0}
+.explorer+.system{border-top:0}
 
 @media (max-width:1099px){
   .ex-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel"}
@@ -778,20 +778,9 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
   .dk{display:none}
   .nodes caption{display:block}
 }
-/* ---------- R2: System as a drawing in white line on black, the one dark band between the Explorer and the closing section ---------- */
-.system{background:#111320;color:#F7F6F2;border-top:2px solid #F7F6F2;padding-bottom:88px;--mute:#B9B9BA;--hair:#43454E;--source:var(--src-d)}
-.system :focus-visible{outline-color:var(--src-d)}
-.system .src{color:#DBDAD8}
-.system thead th{border-bottom-color:#F7F6F2}
-.sysdiag .lane,.sysdiag .node rect,.sysdiag .edge{stroke:#F7F6F2}
-.sysdiag .lt,.sysdiag .node text,.sysdiag .el,.sysdiag marker path{fill:#F7F6F2}
-.sysdiag .node rect{fill:#111320}
-.sysdiag a:hover .node rect{fill:#2A2B37}
-.sysdiag .node .sqm{fill:var(--src-d);stroke:none}  /* the square marking a source link; .node rect would otherwise paint it as a box */
-.ml,.ml span,.mx{border-color:#F7F6F2}
-.mx::after{border-top-color:#F7F6F2}
-.mx.two::before{border-bottom-color:#F7F6F2}
-.system+.limits{border-top:0}
+/* ---------- v1.5: the dark opening (hero and Explorer) is the exhibition; System, Results, Limits and Findings are the light
+   reading room; the closing section is dark again. System is ink line on paper, as it prints. ---------- */
+.sysdiag .node .sqm{fill:var(--source);stroke:none}  /* the square marking a source link; .node rect would otherwise paint it as a box */
 /* forced colours: the drawing follows the system colours, so no line or label is lost against the system background */
 @media (forced-colors:active){.sysdiag .lane,.sysdiag .node rect,.sysdiag .edge{stroke:CanvasText}.sysdiag .lt,.sysdiag .node text,.sysdiag .el,.sysdiag .sub,.sysdiag .node .sub,.sysdiag marker path{fill:CanvasText}.sysdiag .node rect{fill:Canvas}.sysdiag .node .sqm{fill:LinkText}}
 /* print drops backgrounds: the System band prints as black line on white paper */

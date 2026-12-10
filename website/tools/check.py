@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORDERS = ["GUIDE_CT", "COLLECT_LAB", "CLEAN_OR", "SURGICAL_ASSIST", "HEART_ATTACK"]
 REPO = "https://github.com/rdpujari/sushruta"
 REV = "2486c98dc1ba30dedcc3c93242c1d1c911ec44d4"  # evidence links are pinned to this revision
-DOORS_YAML = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "sushruta_hcc", "config", "doors.yaml")
+DOORS_YAML = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "doors.yaml")  # website/ sits in the mission-software repository
 FAILS = []
 PASS = []
 
@@ -172,7 +172,7 @@ def main():
         ok(("<dd>%s s</dd>" % fmt(r["duration_s"])) in v and ("<dd>%s m</dd>" % fmt(r["distance_m"])) in v and "<dt>Rule-check violations</dt><dd>%d</dd>" % len(r["rule_violations"]) in v, "%s verdict" % o)
 
     # the linked public reports (.md) in the local checkout equal the JSONs, read only
-    md_root = os.path.join(os.path.dirname(ROOT), "sushruta_hcc", "docs", "example_reports")
+    md_root = os.path.join(os.path.dirname(ROOT), "docs", "example_reports")
     if os.path.isdir(md_root):
         for name, rep in (("gazebo", gz), ("ideal", ideal)):
             for o in ORDERS:
@@ -307,7 +307,7 @@ def main():
     src_links = re.findall(r'<a class="src" href="([^"]+)"', page)
     src_links += re.findall(r'<a href="(https://github[^"]+)"><g class="node', page)
     ok(len(src_links) > 40, "found %d source callout links" % len(src_links))
-    repo_root = os.path.join(os.path.dirname(ROOT), "sushruta_hcc")
+    repo_root = os.path.dirname(ROOT)
     for h in src_links:
         ok(h == REPO or h.startswith(REPO + "/") or h.startswith(REPO + "#"), "callout link is a public rdpujari/sushruta URL: %s" % h[:90])
         mm = re.match(re.escape(REPO) + r"/(?:blob|tree)/" + REV + r"/(.+)$", h)
@@ -315,7 +315,7 @@ def main():
             ok(os.path.exists(os.path.join(repo_root, mm.group(1))), "callout target exists in the repository checkout: %s" % mm.group(1))
     ok(not re.search(r"rdpujari/sushruta/(?:blob|tree)/main/", page + js), "no evidence link follows the moving main branch")
     # GPL 6(d): the corresponding source is named next to the object code, at a fixed tag
-    SRC = "https://github.com/rdpujari/sushruta/tree/site-v1.4/website"
+    SRC = "https://github.com/rdpujari/sushruta/tree/site-v1.5/website"
     foot = page[page.index("<footer"):]
     ok('href="%s"' % SRC in foot, "footer links the source repository at its tag")
     ok(SRC in read("licenses/floor-model.txt"), "floor-model.txt names the corresponding source at the same tag")
@@ -398,14 +398,14 @@ def main():
     ok(all(int(x) >= 32 for x in re.findall(r"\.(?:deva|deva-in|dv)\{[^}]*font-size:(\d+)px", css)), "no Devanagari font-size rule under 32 px")
     ok(re.search(r"\.lock\{height:(\d+)px", css) is not None and int(re.search(r"\.lock\{height:(\d+)px", css).group(1)) >= 33, "bilingual lockup renders its Devanagari at 32 px or larger (header height >= 33)")
     ok("document.fonts.check" in js and "deva-ok" in js and ".deva-ok .lock-bi{display:block}" in css and "@media (max-width:600px){.deva-ok .lock-bi{display:none}" in css, "bilingual lockup needs the font check and is Latin-only under 600 px")
-    ok(os.path.exists(os.path.join(ROOT, "favicon.svg")) and open(os.path.join(ROOT, "favicon.svg"), encoding="utf-8").read().strip() == open(os.path.join(os.path.dirname(ROOT), "sushruta_design", "brand", "ID3plus", "svg", "favicon.svg"), encoding="utf-8").read().strip(), "favicon.svg is the ID3+ favicon")
+    ok(os.path.exists(os.path.join(ROOT, "favicon.svg")) and open(os.path.join(ROOT, "favicon.svg"), encoding="utf-8").read().strip() == open(os.path.join(os.path.dirname(os.path.dirname(ROOT)), "sushruta_design", "brand", "ID3plus", "svg", "favicon.svg"), encoding="utf-8").read().strip(), "favicon.svg is the ID3+ favicon")
 
     # headings in order
     hs = [int(x) for x in re.findall(r"<h([1-6])\b", page)]
     ok(hs[0] == 1 and hs.count(1) == 1 and all(b - a <= 1 for a, b in zip(hs, hs[1:])), "headings are in order: %s" % hs)
     ok(re.search(r'<html lang="en">', page) is not None, "html lang")
     ok(all(f'id="{i}"' in page for i in ("main", "explorer", "results", "system", "limits", "roadmap", "fixes", "name", "run", "contact")), "section ids present")
-    ok(page.index('id="h-hero"') < page.index('id="h-explorer"') < page.index('id="h-results"') < page.index('id="h-system"') < page.index('id="h-limits"') < page.index('id="h-fixes"') < page.index('id="h-name"') < page.index('id="h-run"') < page.index('id="h-contact"'), "section order")
+    ok(page.index('id="h-hero"') < page.index('id="h-explorer"') < page.index('id="h-system"') < page.index('id="h-results"') < page.index('id="h-limits"') < page.index('id="h-fixes"') < page.index('id="h-name"') < page.index('id="h-run"') < page.index('id="h-contact"'), "section order")
     ok('aria-live="polite"' in page and "<details class=\"tbl-alt\">" in page and 'type="range"' in page, "explorer has a live region, a range input and a table alternative")
     ok("@media (prefers-reduced-motion" in css, "reduced motion handled in CSS")
     ok("repeat(4,minmax(0,1fr))" in css, "layout sanity")
@@ -415,7 +415,7 @@ def main():
         old = open(old_path, encoding="utf-8").read()
         old_nums = set(re.findall(r"\d[\d.,]*\d|\d", visible(old)))
         old_nums |= set(re.findall(r"\d[\d.,]*\d|\d", old))
-        extra = {"24", "2027", "2026", "2", "3.0", "24.04", "8", "1", "5", "10x", "40", "20", "0", "4", "6", "14", "18", "70", "3", "206", "34"}
+        extra = {"24", "2027", "2026", "2", "3.0", "24.04", "8", "1", "5", "10x", "40", "20", "0", "4", "6", "14", "18", "70", "3", "206", "34", "1.5"}  # 1.5: the site release tag site-v1.5 in the footer, not a measurement
         stray = []
         body = re.search(r"<main.*</footer>", outside, re.S).group(0)
         body = re.sub(r"<svg\b.*?</svg>", "", body, flags=re.S)

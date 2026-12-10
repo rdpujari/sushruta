@@ -74,16 +74,16 @@ export async function mount(fig, hero = false) {
   /* room names, drawn into the scene at a constant size on screen; two neighbouring labels are anchored apart */
   await document.fonts.ready;
   const label = (name, bg, fg, ax = 0.5, ay = 0.5) => {
-    const k = 2, f = 14 * k, c = document.createElement('canvas'), g = c.getContext('2d'), font = '560 ' + f + 'px "Anek Latin", sans-serif';
-    g.font = font; c.width = Math.ceil(g.measureText(name).width) + 14 * k; c.height = f + 10 * k;
+    const k = 2, f = 13 * k, c = document.createElement('canvas'), g = c.getContext('2d'), font = '560 ' + f + 'px "Anek Latin", sans-serif';
+    g.font = font; c.width = Math.ceil(g.measureText(name).width) + 12 * k; c.height = f + 8 * k;
     g.font = font; g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(name, 7 * k, c.height / 2 + k);
+    g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(name, 6 * k, c.height / 2 + k);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
     s.center.set(ax, ay); s.renderOrder = 10; s.userData.px = [c.width / k, c.height / k]; return s;
   };
   const labels = (await getRooms()).map(([name, x, y, ax = 0.5]) => {
-    const s = label(name, 'rgba(17,19,32,0.82)', '#F7F6F2', ax); s.position.copy(W3(x, y, 1.6)); scene.add(s); return s;
+    const s = label(name, 'rgba(17,19,32,0.6)', '#F7F6F2', ax); s.position.copy(W3(x, y, 1.6)); scene.add(s); return s;
   });
 
   /* the robot: a neutral disc 0.60 m wide, like the simulated base, with a heading bar */
@@ -101,9 +101,9 @@ export async function mount(fig, hero = false) {
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; robot.add(ring);
   const tagRobot = label('Sushruta', '#8E93DE', '#111320', 0.5, 0); tagRobot.position.set(0, 0.9, 0); robot.add(tagRobot); labels.push(tagRobot);
 
-  /* routes, as on the plan: the rest of the run dotted, the driven part solid, the current leg (since the last stop) thick */
+  /* routes, as on the plan: the rest of the run dotted, the driven part soft indigo, the current leg (since the last stop) thick deep indigo */
   const lm = (color, width, dashed) => new LineMaterial({ color, linewidth: width, dashed, dashSize: 0.06, gapSize: 0.22, worldUnits: false });
-  const ahead = new Line2(new LineGeometry(), lm(C.ahead, 2.2, true)), done = new Line2(new LineGeometry(), lm(0x2A2B37, 3.2, false)), leg = new Line2(new LineGeometry(), lm(C.acc, 6, false));
+  const ahead = new Line2(new LineGeometry(), lm(C.ahead, 2.2, true)), done = new Line2(new LineGeometry(), lm(0x7A7FCF, 3, false)), leg = new Line2(new LineGeometry(), lm(C.accDeep, 6, false));
   scene.add(ahead, done, leg);
   let D = null, T = 0, pts = [], legKey = '';
   function routes() {
@@ -178,7 +178,7 @@ export async function mount(fig, hero = false) {
     }
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false);
-    const a = w / h, half = hero ? (a > 1.65 ? 6.2 : 10.2 / a) : (a > 1 ? 7.6 : 10);
+    const a = w / h, half = hero ? (a > 1.65 ? 6.7 : 11 / a) : (a > 1 ? 7.6 : 10);
     Object.assign(cam, { left: -half * a, right: half * a, top: half, bottom: -half }); cam.updateProjectionMatrix();
     for (const l of [ahead, done, leg]) l.material.resolution.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
     need();
