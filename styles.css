@@ -708,7 +708,7 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 .explorer .intro{max-width:52ch;font-size:19px}
 .pick-note{grid-column:1/-1;font-size:13px;line-height:1.4;color:var(--dim);margin:-2px 0 12px;max-width:72ch}
 /* a mission is named in words; its order id, time and distance are the small print */
-.opt .ometa .mono{display:block;font-family:var(--mono);font-size:11.5px;margin:0 0 2px;color:var(--dim)}
+.opt .ometa .mono{display:none}
 .opt input:checked+label{box-shadow:inset 0 5px 0 var(--src-d)}
 .opt input:checked+label .ometa .mono{color:#5C5D64}
 .opt input:not(:checked)+label:hover,.opt input:not(:checked):hover+label{background:#222430}

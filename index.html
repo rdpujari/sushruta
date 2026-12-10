@@ -53,11 +53,8 @@
     <nav class="links" id="site-nav" aria-label="Sections">
       <a href="#explorer">Explorer</a>
       <a href="#results">Results</a>
-      <a href="#system">System</a>
       <a href="#limits">Limits</a>
-      <a href="#fixes">Findings</a>
-      <a href="#run">Reproduce</a>
-      <a href="https://github.com/rdpujari">GitHub</a>
+      <a href="https://github.com/rdpujari/sushruta">GitHub</a>
     </nav>
   </div>
 </header>
@@ -101,7 +98,7 @@
       </ol>
     </div>
     <div class="hero-tl">
-      <div class="capline"><p>Recorded in simulation (Gazebo), placeholder scenario, scripted actors. Floor plan from the official collision meshes; block heights illustrative. Not an official score.</p>
+      <div class="capline"><p>Recorded in simulation (Gazebo), placeholder scenario, scripted actors. Floor plan from the official collision meshes, 3D model from the official visual meshes; heights in the drawing illustrative. Not an official score.</p>
       <a class="co" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md"><svg class="cog" viewBox="0 0 28 22" aria-hidden="true"><use href="#g-co"/></svg><span>gazebo/HEART_ATTACK.md</span></a></div>
     </div>
   </div>
@@ -388,7 +385,7 @@
 <!-- GZ:END results-chart -->
     </div>
 
-    <details class="tables" id="res-tables" open>
+    <details class="tables" id="res-tables">
       <summary>Tables for both backends: every order with time, distance, violations and milestone counts</summary>
     <h3 id="h-gz">Gazebo backend (physics)</h3>
     <div class="tbl-wrap">
@@ -496,6 +493,8 @@
         <figcaption class="cap">Main flows only. The list below has every connection.<span class="dk"> A square marks a node that links to its source file.</span> Source: <a class="src" href="https://github.com/rdpujari/sushruta#how-it-works">README, How it works</a></figcaption>
       </figure>
       <div class="sys-side">
+        <details class="conn-d">
+        <summary>The five nodes, their roles and source files</summary>
         <table class="nodes">
           <caption>Nodes of sushruta_hcc and where each one lives</caption>
           <thead><tr><th scope="col">Node</th><th scope="col">Role</th><th scope="col">Source</th></tr></thead>
@@ -507,6 +506,7 @@
             <tr><th scope="row">referee</th><td data-l="Role">Reads the robot&#8217;s pose, intent and events and the controller&#8217;s door and operating-room states, checks the rules and writes one report per order.</td><td data-l="Source"><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/referee_node.py">referee_node.py</a></td></tr>
           </tbody>
         </table>
+        </details>
       </div>
     </div>
     <h3>System connections</h3>
@@ -587,6 +587,8 @@
   <div class="wrap">
     <h2 id="h-fixes">Engineering findings from Gazebo</h2>
     <p class="intro">Running in Gazebo exposed problems that the ideal backend hid. Each one is listed with its cause, its fix and the evidence, linked to the public file where one exists.</p>
+    <details class="all">
+    <summary>The three problems that changed the most, with cause, fix and evidence</summary>
     <table class="ftab">
       <caption class="sr">Problems found in Gazebo, with cause, fix and evidence</caption>
       <thead><tr><th scope="col">Problem</th><th scope="col">Cause</th><th scope="col">Fix</th><th scope="col">Evidence</th></tr></thead>
@@ -599,6 +601,7 @@
       </tbody>
     </table>
     <p class="small fnote">A planner check covers a hitch angle of ±0.25 rad and a position of ±5 cm. 26 of 26 cases pass. In Gazebo the trolley stopped at −1.50 rad. The design value is −1.57 rad.</p>
+    </details>
     <details class="all">
       <summary>All fixes</summary>
       <table class="ftab">
@@ -699,7 +702,7 @@ ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=tr
 
 <footer>
   <div class="wrap foot">
-    <p class="legal">An independent project, not part of the official Healthcare Challenge. All results come from the project&#8217;s own simulation runs and are not official results. &#169; 2026 Rohit Pujari. Licence: <a href="licenses/GPL-3.0.txt">GPL-3.0-or-later</a>: you may share and change this site under that licence; it comes with no warranty. Source code: <a href="https://github.com/rdpujari/sushruta-website/tree/v1.3">github.com/rdpujari/sushruta-website, tag v1.1</a>. The floor model is derived from the Hospital Controller collision meshes (GPL-3.0-or-later, &#169; 2026 Siemens Healthineers AG); its heights are illustrative, see <a href="licenses/floor-model.txt">licenses/floor-model.txt</a>. Fonts: Anek Latin, Anek Devanagari and Geist Mono under the SIL Open Font License, see <a href="fonts/LICENSES.txt">fonts/LICENSES.txt</a>.</p>
+    <p class="legal">An independent project, not part of the official Healthcare Challenge. All results come from the project&#8217;s own simulation runs and are not official results. &#169; 2026 Rohit Pujari. Licence: <a href="licenses/GPL-3.0.txt">GPL-3.0-or-later</a>: you may share and change this site under that licence; it comes with no warranty. Source code: <a href="https://github.com/rdpujari/sushruta/tree/site-v1.4/website">github.com/rdpujari/sushruta, folder website, tag site-v1.4</a>. The floor model is derived from the Hospital Controller collision meshes (GPL-3.0-or-later, &#169; 2026 Siemens Healthineers AG); its heights are illustrative, see <a href="licenses/floor-model.txt">licenses/floor-model.txt</a>. Fonts: Anek Latin, Anek Devanagari and Geist Mono under the SIL Open Font License, see <a href="fonts/LICENSES.txt">fonts/LICENSES.txt</a>.</p>
     <p class="by">Rohit Pujari<br>9 December 2026</p>
   </div>
 </footer>

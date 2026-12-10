@@ -1,11 +1,13 @@
-# sushruta-website
+# Sushruta website
+
+This folder (`website/` in [rdpujari/sushruta](https://github.com/rdpujari/sushruta)) is the source of the project site. Run every command below from this folder.
 
 The source of the Sushruta site: a static page that replays five recorded simulation runs of the Sushruta mission
 software (ROS 2 Jazzy) for the Healthcare Challenge @ RoboCup 2027. It is an independent project. It has not qualified
 or been accepted, the runs are not official results, and no physical robot has run this code. The scenarios are
 simulated; nothing here is clinically validated.
 
-**[Live site](https://sushruta-robotics.vercel.app)** · [Mission software](https://github.com/rdpujari/sushruta) · [Run it locally](#run-it-locally) · [Licence](#licence)
+**[Live site](https://sushruta-robotics.vercel.app)** · [Mission software](../README.md) · [Run it locally](#run-it-locally) · [Licence](#licence)
 
 There is no build step and no framework, and the page makes no third-party requests. The page is `index.html`,
 `styles.css` and `app.js`. The recorded runs load on demand from `data/`, and the fonts are local subsets in `fonts/`.
@@ -26,7 +28,7 @@ them. Useful query strings:
 ## Rebuild the floor model (corresponding source)
 
 The page footer and `licenses/floor-model.txt` name this repository at the tag the deployed page was built from
-(`v1.3` since 10 December 2026; `v1.2`, `v1.1` and `v1.0` were the earlier releases). Tags are never moved or deleted while a page built
+(`site-v1.4` in rdpujari/sushruta since 10 December 2026; `v1.0` to `v1.3` are tags of the earlier, archived repository rdpujari/sushruta-website). Tags are never moved or deleted while a page built
 from them is offered.
 
 The raised floor model in the page is derived from the Hospital Controller collision meshes. Those meshes are in
@@ -52,9 +54,10 @@ and `licenses/3d-model.txt`). To rebuild it and compare:
     python tools/pack_public.py upstream/visual rebuilt
     python -c "print('same as the page:', open('rebuilt/hospital.glb','rb').read()==open('3d/hospital.glb','rb').read())"
 
-The view is drawn with three.js r187 (MIT, `3d/three/LICENSE`). Its code and model load only when a visitor presses
-"3D view". Only that button is part of the first view. The view is offered on screens at least 960 px wide that
-support WebGL; elsewhere the plan drawing stays.
+The view is drawn with three.js r187 (MIT, `3d/three/LICENSE`). On screens at least 960 px wide, with a mouse and
+WebGL, the opening map becomes the 3D view once the page has loaded (not with Save-Data on), and the Mission Explorer
+offers it through its "3D view" button. Its code and model are not part of the first view; the flat drawing is shown
+first and stays as the fallback.
 
 ## What cannot be rebuilt from this repository
 

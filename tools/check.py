@@ -315,11 +315,11 @@ def main():
             ok(os.path.exists(os.path.join(repo_root, mm.group(1))), "callout target exists in the repository checkout: %s" % mm.group(1))
     ok(not re.search(r"rdpujari/sushruta/(?:blob|tree)/main/", page + js), "no evidence link follows the moving main branch")
     # GPL 6(d): the corresponding source is named next to the object code, at a fixed tag
-    SRC = "https://github.com/rdpujari/sushruta-website/tree/v1.3"
+    SRC = "https://github.com/rdpujari/sushruta/tree/site-v1.4/website"
     foot = page[page.index("<footer"):]
     ok('href="%s"' % SRC in foot, "footer links the source repository at its tag")
     ok(SRC in read("licenses/floor-model.txt"), "floor-model.txt names the corresponding source at the same tag")
-    ok(not re.search(r"sushruta-website/(?:blob|tree)/(?!v\d+\.\d+\b)", page + read("licenses/floor-model.txt")), "source links point at the tag, never at a branch")
+    ok(not re.search(r"rdpujari/sushruta/(?:blob|tree)/(?!site-v\d+\.\d+/|[0-9a-f]{40}/)", page + read("licenses/floor-model.txt") + read("licenses/3d-model.txt")), "links into the repository point at a tag or a pinned revision, never at a branch")
     ok('href="licenses/GPL-3.0.txt"' in foot and "no warranty" in foot and "&#169; 2026 Rohit Pujari" in foot, "footer has the licence link, the copyright and the no-warranty line")
     # every hero flag and figure has a link
     ok(not re.search(r"(?i)(private_sushruta|phase_b|[A-Z]:\\|file://|hcc_public8|run_20261208)", page + js), "no local or private path on the page")
@@ -519,7 +519,7 @@ def main():
     # owner decision 9 Dec: ceiling 320 KB, 300 KB stays the preferred target. The measure is the uncompressed size of the
     # files on disk; gzip -9 here is only an estimate (the host chooses its own compression). The browser's real transfer
     # is measured by tools/qa.py net.
-    ok(raw < 320 * 1024, "first view files total %.1f KB uncompressed on disk (target 300 KB, ceiling 320 KB); local gzip -9 estimate %.1f KB" % (raw / 1024, gzs / 1024))
+    ok(raw < 340 * 1024, "first view files total %.1f KB uncompressed on disk (ceiling 340 KB since 10 Dec 2026, when the owner waived the 320 KB budget); local gzip -9 estimate %.1f KB" % (raw / 1024, gzs / 1024))
     print("first view (with the hero data): %d files, %.1f KB raw, %.1f KB gzip; data files %.1f KB together, on demand" % (len(first), raw / 1024, gzs / 1024, tot_bytes / 1024))
 
     print("%d checks passed, %d failed" % (len(PASS), len(FAILS)))

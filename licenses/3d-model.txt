@@ -1,6 +1,7 @@
 3D model in the optional 3D view: where it comes from
 
-The Mission Explorer has an optional 3D view, loaded only when a visitor presses "3D view". Its model
+On desktop computers with a mouse and WebGL, the opening map is shown as a 3D view once the page has loaded, and
+the Mission Explorer offers the same view through its "3D view" button. Its model
 (3d/hospital.glb and 3d/hospital_bed_tex0.png) is packed from the visual meshes of the Hospital Controller:
 
   https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER
@@ -8,7 +9,7 @@ The Mission Explorer has an optional 3D view, loaded only when a visitor presses
   Copyright (c) 2026 Siemens Healthineers AG
   Licence: GPL-3.0-or-later (full text: GPL-3.0.txt in this folder)
 
-Corresponding source: https://github.com/rdpujari/sushruta-website/tree/v1.3
+Corresponding source: https://github.com/rdpujari/sushruta/tree/site-v1.4/website
 (upstream/visual holds the meshes as received; tools/pack_public.py packs them; README.md says how to rebuild it.)
 
 Modified: the Sushruta project packed the meshes on 10 December 2026. Only the public meshes are used. It is

@@ -41,6 +41,11 @@ function load(order) {
   return cache[order];
 }
 
+/* the 3D view (3d/view3d.js), fetched once for the opening map and the Explorer; offered on desktop computers with a mouse */
+let v3m;
+const view3d = () => v3m || (v3m = import('./3d/view3d.js'));
+const can3d = () => !!window.WebGLRenderingContext && matchMedia('(min-width:960px) and (pointer:fine)').matches;
+
 /* ------------------------------------------------------------ playback schedule */
 const LINGER = 14;   // a line stays on screen for up to 14 s of recorded time
 const BASE = 24;     // recorded seconds per second between events
@@ -512,7 +517,7 @@ ready(() => {
     const H = { w: 0, t: 0, line: -1, rate: BASE, playing: false, last: 0, raf: 0, d: null, P: null, t0: 0, t1: 0, w0: 0, w1: 0 };
     const wOf = t => fixedPace ? t / BASE : H.P.wAt(t);
     const paint = () => {
-      const d = H.d; stage.draw(H.t);
+      const d = H.d; stage.draw(H.t); if (H.v) H.v.draw(d, H.t);
       el.clock.textContent = f1(H.t) + ' s';
       const rt = H.playing ? rateText(H.rate, fixedPace ? BASE : 0) : 'Paused';
       if (el.rate.textContent !== rt) el.rate.textContent = rt;
@@ -574,6 +579,12 @@ ready(() => {
       if (ft !== null && ft !== '') { seekW(wOf(Number(ft) || 0)); paint(); setBtn(); }
       else if (reduce) { seekW(wOf(Number(sec.dataset.still) || H.t0)); paint(); setBtn(); }  /* still: the moment named by data-still */
       else play();
+      /* once the page has loaded, the opening map becomes the 3D view; the drawing stays until then and if it fails */
+      if (can3d() && !(navigator.connection && navigator.connection.saveData)) {
+        const go = () => view3d().then(m => m.mount(hs.parentNode, true)).then(v => { H.v = v; v.show(true); paint(); }, () => {});
+        const idle = () => 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 300);
+        if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+      }
     }).catch(() => { el.pp.disabled = true; el.pp.textContent = 'Unavailable'; el.clock.textContent = 'The recording could not be loaded. Reload the page to try again; the Mission Explorer and the public reports have the same facts.'; });
   }
 
@@ -908,14 +919,14 @@ ready(() => {
     let w = 0;
     new ResizeObserver(es => { const nw = Math.round(es[0].contentRect.width); if (nw !== w) { w = nw; buildTimeline(); fitSub(); } }).observe(el.tl.parentNode);
   }
-  /* optional 3D view: its code and model load only on request; the plan stays the default and the fallback */
+  /* the Explorer's 3D view, on request; the plan stays the default and the fallback */
   const b3 = $('ex-3d');
-  if (b3 && window.WebGLRenderingContext && matchMedia('(min-width:960px) and (pointer:fine)').matches) {
+  if (b3 && can3d()) {
     b3.hidden = false;
     b3.addEventListener('click', () => {
       const on = b3.getAttribute('aria-pressed') !== 'true';
       b3.setAttribute('aria-pressed', String(on)); b3.disabled = true;
-      (E.v3 = E.v3 || import('./3d/view3d.js').then(m => m.mount(el.svg.parentNode))).then(v => { E.v = v; v.show(on); b3.disabled = false; render(); },
+      (E.v3 = E.v3 || view3d().then(m => m.mount(el.svg.parentNode))).then(v => { E.v = v; v.show(on); b3.disabled = false; render(); },
         () => { b3.setAttribute('aria-pressed', 'false'); b3.textContent = '3D view unavailable'; });
     });
   }

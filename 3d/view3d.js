@@ -1,9 +1,10 @@
-/* Optional 3D view of the Mission Explorer. app.js loads this file only when a visitor presses "3D view".
+/* 3D view of the opening map and the Mission Explorer. app.js loads this file after the page has loaded, on desktop
+   computers with a mouse and WebGL, and swaps the opening map for it; in the Explorer it is shown on request ("3D view").
    Model: the public visual meshes of the official Hospital Controller (GPL-3.0-or-later, copyright 2026 Siemens Healthineers
    AG), packed by tools/pack_public.py; see licenses/3d-model.txt. three.js r187 (MIT), see 3d/three/LICENSE.
    It draws only recorded data: the robot's pose and heading, its route and its stops. Door leaves are hidden (the replay has
    door requests but no door angles), the trolley and people are left out, and the robot is a neutral disc, not a physical
-   robot. The plan drawing and the text beside it stay the record; this view adds the building in three dimensions.
+   robot. The plan drawing stays in the page as the fallback, and the text beside it stays the record.
    Frames: plan units (1 unit = 1 cm) to world metres: x = px / 100 + 0.40, y = 12.60 - py / 100, yaw = -a;
    world (z up) to three.js (y up): (x, z, -y), rotation.y = yaw. */
 import * as THREE from './three/three.module.js';
@@ -20,13 +21,37 @@ const W3 = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
 const CENTER = W3(8, 6.5);
 const C = { dark: 0x111320, paper: 0xF7F6F2, acc: 0x8E93DE, accDeep: 0x4248A1, ahead: 0x8A8B92 };
 const TAG = 'Simulation replay, recorded. 3D model from the public Hospital Controller meshes; doors hidden, the robot a neutral disc.';
+const HERO_TAG = 'Simulation replay, recorded. 3D model from the public Hospital Controller meshes.';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-export async function mount(fig) {
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = here('view3d.css'); document.head.append(css);
-  const canvas = document.createElement('canvas'); canvas.className = 'v3c';
+/* loaded once for both views: the stylesheet, the model (materials prepared once, then the scene is cloned per view;
+   geometry and materials are shared) and the room names */
+const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = here('view3d.css'); document.head.append(css);
+const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.4);
+const TONE = { 'Material.002': 0xD2D1CD, 'Material.004': 0xEFEEEA, 'Material.006': 0xEFEEEA };
+let model, rooms;
+const getModel = () => model || (model = new GLTFLoader().loadAsync(here('hospital.glb')).then(g => {
+  /* geometry as packed; floor and walls re-toned to the site palette, equipment materials as authored. A section cut at
+     1.4 m opens the rooms; back faces seen through the cut are drawn dark, so walls read as solid. */
+  g.scene.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    let m = o.material;
+    if (TONE[m.name]) { m = m.clone(); m.color = new THREE.Color(TONE[m.name]); m.map = null; m.roughness = 0.85; m.metalness = 0; o.material = m; }
+    m.side = THREE.DoubleSide; m.clippingPlanes = [cut]; m.clipShadows = true;
+    m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (!gl_FrontFacing) gl_FragColor = vec4(0.165, 0.17, 0.215, 1.0);'); };
+  });
+  return g.scene;
+}));
+const getRooms = () => rooms || (rooms = fetch(here('rooms.json'), { credentials: 'omit' }).then(r => r.json()));
+
+/* hero: the opening map, a fixed camera at the angle of the drawing it replaces, laid exactly over it so nothing moves */
+export async function mount(fig, hero = false) {
+  const svg = fig.querySelector('svg');
+  const canvas = document.createElement('canvas'); canvas.className = hero ? 'v3c v3h' : 'v3c';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'The same recorded run in a three-dimensional model of the hospital floor. The text beside it gives the same facts.');
+  canvas.setAttribute('aria-label', hero ? ((svg.querySelector('title') || {}).textContent || 'The recorded run') + ', in a three-dimensional model. The text beside it gives the same facts.'
+    : 'The same recorded run in a three-dimensional model of the hospital floor. The text beside it gives the same facts.');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });   /* throws without WebGL; app.js then keeps the plan */
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;  /* the building is static: shadows are drawn once */
@@ -43,32 +68,22 @@ export async function mount(fig) {
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.3, 13.6), new THREE.MeshStandardMaterial({ color: 0x2A2B37, roughness: 0.9 }));
   plinth.position.copy(CENTER).add(new THREE.Vector3(0, -0.17, 0)); plinth.receiveShadow = true; scene.add(plinth);
 
-  /* building: geometry as packed; floor and walls re-toned to the site palette, equipment materials as authored. A section
-     cut at 1.4 m opens the rooms; back faces seen through the cut are drawn dark, so walls read as solid. */
-  const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.4);
-  const TONE = { 'Material.002': 0xD2D1CD, 'Material.004': 0xEFEEEA, 'Material.006': 0xEFEEEA };
-  const gltf = await new GLTFLoader().loadAsync(here('hospital.glb'));
-  const building = gltf.scene; building.rotation.x = -Math.PI / 2; scene.add(building);
-  building.traverse(o => {
-    if (!o.isMesh) return;
-    o.castShadow = o.receiveShadow = true;
-    let m = o.material;
-    if (TONE[m.name]) { m = m.clone(); m.color = new THREE.Color(TONE[m.name]); m.map = null; m.roughness = 0.85; m.metalness = 0; o.material = m; }
-    m.side = THREE.DoubleSide; m.clippingPlanes = [cut]; m.clipShadows = true;
-    m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (!gl_FrontFacing) gl_FragColor = vec4(0.165, 0.17, 0.215, 1.0);'); };
-  });
+  const building = (await getModel()).clone(); building.rotation.x = -Math.PI / 2; scene.add(building);
   renderer.shadowMap.needsUpdate = true;
 
   /* room names, drawn into the scene at a constant size on screen; two neighbouring labels are anchored apart */
   await document.fonts.ready;
-  const labels = (await (await fetch(here('rooms.json'), { credentials: 'omit' })).json()).map(([name, x, y, ax = 0.5]) => {
+  const label = (name, bg, fg, ax = 0.5, ay = 0.5) => {
     const k = 2, f = 14 * k, c = document.createElement('canvas'), g = c.getContext('2d'), font = '560 ' + f + 'px "Anek Latin", sans-serif';
     g.font = font; c.width = Math.ceil(g.measureText(name).width) + 14 * k; c.height = f + 10 * k;
-    g.font = font; g.fillStyle = 'rgba(17,19,32,0.82)'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#F7F6F2'; g.textBaseline = 'middle'; g.fillText(name, 7 * k, c.height / 2 + k);
+    g.font = font; g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(name, 7 * k, c.height / 2 + k);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-    s.center.set(ax, 0.5); s.position.copy(W3(x, y, 1.6)); s.renderOrder = 10; s.userData.px = [c.width / k, c.height / k]; scene.add(s); return s;
+    s.center.set(ax, ay); s.renderOrder = 10; s.userData.px = [c.width / k, c.height / k]; return s;
+  };
+  const labels = (await getRooms()).map(([name, x, y, ax = 0.5]) => {
+    const s = label(name, 'rgba(17,19,32,0.82)', '#F7F6F2', ax); s.position.copy(W3(x, y, 1.6)); scene.add(s); return s;
   });
 
   /* the robot: a neutral disc 0.60 m wide, like the simulated base, with a heading bar */
@@ -81,6 +96,10 @@ export async function mount(fig) {
   rim.rotation.x = Math.PI / 2; rim.position.y = 0.22; robot.add(rim);
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.06), new THREE.MeshStandardMaterial({ color: C.acc, emissive: C.accDeep, emissiveIntensity: 0.25 }));
   head.position.set(0.17, 0.235, 0); robot.add(head);
+  /* an accent ring on the floor and its name, so the disc reads at a glance, like the callout on the drawing */
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 64), new THREE.MeshBasicMaterial({ color: C.acc, transparent: true, opacity: 0.9, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; robot.add(ring);
+  const tagRobot = label('Sushruta', '#8E93DE', '#111320', 0.5, 0); tagRobot.position.set(0, 0.9, 0); robot.add(tagRobot); labels.push(tagRobot);
 
   /* routes, as on the plan: the rest of the run dotted, the driven part solid, the current leg (since the last stop) thick */
   const lm = (color, width, dashed) => new LineMaterial({ color, linewidth: width, dashed, dashSize: 0.06, gapSize: 0.22, worldUnits: false });
@@ -105,28 +124,36 @@ export async function mount(fig) {
     }
   }
 
-  /* camera: two fixed views, both orthographic like an architect's drawing; drag to turn or pan, no wheel zoom, so the
-     page still scrolls over the model */
+  /* camera: orthographic like an architect's drawing. Explorer: two views, drag to turn or pan, no wheel zoom, so the page
+     still scrolls over the model. Hero: one fixed view at the angle of the drawing it replaces (turned 30 degrees,
+     seen from 37 degrees above), no interaction. */
   const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
-  const controls = new OrbitControls(cam, canvas);
-  controls.enableDamping = true; controls.enableZoom = false; controls.maxPolarAngle = Math.PI * 0.47; controls.target.copy(CENTER);
-  const VIEWS = { arch: { dir: new THREE.Vector3(-0.55, 0.72, 0.42), rotate: true, label: 'Angled' }, top: { dir: new THREE.Vector3(0, 1, 0.0001), rotate: false, label: 'From above' } };
-  cam.position.copy(CENTER).add(VIEWS.arch.dir.clone().normalize().multiplyScalar(40));
-  const bar = document.createElement('div'); bar.className = 'v3views'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera of the 3D view');
-  let tween = null;
-  for (const [k, v] of Object.entries(VIEWS)) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.textContent = v.label; b.dataset.view = k;
-    b.setAttribute('aria-pressed', String(k === 'arch'));
-    b.addEventListener('click', () => {
-      bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      controls.enableRotate = v.rotate;
-      const to = CENTER.clone().add(v.dir.clone().normalize().multiplyScalar(40));
-      tween = { t0: performance.now(), dur: still.matches ? 0 : 900, p: cam.position.clone(), t: controls.target.clone(), to }; need();
-    });
-    bar.append(b);
+  const HERO_DIR = new THREE.Vector3(-0.4, 0.6, 0.693);
+  let controls = null, tween = null;
+  const tag = document.createElement('p'); tag.className = 'stage-tag v3tag'; tag.textContent = hero ? HERO_TAG : TAG;
+  svg.after(canvas); (fig.querySelector('.stage-tag') || canvas).after(tag);   /* same order as the plan and its caption */
+  if (hero) {
+    cam.position.copy(CENTER).add(HERO_DIR.clone().normalize().multiplyScalar(40)); cam.lookAt(CENTER);
+  } else {
+    controls = new OrbitControls(cam, canvas);
+    controls.enableDamping = true; controls.enableZoom = false; controls.maxPolarAngle = Math.PI * 0.47; controls.target.copy(CENTER);
+    const VIEWS = { arch: { dir: new THREE.Vector3(-0.55, 0.72, 0.42), rotate: true, label: 'Angled' }, top: { dir: new THREE.Vector3(0, 1, 0.0001), rotate: false, label: 'From above' } };
+    cam.position.copy(CENTER).add(VIEWS.arch.dir.clone().normalize().multiplyScalar(40));
+    const bar = document.createElement('div'); bar.className = 'v3views'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera of the 3D view');
+    for (const [k, v] of Object.entries(VIEWS)) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.textContent = v.label; b.dataset.view = k;
+      b.setAttribute('aria-pressed', String(k === 'arch'));
+      b.addEventListener('click', () => {
+        bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        controls.enableRotate = v.rotate;
+        const to = CENTER.clone().add(v.dir.clone().normalize().multiplyScalar(40));
+        tween = { t0: performance.now(), dur: still.matches ? 0 : 900, p: cam.position.clone(), t: controls.target.clone(), to }; need();
+      });
+      bar.append(b);
+    }
+    fig.append(bar);
+    controls.addEventListener('change', need);
   }
-  const tag = document.createElement('p'); tag.className = 'stage-tag v3tag'; tag.textContent = TAG;
-  fig.querySelector('svg').after(canvas); (fig.querySelector('.stage-tag') || canvas).after(tag); fig.append(bar);   /* same order as the plan and its caption */
 
   /* drawing on demand: frames only while the camera moves or the replay changes */
   let pending = false;
@@ -138,22 +165,25 @@ export async function mount(fig) {
       cam.position.lerpVectors(tween.p, tween.to, e); controls.target.lerpVectors(tween.t, CENTER, e);
       if (k >= 1) tween = null;
     }
-    const moving = controls.update();
+    const moving = controls ? controls.update() : false;
     const upp = (cam.top - cam.bottom) / cam.zoom / Math.max(1, canvas.clientHeight);
     for (const s of labels) s.scale.set(s.userData.px[0] * upp, s.userData.px[1] * upp, 1);
     renderer.render(scene, cam);
     if (tween || moving) need();
   }
-  controls.addEventListener('change', need);
   function resize() {
+    if (hero) {   /* lay the canvas over the drawing's own box */
+      const a = svg.getBoundingClientRect(), b = fig.getBoundingClientRect();
+      Object.assign(canvas.style, { left: a.left - b.left + 'px', top: a.top - b.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+    }
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false);
-    const a = w / h, half = a > 1 ? 7.6 : 10;
+    const a = w / h, half = hero ? (a > 1.65 ? 6.2 : 10.2 / a) : (a > 1 ? 7.6 : 10);
     Object.assign(cam, { left: -half * a, right: half * a, top: half, bottom: -half }); cam.updateProjectionMatrix();
     for (const l of [ahead, done, leg]) l.material.resolution.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
     need();
   }
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(resize).observe(hero ? svg : canvas);
 
   return {
     show(on) { fig.classList.toggle('v3on', on); if (on) resize(); },
