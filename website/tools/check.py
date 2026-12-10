@@ -315,7 +315,7 @@ def main():
             ok(os.path.exists(os.path.join(repo_root, mm.group(1))), "callout target exists in the repository checkout: %s" % mm.group(1))
     ok(not re.search(r"rdpujari/sushruta/(?:blob|tree)/main/", page + js), "no evidence link follows the moving main branch")
     # GPL 6(d): the corresponding source is named next to the object code, at a fixed tag
-    SRC = "https://github.com/rdpujari/sushruta/tree/site-v1.6/website"
+    SRC = "https://github.com/rdpujari/sushruta/tree/site-v1.7/website"
     foot = page[page.index("<footer"):]
     ok('href="%s"' % SRC in foot, "footer links the source repository at its tag")
     ok(SRC in read("licenses/floor-model.txt"), "floor-model.txt names the corresponding source at the same tag")
@@ -406,7 +406,7 @@ def main():
     ok(hs[0] == 1 and hs.count(1) == 1 and all(b - a <= 1 for a, b in zip(hs, hs[1:])), "headings are in order: %s" % hs)
     ok(re.search(r'<html lang="en">', page) is not None, "html lang")
     ok(all(f'id="{i}"' in page for i in ("main", "explorer", "results", "system", "limits", "roadmap", "fixes", "name", "run", "contact")), "section ids present")
-    ok(page.index('id="h-hero"') < page.index('id="h-explorer"') < page.index('id="h-system"') < page.index('id="h-results"') < page.index('id="h-limits"') < page.index('id="h-fixes"') < page.index('id="h-name"') < page.index('id="h-run"') < page.index('id="h-contact"'), "section order")
+    ok(page.index('id="h-hero"') < page.index('id="h-name"') < page.index('id="h-explorer"') < page.index('id="h-system"') < page.index('id="h-results"') < page.index('id="h-limits"') < page.index('id="h-fixes"') < page.index('id="h-run"') < page.index('id="h-contact"'), "section order (v1.7: why comes right after the hero)")
     ok('aria-live="polite"' in page and "<details class=\"tbl-alt\">" in page and 'type="range"' in page, "explorer has a live region, a range input and a table alternative")
     ok("@media (prefers-reduced-motion" in css, "reduced motion handled in CSS")
     ok("repeat(4,minmax(0,1fr))" in css, "layout sanity")
@@ -469,8 +469,8 @@ def main():
             ok(len(res) == 4, "overlap probe measured 4 viewport sizes")
             for r_ in res:
                 tag = "%dx%d" % (r_["w"], r_["h"])
-                # two are visible with the evidence panel closed (hero, results); the rest open on demand
-                ok(r_["callouts"] >= 2, "%s: %d callouts found" % (tag, r_["callouts"]))
+                # one is visible with the disclosures closed (hero); since v1.7 the results callout sits in the tables disclosure
+                ok(r_["callouts"] >= 1, "%s: %d callouts found" % (tag, r_["callouts"]))
                 ok(r_["pairOverlaps"] == 0, "%s: no callout overlaps another" % tag)
                 ok(r_["textOverlaps"] == 0, "%s: no callout overlaps text %s" % (tag, r_["bad"]))
                 ok(r_["maxPerViewport"] <= 3, "%s: at most 3 callouts in any viewport (max %d)" % (tag, r_["maxPerViewport"]))

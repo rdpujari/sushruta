@@ -53,6 +53,7 @@
       <a href="#explorer">Explorer</a>
       <a href="#results">Results</a>
       <a href="#limits">Limits</a>
+      <a href="#contact">Collaborate</a>
       <a href="https://github.com/rdpujari/sushruta">GitHub</a>
     </nav>
   </div>
@@ -63,9 +64,9 @@
 <section class="hero" aria-labelledby="h-hero" data-from="458" data-to="541" data-still="486.8">
   <div class="hero-in">
     <div class="hero-copy">
-      <h1 id="h-hero">Five hospital missions. Every move on record.</h1>
-      <p class="lede">Designed around the realities of hospital care: mission software for an autonomous hospital robot, tested only in simulation, for the Healthcare Challenge @ RoboCup&#160;2027. <strong>No physical robot yet.</strong></p>
-      <p class="actions"><a class="btn lite p" href="#explorer">Explore the five missions</a><a class="btn lite" href="https://github.com/rdpujari/sushruta">Open the repository</a></p>
+      <h1 id="h-hero">A hospital robot has to know when to wait.</h1>
+      <p class="lede">Sushruta is mission software for an autonomous hospital robot, tested only in simulation for the Healthcare Challenge @ RoboCup&#160;2027. It plans the route, asks for doors and waits while the X-ray is on. <strong>No physical robot yet.</strong></p>
+      <p class="actions"><a class="btn lite p" href="#explorer">Explore the five missions</a><a class="tlink" href="https://github.com/rdpujari/sushruta">Open the repository</a></p>
     </div>
     <figure class="stage hero-stage">
       <svg id="h-svg" class="stagesvg model" viewBox="53 -493 1818 1105" data-vb="53 -493 1818 1105" data-vbp="53 -493 1818 1105" data-norot data-pin role="img" aria-labelledby="h-t h-d">
@@ -103,6 +104,21 @@
   </div>
 </section>
 
+<section class="name" id="name" aria-labelledby="h-name">
+  <div class="wrap">
+    <h2 id="h-name">Why Sushruta</h2>
+    <p class="purpose">The aim is mission software that works within a hospital&#8217;s rules. In the recorded runs the robot asks for doors to be opened, stays clear of the sterile field and does not enter the operating room while the X-ray is on.</p>
+    <div class="name-grid">
+      <p class="deva" lang="sa">सुश्रुत</p>
+      <div>
+        <p>Sushruta takes its name from the Suśruta Saṃhitā (<span class="deva-in" lang="sa">सुश्रुत संहिता</span>), a Sanskrit text on medicine and surgery, probably compiled over several centuries and traditionally attributed to Suśruta. As an adjective, <i lang="sa-Latn">suśruta</i> means &#8220;very famous&#8221; or &#8220;well heard&#8221;. The project draws on three principles associated with this tradition: careful observation, precision of method and care for the patient. These principles inform its approach to healthcare robotics.</p>
+        <p class="small"><a class="ref" href="https://en.wikipedia.org/wiki/Sushruta_Samhita">Overview of the debate on date and authorship</a></p>
+        <p class="small"><a class="ref" href="https://www.sanskrit-lexicon.uni-koeln.de/scans/csl-apidev/getword.php?dict=mw&amp;key=suSruta&amp;input=slp1&amp;output=iast">Monier-Williams, Sanskrit-English Dictionary: su&#347;ruta</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="explorer" id="explorer" aria-labelledby="h-explorer">
   <div class="wrap">
     <h2 id="h-explorer">What the software does, mission by mission</h2>
@@ -112,7 +128,6 @@
     <div class="ex" id="ex" data-base="data/">
       <fieldset class="picker">
         <legend>Mission</legend>
-        <p class="pick-note">In the software each mission is an order named in capitals, such as GUIDE_CT; the tables and reports use those names.</p>
 <!-- GZ:BEGIN explorer-picker -->
 <div class="opt"><input type="radio" name="order" id="o-GUIDE_CT" value="GUIDE_CT"><label for="o-GUIDE_CT"><span class="oname">Patient Interaction and Guidance</span><span class="odesc">Meet a patient and guide them to the CT scan.</span><span class="ometa"><span class="mono">GUIDE_CT</span> 188.8 s, 27.3 m</span></label></div>
 <div class="opt"><input type="radio" name="order" id="o-COLLECT_LAB" value="COLLECT_LAB"><label for="o-COLLECT_LAB"><span class="oname">Clinical Object Transportation</span><span class="odesc">Collect blood samples and tow a trolley to the lab.</span><span class="ometa"><span class="mono">COLLECT_LAB</span> 118.9 s, 18.9 m</span></label></div>
@@ -167,6 +182,7 @@
       <summary>Evidence for this run: milestones, door requests, referee verdict, public report</summary>
       <div class="ex-eng">
         <h3 class="eng-h">Engineering view</h3>
+        <p class="pick-note">In the software each mission is an order named in capitals, such as GUIDE_CT; the tables and reports use those names.</p>
         <div class="eng-grid">
           <dl class="rd">
             <div class="rd-i rd-ms"><dt>Last milestone</dt><dd id="ex-live" aria-live="polite" aria-atomic="true">Loading the recorded run.</dd></div>
@@ -444,16 +460,7 @@
 <section class="results" id="results" aria-labelledby="h-results">
   <div class="wrap">
     <h2 id="h-results">What the recorded runs show</h2>
-    <div class="figs-wrap">
-      <p class="chart-t">Gazebo backend: one recorded run per mission, assessed by the project&#8217;s automated referee.</p>
-<!-- GZ:BEGIN results-figures -->
-<div class="bigfigs"><div class="bf"><p class="v">5<small>of 5</small></p><p class="l">orders ended in success</p></div><div class="bf"><p class="v">0<small></small></p><p class="l">rule-check violations</p></div><div class="bf"><p class="v">45</p><p class="l">achieved milestones, 35 simulated</p></div><div class="bf"><p class="v">248.1<small>m</small></p><p class="l">driven in total</p></div></div>
-<a class="co" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo"><svg class="cog" viewBox="0 0 28 22" aria-hidden="true"><use href="#g-co"/></svg><span>gazebo/, the five public reports</span></a>
-<!-- GZ:END results-figures -->
-    </div>
-    <p class="intro"><b>Achieved</b> means software-only steps: path planning, doors, CT and lab calls, dialogue, parking. <b>Simulated</b> means the step needs an arm, a camera or a microphone. The simulation has none, so the step is timed and logged but not counted as done. <b>Skipped</b> means the step does not apply in that run. <b>Failed</b> means the robot tried and did not succeed.</p>
     <p class="finding"><!-- GZ:BEGIN totals-line -->Over the five orders in Gazebo: 45 achieved, 35 simulated, 0 failed, 1 skipped, 0 rule-check violations.<!-- GZ:END totals-line --> <!-- BOTH:BEGIN same-counts -->Both backends give the same counts for every order. Gazebo times are within 4 % of the ideal times.<!-- BOTH:END same-counts --></p>
-
     <div class="chart" role="group" aria-labelledby="chart-t">
       <p class="chart-t" id="chart-t">Milestones per order, Gazebo backend. One square per milestone.</p>
 <!-- GZ:BEGIN results-chart -->
@@ -464,9 +471,17 @@
 <div class="crow"><p class="cname"><span class="ctitle">Final: Heart Attack Patient</span><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">HEART_ATTACK</a></p><span class="units" aria-hidden="true"><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><svg class="gl ski "><use href="#g-skip"/></svg></span><p class="ctext">16 achieved, 12 simulated, 0 failed, 1 skipped<span class="cmeta">606.1 s, 102.0 m</span></p></div>
 <!-- GZ:END results-chart -->
     </div>
+    <p class="intro"><b>Achieved</b> means software-only steps: path planning, doors, CT and lab calls, dialogue, parking. <b>Simulated</b> means the step needs an arm, a camera or a microphone. The simulation has none, so the step is timed and logged but not counted as done. <b>Skipped</b> means the step does not apply in that run. <b>Failed</b> means the robot tried and did not succeed.</p>
 
     <details class="tables" id="res-tables">
       <summary>Tables for both backends: every order with time, distance, violations and milestone counts</summary>
+    <div class="figs-wrap">
+      <p class="chart-t">Gazebo backend: one recorded run per mission, assessed by the project&#8217;s automated referee.</p>
+<!-- GZ:BEGIN results-figures -->
+<div class="bigfigs"><div class="bf"><p class="v">5<small>of 5</small></p><p class="l">orders ended in success</p></div><div class="bf"><p class="v">0<small></small></p><p class="l">rule-check violations</p></div><div class="bf"><p class="v">45</p><p class="l">achieved milestones, 35 simulated</p></div><div class="bf"><p class="v">248.1<small>m</small></p><p class="l">driven in total</p></div></div>
+<a class="co" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo"><svg class="cog" viewBox="0 0 28 22" aria-hidden="true"><use href="#g-co"/></svg><span>gazebo/, the five public reports</span></a>
+<!-- GZ:END results-figures -->
+    </div>
     <h3 id="h-gz">Gazebo backend (physics)</h3>
     <div class="tbl-wrap">
 <!-- GZ:BEGIN results-table -->
@@ -510,6 +525,8 @@
     <p class="cap">Recorded in simulation (ideal 2D backend, no physics), placeholder scenario, scripted actors. Not an official score.</p>
     </details>
 
+    <details class="all rates">
+    <summary>Floor coverage and message rates</summary>
     <div class="margin-rows">
       <div class="mrow">
         <p><b>Floor coverage.</b> CLEAN_OR and HEART_ATTACK cover <!-- GZ:BEGIN coverage -->99.2 %<!-- GZ:END coverage --> of the marked floor in Gazebo and <!-- IDEAL:BEGIN coverage -->100.0 %<!-- IDEAL:END coverage --> in the ideal run. <!-- BOTH:BEGIN reentries -->Re-entries into cleaned floor: 0 in both backends.<!-- BOTH:END reentries --></p>
@@ -520,6 +537,7 @@
         <p class="src-flag"><!-- GZ:BEGIN rate-src -->Source: <a class="src" href="https://github.com/rdpujari/sushruta/tree/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo">gazebo/ reports, header line "Pose rate"</a><!-- GZ:END rate-src --></p>
       </div>
     </div>
+    </details>
     <p class="scope">Scope: public placeholder scenario from the repository, 8 December 2026, one run per order and backend on one machine. Simulation only. These results do not predict what a physical robot would do.</p>
   </div>
 </section>
@@ -528,6 +546,7 @@
 <section class="limits" id="limits" aria-labelledby="h-limits">
   <div class="wrap">
     <h2 id="h-limits">What works, and what remains unsolved</h2>
+    <p class="lead-l">The software plans routes, calls the doors, CT and lab, and holds its dialogue. It does not yet see or grasp: those steps are simulated, timed and logged, but not counted as done.</p>
     <div class="l-grid">
       <div class="l-left">
         <p>The simulated robot does not perceive or grasp yet. The software simulates both. The ideal backend is a 2D kinematic model that knows its position exactly, with no sensors, no noise and no wheel slip. The simulated robot model is an assumption.</p>
@@ -620,20 +639,6 @@
   </div>
 </section>
 
-<section class="name" id="name" aria-labelledby="h-name">
-  <div class="wrap">
-    <h2 id="h-name">Why Sushruta</h2>
-    <div class="name-grid">
-      <p class="deva" lang="sa">सुश्रुत</p>
-      <div>
-        <p>Sushruta takes its name from the Suśruta Saṃhitā (<span class="deva-in" lang="sa">सुश्रुत संहिता</span>), a Sanskrit text on medicine and surgery, probably compiled over several centuries and traditionally attributed to Suśruta. As an adjective, <i lang="sa-Latn">suśruta</i> means &#8220;very famous&#8221; or &#8220;well heard&#8221;. The project draws on three principles associated with this tradition: careful observation, precision of method and care for the patient. These principles inform its approach to healthcare robotics.</p>
-        <p class="small"><a class="ref" href="https://en.wikipedia.org/wiki/Sushruta_Samhita">Overview of the debate on date and authorship</a></p>
-        <p class="small"><a class="ref" href="https://www.sanskrit-lexicon.uni-koeln.de/scans/csl-apidev/getword.php?dict=mw&amp;key=suSruta&amp;input=slp1&amp;output=iast">Monier-Williams, Sanskrit-English Dictionary: su&#347;ruta</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="run" id="run" aria-labelledby="h-run">
   <div class="wrap">
     <h2 id="h-run">Reproduce every run</h2>
@@ -668,8 +673,7 @@ ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=tr
     <h2 id="h-contact">Collaborate on a physical robot</h2>
     <div class="ct-top">
       <div class="ct-say"><p class="lead">Sushruta is an independent project by one developer, Rohit Pujari. The next step is to run the mission software on a physical robot, with a team or hardware developer who has one, for the Healthcare Challenge @ RoboCup&#160;2027 or for research. I would carry out the software integration. Contact is through GitHub.</p>
-      <p class="cl"><a class="btn lite p" href="https://github.com/rdpujari">github.com/rdpujari</a><a class="btn lite" href="https://github.com/rdpujari/sushruta">Open the repository</a></p>
-      <p class="aim">The aim is mission software that works within a hospital&#8217;s rules. In the recorded runs the robot asks for doors to be opened, stays clear of the sterile field and does not enter the operating room while the X-ray is on.</p></div>
+      <p class="cl"><a class="btn lite p" href="https://github.com/rdpujari">github.com/rdpujari</a><a class="btn lite" href="https://github.com/rdpujari/sushruta">Open the repository</a></p></div>
     </div>
     <ol class="handover">
       <li class="ho now">
@@ -702,7 +706,7 @@ ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=tr
 
 <footer>
   <div class="wrap foot">
-    <p class="legal">An independent project, not part of the official Healthcare Challenge. All results come from the project&#8217;s own simulation runs and are not official results. &#169; 2026 Rohit Pujari. Licence: <a href="licenses/GPL-3.0.txt">GPL-3.0-or-later</a>: you may share and change this site under that licence; it comes with no warranty. Source code: <a href="https://github.com/rdpujari/sushruta/tree/site-v1.6/website">github.com/rdpujari/sushruta, folder website, tag site-v1.6</a>. The floor model is derived from the Hospital Controller collision meshes (GPL-3.0-or-later, &#169; 2026 Siemens Healthineers AG); its heights are illustrative, see <a href="licenses/floor-model.txt">licenses/floor-model.txt</a>. Fonts: Anek Latin, Anek Devanagari and Geist Mono under the SIL Open Font License, see <a href="fonts/LICENSES.txt">fonts/LICENSES.txt</a>.</p>
+    <p class="legal">An independent project, not part of the official Healthcare Challenge. All results come from the project&#8217;s own simulation runs and are not official results. &#169; 2026 Rohit Pujari. Licence: <a href="licenses/GPL-3.0.txt">GPL-3.0-or-later</a>: you may share and change this site under that licence; it comes with no warranty. Source code: <a href="https://github.com/rdpujari/sushruta/tree/site-v1.7/website">github.com/rdpujari/sushruta, folder website, tag site-v1.7</a>. The floor model is derived from the Hospital Controller collision meshes (GPL-3.0-or-later, &#169; 2026 Siemens Healthineers AG); its heights are illustrative, see <a href="licenses/floor-model.txt">licenses/floor-model.txt</a>. Fonts: Anek Latin, Anek Devanagari and Geist Mono under the SIL Open Font License, see <a href="fonts/LICENSES.txt">fonts/LICENSES.txt</a>.</p>
     <p class="by">Rohit Pujari<br>9 December 2026</p>
   </div>
 </footer>

@@ -28,7 +28,7 @@ them. Useful query strings:
 ## Rebuild the floor model (corresponding source)
 
 The page footer and `licenses/floor-model.txt` name this repository at the tag the deployed page was built from
-(`site-v1.6` in rdpujari/sushruta since 10 December 2026; `v1.0` to `v1.3` are tags of the earlier, archived repository rdpujari/sushruta-website). Tags are never moved or deleted while a page built
+(`site-v1.7` in rdpujari/sushruta since 10 December 2026; `v1.0` to `v1.3` are tags of the earlier, archived repository rdpujari/sushruta-website). Tags are never moved or deleted while a page built
 from them is offered.
 
 The raised floor model in the page is derived from the Hospital Controller collision meshes. Those meshes are in
