@@ -44,13 +44,11 @@ p+p{margin-top:.8em}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:76px;padding-top:0!important}
 .top .wrap::before{display:none}
 .brand{display:block;line-height:0}
-.lock{height:34px;width:auto;fill:currentColor}
-.lock .dv{font-family:var(--deva);font-size:2000px;font-weight:520;font-stretch:92%}
-.lock .lt{font-family:var(--sans);font-size:2000px;font-weight:520;font-stretch:92%}
-.lock-bi{display:none}
-.lock-la{height:30px}
-.deva-ok .lock-bi{display:block}
-.deva-ok .lock-la{display:none}
+/* the A3 bilingual wordmark (owner decision 10 Dec 2026): the font's own outlines, so no font check is needed. 36 px keeps
+   the Latin cap at the height of the earlier lockup; the Devanagari headline sits at the cap line */
+.lock{height:36px;width:auto;fill:currentColor}
+@media (max-width:380px){.lock{height:32px}}
+@media (forced-colors:active){.lock{fill:CanvasText}}
 .links{display:flex;gap:26px;font-size:16px;flex-wrap:wrap}
 .links a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
 .links a:hover,.links a[aria-current]{border-bottom-color:#F7F6F2}
@@ -276,7 +274,6 @@ footer{background:#111320;color:#B9B9BA;padding:0 0 64px}
 @media print{.menu-btn,.skip{display:none}.top{background:#fff;color:#000}}
 
 /* ---------- v2.1: the replay stage, hero, explorer, display figures ---------- */
-@media (max-width:600px){.deva-ok .lock-bi{display:none}.deva-ok .lock-la{display:block}}
 .co{display:inline-flex;align-items:flex-start;gap:10px;font-family:var(--mono);font-size:13px;line-height:1.35;text-decoration:none;color:#30313C;margin-top:18px}
 .co span{border-bottom:1px solid currentColor;margin-top:12px}
 .cog{width:28px;height:22px;flex:none;color:#111320;--cosq:var(--source)}
@@ -454,10 +451,6 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 @media (max-width:359px){
   .bigfigs{grid-template-columns:1fr}  /* below 360 px "248.1 m" no longer fits half the width */
 }
-@media (prefers-reduced-motion:no-preference){
-  .lock-bi path{transform-origin:0 100%;animation:lockrise .7s ease-out both}
-}
-@keyframes lockrise{from{opacity:0}to{opacity:1}}
 
 .explorer .sub{position:static;text-align:center;min-height:4.1em;margin-top:8px;font-size:clamp(15px,1.4vw,19px)}
 .explorer .sub span{background:none;padding:0}

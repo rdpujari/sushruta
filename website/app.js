@@ -448,13 +448,6 @@ ready(() => {
     nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
   }
-  /* The line of the bilingual lockup must never float over a fallback face. */
-  if (document.fonts && document.fonts.load) {
-    const probe = 'सुश्रुत';
-    document.fonts.load('520 32px "Anek Devanagari"', probe).then(() => {
-      if (document.fonts.check('520 32px "Anek Devanagari"', probe)) root.classList.add('deva-ok');
-    }).catch(() => {});
-  }
 
   const baseEl = document.querySelector('[data-base]');
   if (baseEl) dataBase = baseEl.dataset.base;

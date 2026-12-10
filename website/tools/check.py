@@ -315,7 +315,7 @@ def main():
             ok(os.path.exists(os.path.join(repo_root, mm.group(1))), "callout target exists in the repository checkout: %s" % mm.group(1))
     ok(not re.search(r"rdpujari/sushruta/(?:blob|tree)/main/", page + js), "no evidence link follows the moving main branch")
     # GPL 6(d): the corresponding source is named next to the object code, at a fixed tag
-    SRC = "https://github.com/rdpujari/sushruta/tree/site-v1.5/website"
+    SRC = "https://github.com/rdpujari/sushruta/tree/site-v1.6/website"
     foot = page[page.index("<footer"):]
     ok('href="%s"' % SRC in foot, "footer links the source repository at its tag")
     ok(SRC in read("licenses/floor-model.txt"), "floor-model.txt names the corresponding source at the same tag")
@@ -379,14 +379,16 @@ def main():
 
     # Devanagari: live text only, in the lockup, the large name and the name sentence
     DV = "[\u0900-\u097f]"
-    ok(len(re.findall(DV, page)) == 7 + 7 + 7 + 13, "Devanagari appears only as the lockup name (7), the logo link's accessible name, which must contain the visible lockup text (7, WCAG 2.5.3), the large name (7) and the Saṃhitā title (13)")
+    ok(len(re.findall(DV, page)) == 7 + 7 + 13, "Devanagari text appears only as the logo link's accessible name, which must contain the visible wordmark text (7, WCAG 2.5.3), the large name (7) and the Saṃhitā title (13); the wordmark itself is outlined")
     # the visible lockup lives in aria-hidden SVGs; the link's name is hidden text that starts with the same words
     ok('<a class="brand" href="#main"><span class="sr"><span lang="sa">सुश्रुत</span> Sushruta, top of page</span>' in page,
        "logo link name contains its visible text (hidden text name, no aria-label to drift from it)")
     ok(re.search(r'<p class="deva" lang="sa">\u0938\u0941\u0936\u094d\u0930\u0941\u0924</p>', page) is not None, "large name is live text in .deva with lang=sa")
     ok(re.search(r'<span class="deva-in" lang="sa">\u0938\u0941\u0936\u094d\u0930\u0941\u0924 \u0938\u0902\u0939\u093f\u0924\u093e</span>', page) is not None, "title in the name sentence is live text in .deva-in")
-    ok(re.search(r'<text class="dv" x="1760" y="1278" lang="sa">\u0938\u0941\u0936\u094d\u0930\u0941\u0924</text>', page) is not None, "header lockup name is live SVG text with the ID3+ geometry")
-    ok('<path d="M0 1278V618H255.5V0H1733V149H404.5V618H660V1278Z"/>' in page and 'M0 1278V618H255.5V0H1380V1278H1231V149H404.5V618H660V1278Z' in page, "both lockup paths equal ID3+ svg geometry")
+    A3 = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "sushruta_design", "brand", "A3P", "final")
+    a3 = open(os.path.join(A3, "sushruta-a3p-horizontal.svg"), encoding="utf-8").read()
+    a3svg = '<svg class="lock" viewBox="%s" aria-hidden="true" focusable="false">%s</svg>' % (re.search(r'viewBox="([^"]+)"', a3).group(1), "".join(re.findall(r'<path d="[^"]+"/>', a3)))
+    ok(page.count('<svg class="lock"') == 1 and a3svg in page, "header wordmark is the A3 outline file, path for path (brand/A3P/final, font outlines, nothing redrawn)")
     # the title inside the name sentence is set at the size of the sentence (owner, 9 Dec); the 32 px floor is for the
     # large name and the bilingual lockup (DESIGN.md)
     ok(re.search(r"\.deva-in\{[^}]*font-size:1em", css) is not None, ".deva-in is the size of the text around it")
@@ -396,9 +398,8 @@ def main():
     ok(all(int(x) >= 32 for x in re.findall(r"\.deva\{font-size:(\d+)px", css)), "all .deva size rules are 32 px or larger")
     ok(not re.search(r"\.(deva|deva-in|dv)\{[^}]*(transform|letter-spacing|word-spacing)", css), "Devanagari has no transform or spacing change")
     ok(all(int(x) >= 32 for x in re.findall(r"\.(?:deva|deva-in|dv)\{[^}]*font-size:(\d+)px", css)), "no Devanagari font-size rule under 32 px")
-    ok(re.search(r"\.lock\{height:(\d+)px", css) is not None and int(re.search(r"\.lock\{height:(\d+)px", css).group(1)) >= 33, "bilingual lockup renders its Devanagari at 32 px or larger (header height >= 33)")
-    ok("document.fonts.check" in js and "deva-ok" in js and ".deva-ok .lock-bi{display:block}" in css and "@media (max-width:600px){.deva-ok .lock-bi{display:none}" in css, "bilingual lockup needs the font check and is Latin-only under 600 px")
-    ok(os.path.exists(os.path.join(ROOT, "favicon.svg")) and open(os.path.join(ROOT, "favicon.svg"), encoding="utf-8").read().strip() == open(os.path.join(os.path.dirname(os.path.dirname(ROOT)), "sushruta_design", "brand", "ID3plus", "svg", "favicon.svg"), encoding="utf-8").read().strip(), "favicon.svg is the ID3+ favicon")
+    ok(all(int(x) >= 32 for x in re.findall(r"\.lock\{height:(\d+)px", css)) and re.search(r"\.lock\{height:(\d+)px", css) is not None, "wordmark height 32 px or more at every width (the size the actual-size sheet showed legible)")
+    ok(os.path.exists(os.path.join(ROOT, "favicon.svg")) and open(os.path.join(ROOT, "favicon.svg"), encoding="utf-8").read().strip() == open(os.path.join(A3, "favicon.svg"), encoding="utf-8").read().strip(), "favicon.svg is the installed su tile (brand/A3P/final/favicon.svg)")
 
     # headings in order
     hs = [int(x) for x in re.findall(r"<h([1-6])\b", page)]
@@ -415,11 +416,12 @@ def main():
         old = open(old_path, encoding="utf-8").read()
         old_nums = set(re.findall(r"\d[\d.,]*\d|\d", visible(old)))
         old_nums |= set(re.findall(r"\d[\d.,]*\d|\d", old))
-        extra = {"24", "2027", "2026", "2", "3.0", "24.04", "8", "1", "5", "10x", "40", "20", "0", "4", "6", "14", "18", "70", "3", "206", "34", "1.5"}  # 1.5: the site release tag site-v1.5 in the footer, not a measurement
+        extra = {"24", "2027", "2026", "2", "3.0", "24.04", "8", "1", "5", "10x", "40", "20", "0", "4", "6", "14", "18", "70", "3", "206", "34"}
         stray = []
         body = re.search(r"<main.*</footer>", outside, re.S).group(0)
         body = re.sub(r"<svg\b.*?</svg>", "", body, flags=re.S)
         body = re.sub(r"<[^>]+>", " ", body)
+        body = re.sub(r"site-v\d+\.\d+", " ", body)  # the release tag in the footer is a name, not a measurement
         for tok in re.findall(r"\d[\d.,]*\d|\d", htmllib.unescape(body)):
             if tok not in old_nums and tok not in extra:
                 stray.append(tok)
@@ -513,7 +515,7 @@ def main():
         ok(False, "fontTools and brotli are installed (needed for the font coverage check)")
 
     # transfer size of the first view
-    first = ["index.html", "styles.css", "app.js", "fonts/anek-latin.woff2", "fonts/geist-mono.woff2", "fonts/anek-devanagari.woff2", "favicon.svg", "data/HEART_ATTACK.json"]
+    first = ["index.html", "styles.css", "app.js", "fonts/anek-latin.woff2", "fonts/geist-mono.woff2", "favicon.svg", "data/HEART_ATTACK.json"]  # since v1.6 the header wordmark is outlined, so the Devanagari font loads only at the name section
     raw = sum(os.path.getsize(os.path.join(ROOT, f)) for f in first)
     gzs = sum(len(gzip.compress(open(os.path.join(ROOT, f), "rb").read(), 9)) for f in first)
     # owner decision 9 Dec: ceiling 320 KB, 300 KB stays the preferred target. The measure is the uncompressed size of the
