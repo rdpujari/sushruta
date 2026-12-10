@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "sushruta_hcc: Healthcare Challenge orders on the Hospital Controller"
+type: software
+authors:
+  - family-names: Pujari
+    given-names: Rohit
+repository-code: "https://github.com/rdpujari/sushruta"
+url: "https://sushruta-robotics.vercel.app"
+license: GPL-3.0-or-later
+date-released: "2026-12-08"
+keywords:
+  - ros2
+  - hospital-robot
+  - robocup
+  - simulation
+  - gazebo
