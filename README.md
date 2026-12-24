@@ -2,7 +2,7 @@
   <a href="https://sushruta-robotics.vercel.app">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/wordmark-dark.svg">
-      <img src="docs/media/wordmark-light.svg" alt="सुश्रुत Sushruta" width="340">
+      <img src="docs/media/wordmark-light.svg" alt="सुश्रुत Sushruta" width="390">
     </picture>
   </a>
 </p>
@@ -47,6 +47,14 @@ All of it runs on the organisers' [Hospital Controller](https://github.com/Sieme
 - **A referee that never drives.** A separate node checks collision, teleport, X-ray, sterile zone and pathway rules from the robot's pose and the controller's states, and writes one report per order.
 - **Every step has a status:** `achieved`, `simulated`, `failed` or `skipped`. Steps that need an arm, a camera or a microphone are logged as simulated and never counted as done.
 - **Reproducible.** One launch line runs everything headless. The reports of the runs below are in this repository.
+
+## Explore a recorded run
+
+[Open Surgical Assistance at 62.9 seconds](https://sushruta-robotics.vercel.app/?order=SURGICAL_ASSIST&xt=62.9#explorer) to see where the robot stopped after clarifying which sheath to bring. The transcript shows the exchange with the operator. The simulation marks physical handling separately.
+
+[![Mission Explorer at 62.9 seconds with the recorded route, operator dialogue and simulated handling step](docs/media/site-explorer.jpg)](https://sushruta-robotics.vercel.app/?order=SURGICAL_ASSIST&xt=62.9#explorer)
+
+[Compare all five runs](https://sushruta-robotics.vercel.app/#results) by duration, distance or milestone status. Select a milestone to replay that moment.
 
 ## Results
 
@@ -132,6 +140,10 @@ ros2 launch sushruta_hcc sushruta.launch.py
 </details>
 
 ## How it works
+
+[![The robot sends pose and intent to the referee. The Hospital Controller sends device states.](docs/media/site-system.jpg)](https://sushruta-robotics.vercel.app/#system)
+
+[Trace the seven ROS 2 message paths](https://sushruta-robotics.vercel.app/#system). The referee observes the run and never commands the robot.
 
 ```mermaid
 flowchart LR
@@ -325,4 +337,4 @@ If you use this software, cite it with the metadata in [`CITATION.cff`](CITATION
 
 GPL-3.0-or-later, the same as the Hospital Controller. See [`LICENSE`](LICENSE).
 
-The floor plan in `docs/media/routes.svg` and the 3D model in the website image are drawn from the meshes in `hospital_description/meshes/` of the [Hospital Controller](https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER), copyright 2026 Siemens Healthineers AG, GPL-3.0-or-later. The wordmark is set in Anek Devanagari and Anek Latin (SIL Open Font License 1.1).
+The floor plan in `docs/media/routes.svg` and the hospital models in the website screenshots are drawn from the meshes in `hospital_description/meshes/` of the [Hospital Controller](https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER), copyright 2026 Siemens Healthineers AG, GPL-3.0-or-later. The wordmark is set in Anek Devanagari and Anek Latin (SIL Open Font License 1.1).
