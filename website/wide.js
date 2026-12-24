@@ -105,7 +105,7 @@ const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const 
 export function cards(radios, base) {
   const src = document.getElementById('h-svg'); if (!src) return;
   const box = document.querySelector('.picker');
-  const draw = () => fetch(base + 'cards.json', { credentials: 'omit' }).then(r => r.json()).then(routes => {
+  const draw = () => fetch(base + 'cards.json', { credentials: 'same-origin' }).then(r => r.json()).then(routes => {
     radios.forEach(r => {
       const s = el('svg', { class: 'art', viewBox: '40 -470 1850 1120', 'aria-hidden': 'true', focusable: 'false' });
       const g = el('g', { transform: 'scale(1 .6) rotate(-30)' }, s);

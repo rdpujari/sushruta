@@ -43,7 +43,7 @@ const getModel = () => model || (model = new GLTFLoader().loadAsync(here('hospit
   });
   return g.scene;
 }));
-const getRooms = () => rooms || (rooms = fetch(here('rooms.json'), { credentials: 'omit' }).then(r => r.json()));
+const getRooms = () => rooms || (rooms = fetch(here('rooms.json'), { credentials: 'same-origin' }).then(r => r.json()));
 
 /* hero: the opening map, a fixed camera at the angle of the drawing it replaces, laid exactly over it so nothing moves */
 /* film: the opening on wide screens (wide.js). The canvas fills the frame and wide.js moves a perspective camera; its first
