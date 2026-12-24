@@ -432,7 +432,7 @@ ready(() => {
   }
 
   const top = document.querySelector('.top');
-  let lastY = scrollY;
+  let lastY = 0;
   addEventListener('scroll', () => {
     const y = Math.max(0, scrollY);
     if (Math.abs(y - lastY) < 8) return;
@@ -480,14 +480,17 @@ ready(() => {
   const fixedPace = q.get('pace') === 'fixed';
   const MAXDT = 0.1; // a background tab must not skip a hold
 
-  document.querySelectorAll('svg[data-model]').forEach(sv => {
-    const src = $(sv.dataset.model), pre = sv.id.replace(/-svg$/, '');
-    if (!src || sv.querySelector('.m-floors')) return;
-    src.querySelectorAll(':scope > .m-floors, :scope > [id$="-rot"], :scope > .m-body, :scope > .stage-top, :scope > .m-labels').forEach(n => {
-      const c = n.cloneNode(true); if (c.id) c.id = pre + '-rot'; sv.appendChild(c);
+  function preparePlan(){
+    document.querySelectorAll('svg[data-model]').forEach(sv => {
+      const src = $(sv.dataset.model), pre = sv.id.replace(/-svg$/, '');
+      if (!src || sv.querySelector('.m-floors')) return;
+      src.querySelectorAll(':scope > .m-floors, :scope > [id$="-rot"], :scope > .m-body, :scope > .stage-top, :scope > .m-labels').forEach(n => {
+        const c = n.cloneNode(true); if (c.id) c.id = pre + '-rot'; sv.appendChild(c);
+      });
     });
-  });
+  }
 
+  preparePlan(); // Clone only static geometry before the hero adds its own robot and route.
   const hs = $('h-svg');
   if (hs) {
     const stage = Stage(hs, $('h-rot'));
@@ -531,7 +534,8 @@ ready(() => {
     const wOf = t => fixedPace ? t / BASE : H.P.wAt(t);
     const paint = () => {
       const d = H.d; stage.draw(H.t); if (H.v) H.v.draw(d, H.t);
-      el.clock.textContent = f1(H.t) + ' s';
+      const stamp = f1(H.t) + ' s';
+      if(el.clock.textContent!==stamp)el.clock.textContent=stamp;
       const rt = H.playing ? rateText(H.rate, fixedPace ? BASE : 0) : 'Paused';
       if (el.rate.textContent !== rt) el.rate.textContent = rt;
       beats.forEach(b => {  /* each step's top rule fills as its part of the excerpt plays: the steps are the timeline */
@@ -627,7 +631,12 @@ ready(() => {
     sub: $('ex-sub'), play: $('ex-play'), range: $('ex-range'), speed: $('ex-speed'), prev: $('ex-prev'), next: $('ex-next'), tl: $('ex-tl'), src: $('ex-src'),
     tx: $('ex-tx'), txAll: $('tx-all')
   };
-  const stage = Stage(el.svg, $('ex-rot'));
+  let stage;
+  function prepareExplorer(){
+    if(stage)return;
+    stage=Stage(el.svg,$('ex-rot'));
+    wireTables();
+  }
   const radios = [...ex.querySelectorAll('input[name=order]')];
   const E = { order: null, d: null, P: null, w: 0, t: 0, line: -1, rate: BASE, playing: false, last: 0, raf: 0, lastMs: -2, lastI: -2, lastK: -2, txCur: -2, announce: 0 };
   const fixedRate = () => el.speed.value === 'pace' ? 0 : Number(el.speed.value);
@@ -787,7 +796,8 @@ ready(() => {
     const d = E.d; if (!d) return;
     const t = Math.max(0, Math.min(d.dur, E.t));
     const info = stage.draw(t);
-    el.time.textContent = f1(t) + ' s';
+    const stamp = f1(t) + ' s';
+    if(el.time.textContent!==stamp)el.time.textContent=stamp;
     const rt = E.playing ? rateText(E.rate, fixedRate()) : 'Paused';
     if (el.rate.textContent !== rt) el.rate.textContent = rt;
     const mi = lastIndex(d.m, t, 3);
@@ -882,6 +892,7 @@ ready(() => {
   const workspace=ex.querySelector('.workspace'),notice=$('run-status'),retry=$('retry');
   let ticket=0;
   function showOrder(order, t) {
+    prepareExplorer();
     const id=++ticket;
     workspace?.setAttribute('aria-busy','true');
     if(notice){notice.textContent='Loading recording…';retry.hidden=true}
@@ -938,7 +949,6 @@ ready(() => {
       });
     });
   }
-  wireTables();
   radios.forEach(r => r.addEventListener('change', () => {
     if (!r.checked) return;
     showOrder(r.value);
@@ -964,6 +974,7 @@ ready(() => {
     let w = 0;
     new ResizeObserver(es => { const nw = Math.round(es[0].contentRect.width); if (nw !== w) { w = nw; buildTimeline(); fitSub(); } }).observe(el.tl.parentNode);
   }
+  addEventListener('beforeprint',prepareExplorer);
   const b3 = $('ex-3d');
   if (b3) {
     const syncView=()=>{

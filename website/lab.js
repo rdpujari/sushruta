@@ -12,20 +12,20 @@ function near(el,fn,margin='0px'){
 }
 function artwork(){
  const seal=$('.seal img');
- const still=seal.src;
- matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches)seal.src=still});
+ const still=seal.src, sources=seal.srcset;
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){seal.srcset=sources;seal.src=still}});
  near(seal,()=>{
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData)seal.src=innerWidth<=760?'turn-small.webp':'turn.webp';
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData){seal.removeAttribute('srcset');seal.src=innerWidth<=760?'turn-small.webp':'turn.webp'}
  });
  const modal=make('dialog','plate');
  modal.setAttribute('aria-label','Hospital cutaway');
  const close=button('dismiss','Close ×',()=>modal.close());
- const model=$('.model-plate img').cloneNode();
- model.loading='lazy';
+ const model=make('img','');
+ model.alt=$('.model-plate img').alt;
  const note=make('p','', 'Simulated hospital · Blender cutaway from the official visual meshes. Doors, trolley and ceiling omitted.');
  modal.append(close,model,note);document.body.append(modal);
  $('.model-plate button').disabled=false;
- $('.model-plate button').onclick=()=>modal.showModal();
+ $('.model-plate button').onclick=()=>{model.src='cutaway.webp';modal.showModal()};
  modal.onclick=e=>{if(e.target===modal)modal.close()};
 }
 function architecture(){
@@ -97,7 +97,8 @@ function compare(load,openResult,radios,status){
      entries.forEach(m=>{
        const b=button('event',null,()=>openResult(order,m[3]));
        b.append(make('time','',m[3].toFixed(1)+' s'),make('span','state '+m[1],status[m[1]]),make('span','reason',m[6]||m[0]),make('span','arrow','↗'));
-       b.setAttribute('aria-label',m[3].toFixed(1)+' s · '+status[m[1]]+' · '+(m[6]||m[0])+' · Open in Explorer');
+       b.lastElementChild.setAttribute('aria-hidden','true');
+       b.append(make('span','sr','Open in Explorer'));
        events.append(b);
      });
      events.scrollTop=0;

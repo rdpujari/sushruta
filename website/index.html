@@ -22,6 +22,8 @@
 <meta name="twitter:description" content="Recorded simulation runs, each value linked to its public report. No physical robot yet. Looking for a team that has one.">
 <meta name="twitter:image" content="https://sushruta-robotics.vercel.app/og.png">
 <meta name="twitter:image:alt" content="A raised hospital floor model on black with the recorded route of one simulation run.">
+<link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/HEART_ATTACK.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="wide.css" media="(min-width:1100px)">
@@ -110,7 +112,7 @@
 <section class="name" id="name" aria-labelledby="h-name">
   <div class="wrap">
     <span class="folio" aria-hidden="true">01 / 08</span><h2 id="h-name">Why Sushruta</h2>
-    <div class="seal"><img width="460" height="460" loading="lazy" src="mark.webp" alt="Sushruta’s S-shaped route and gold destination point"></div><p class="purpose">The aim is mission software that works within a hospital&#8217;s rules. In the recorded runs the robot asks for doors to be opened, stays clear of the sterile field and does not enter the operating room while the X-ray is on.</p>
+    <div class="seal"><img width="460" height="460" loading="lazy" src="mark.webp" decoding="async" fetchpriority="low" srcset="mark-220.webp 220w, mark.webp 460w" sizes="(max-width:760px) 110px, min(30vw,360px)" alt="Sushruta’s S-shaped route and gold destination point"></div><p class="purpose">The aim is mission software that works within a hospital&#8217;s rules. In the recorded runs the robot asks for doors to be opened, stays clear of the sterile field and does not enter the operating room while the X-ray is on.</p>
     <div class="name-grid">
       <p class="deva" lang="sa">सुश्रुत</p>
       <div>
@@ -124,7 +126,7 @@
 
 <section class="explorer" id="explorer" aria-labelledby="h-explorer">
   <div class="wrap">
-    <figure class="model-plate"><button disabled type="button" aria-label="Enlarge hospital cutaway" title="Enlarge hospital cutaway"><img loading="lazy" src="cutaway.webp" width="1680" height="1176" alt="Cutaway of the simulated hospital"><span aria-hidden="true">＋</span></button><figcaption>Hospital Controller meshes · Blender cutaway</figcaption></figure><span class="folio" aria-hidden="true">02 / 08</span><h2 id="h-explorer">What the software does, mission by mission</h2>
+    <figure class="model-plate"><button disabled type="button" aria-label="Enlarge hospital cutaway" title="Enlarge hospital cutaway"><img loading="lazy" decoding="async" fetchpriority="low" src="cutaway-560.webp" srcset="cutaway-560.webp 560w, cutaway-1000.webp 1000w" sizes="(max-width:760px) min(90vw,340px), min(40vw,480px)" width="1680" height="1176" alt="Cutaway of the simulated hospital"><span aria-hidden="true">＋</span></button><figcaption>Hospital Controller meshes · Blender cutaway</figcaption></figure><span class="folio" aria-hidden="true">02 / 08</span><h2 id="h-explorer">What the software does, mission by mission</h2>
     <p class="intro">Pick one of the challenge&#8217;s four tasks or its final, and the robot replays its recorded run: where it drove, where it waited and what it said. At reading pace the replay slows so every line can be read.</p>
     <p class="about-ch">The task names are the challenge&#8217;s own, from the public pages of the <a href="https://2027.robocup.org/hcc">Healthcare Challenge @ RoboCup 2027</a>, the <a href="https://robotics-institute-germany.de/healthcare-challenge-robocup-2027/">Robotics Institute Germany</a> and the <a href="https://robocup2027.event.siemens-healthineers.com/blocks/overview">event site</a>. Sushruta is an independent project. It has not qualified or been accepted, and these runs are not official results.</p>
     <noscript><p class="note-box">The explorer needs JavaScript. The milestone tables, the referee verdicts and the public reports have the same facts.</p></noscript>
@@ -384,7 +386,7 @@
     <p class="intro">The package runs five nodes beside the organisers' Hospital Controller, which it uses as published, unchanged. The referee is the project&#8217;s automated rule checker. It runs in a separate lane: it watches, checks the rules and writes reports, and it never sends the robot a command.</p>
     <div id="trace"></div><div class="sys-grid">
       <figure class="diagram">
-        <svg viewBox="0 0 760 740" role="img" aria-labelledby="sy-t sy-d" class="sysdiag">
+        <svg viewBox="0 0 760 740" role="group" aria-labelledby="sy-t" aria-describedby="sy-d" class="sysdiag">
           <title id="sy-t">System diagram of sushruta_hcc and the Hospital Controller</title>
           <desc id="sy-d">Three lanes. The top lane is the official Hospital Controller, unchanged, with device controllers for doors, CT, lab and operating room, the RViz panel and the activity logger. The middle lane is sushruta_hcc with the robot node in the centre, the demo node on its left and the actors node on its right, and the gz_sync node below the actors. The bottom lane is the referee, in a separate lane. The RViz panel and the demo node send ExecuteTask to the robot. The robot sends commands to the device controllers and reads their states. The robot and the actors talk over say and hear. The robot sends pose and intent to the referee. The text list has every connection.</desc>
           <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs>
@@ -417,7 +419,7 @@
           <path class="edge c4" marker-end="url(#ah)" d="M400 420V630"/>
           <text class="el c4" x="414" y="552">pose, intent</text>
         </svg>
-        <div class="sysm" role="img" aria-labelledby="sy-t sy-d">
+        <div class="sysm" role="group" aria-labelledby="sy-t" aria-describedby="sy-d">
           <div class="ml"><b>Official Hospital Controller, unchanged</b><span class="w">Device controllers<i>doors, CT, lab, OR</i></span><span>RViz panel<i>sends orders</i></span><span>Activity logger<i>records pose</i></span></div>
           <p class="mx two">ExecuteTask, from the RViz panel<br>door, scan, blood, clean<br>door and room states back</p>
           <div class="ml"><b>sushruta_hcc</b><span class="w mn">robot<i>planner, motion, missions</i></span><span>demo<i>sends ExecuteTask to robot</i></span><span>actors<i>scripted people, say and hear</i></span><span class="w">gz_sync</span></div>

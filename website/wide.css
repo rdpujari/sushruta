@@ -86,24 +86,17 @@
 .hero.film .wait b{color:var(--accent)}
 .hero.film:not([data-act=title]) .scrollcue{visibility:hidden}
 .hero.film .beats .bt{min-height:40px}
-.atlas .hero.film .story-p,.atlas .hero.film .v-t{color:#153a30}
-.control .hero.film .hero-copy{width:38%}
-.control .hero.film h1{font-size:min(5vw,8svh)}
-.blueprint .hero.film .hero-stage:after{background:linear-gradient(90deg,var(--night),transparent 58%)}
 @media(max-height:790px){
 .hero.film .hero-copy{width:38%}
 .hero.film h1{font-size:min(4.5vw,7.8svh);margin-bottom:13px}
 .hero.film .lede{font-size:16px;line-height:1.35}
-.hero.film .actions,.control .hero.film .actions{margin-top:14px;gap:12px;flex-wrap:wrap}
+.hero.film .actions{margin-top:14px;gap:12px;flex-wrap:wrap}
 .hero.film .eyebrow{margin-bottom:12px}
 }
 }
 @media screen and (max-height:840px){
-.control .hero.film .strip{display:none}
 }
 @media screen and (min-width:1100px){
-.atlas .hero.film h1{font-size:min(4.4vw,7.3svh)}
-.control .hero.film h1{font-size:min(4.3vw,7svh)}
 .hero.film .hero-copy{max-width:min(38vw,540px)}
 }
 @media screen{
