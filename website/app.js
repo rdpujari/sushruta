@@ -541,8 +541,15 @@ ready(() => {
       if (!voice || b === vOn) return; vOn = b;
       if (!b) { voice.classList.remove('on'); return; }
       fill(live, b); voice.classList.add('on');
+      if (film.on) film.said(live);
     };
     const H = { w: 0, t: 0, line: -1, rate: BASE, playing: false, last: 0, raf: 0, d: null, P: null, t0: 0, t1: 0, w0: 0, w1: 0 };
+    /* wide screens with a mouse and WebGL: scrolling plays the excerpt and moves the camera (wide.js). Decided before the first
+       paint, so nothing moves later. A held time, reduced motion or data saving keeps the replay with its buttons. */
+    const film = { on: false };
+    if (can3d() && innerWidth >= 1100 && innerHeight >= 640 && !reduce && !fixedPace && !q.get('t') && !(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) {
+      film.on = true; film.go = film.said = () => {}; sec.classList.add('film');
+    }
     const wOf = t => fixedPace ? t / BASE : H.P.wAt(t);
     const paint = () => {
       const d = H.d; stage.draw(H.t); if (H.v) H.v.draw(d, H.t);
@@ -589,6 +596,7 @@ ready(() => {
     el.pp.addEventListener('click', () => H.playing ? pause() : play());
     beats.forEach(b => { const bt = b.querySelector('.bt'); if (bt) bt.addEventListener('click', () => {
       if (!H.d) return;
+      if (film.on) return film.go(+b.dataset.t0);
       pause(); seekW(wOf(+b.dataset.t0)); paint();
       if (!reduce) play(); else setBtn();
     }); });
@@ -604,6 +612,11 @@ ready(() => {
       H.w0 = wOf(H.t0); H.w1 = wOf(H.t1);
       el.pp.disabled = false;
       const ft = q.get('t');
+      if (film.on) {
+        seekW(H.w0); paint();
+        import('./wide.js').then(m => m.film(sec, hs, film, view3d, { d, from: H.t0, to: H.t1, seek: t => { seekW(wOf(t)); H.t = t; paint(); }, use: v => { H.v = v; paint(); }, off: () => { film.on = false; H.v = null; sec.classList.remove('film'); setBtn(); paint(); } }));
+        return;
+      }
       if (ft !== null && ft !== '') { seekW(wOf(Number(ft) || 0)); paint(); setBtn(); }
       else if (reduce) { seekW(wOf(Number(sec.dataset.still) || H.t0)); paint(); setBtn(); }  /* still: the moment named by data-still */
       else play();
@@ -930,6 +943,8 @@ ready(() => {
     showOrder(r.value);
     const u = new URL(location.href); u.searchParams.set('order', r.value); u.searchParams.delete('xt'); history.replaceState(null, '', u);
   }));
+
+  if (matchMedia('(min-width:1100px)').matches) import('./wide.js').then(m => { m.cards(radios, dataBase); m.figures(); });
 
   let first = radios.find(r => r.checked).value;
   if (q.get('order') && radios.some(r => r.value === q.get('order'))) { first = q.get('order'); radios.forEach(r => { r.checked = r.value === first; }); }

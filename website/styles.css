@@ -762,11 +762,11 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 .explorer,.results,.system,.limits,.fixes,.name,.run,.contact{content-visibility:auto;contain-intrinsic-size:auto var(--ph,1400px)}
 /* placeholder heights near each section's measured height per width band, so an unpainted section sits where it will be and a jump does not move under the finger.
    Measured 24 Dec 2026 without padding; measure again after a change that makes a section taller or shorter */
-@media (min-width:1100px){.explorer{--ph:1240px}.results{--ph:1030px}.system{--ph:910px}.limits{--ph:1360px}.fixes{--ph:610px}.name{--ph:700px}.run{--ph:540px}.contact{--ph:740px}}
-@media (min-width:761px) and (max-width:1099px){.explorer{--ph:1770px}.results{--ph:1510px}.system{--ph:1230px}.limits{--ph:1550px}.fixes{--ph:250px}.name{--ph:780px}.run{--ph:600px}.contact{--ph:1020px}}
-@media (min-width:480px) and (max-width:760px){.explorer{--ph:1650px}.results{--ph:1550px}.system{--ph:1100px}.limits{--ph:1970px}.fixes{--ph:300px}.name{--ph:810px}.run{--ph:700px}.contact{--ph:1090px}}
-@media (min-width:376px) and (max-width:479px){.explorer{--ph:1670px}.results{--ph:1860px}.system{--ph:1240px}.limits{--ph:2480px}.fixes{--ph:360px}.name{--ph:900px}.run{--ph:1020px}.contact{--ph:1300px}}
-@media (max-width:375px){.explorer{--ph:1720px}.results{--ph:1890px}.system{--ph:1270px}.limits{--ph:2590px}.fixes{--ph:420px}.name{--ph:980px}.run{--ph:1120px}.contact{--ph:1410px}}
+@media (min-width:1100px){.explorer{--ph:1390px}.results{--ph:1460px}.system{--ph:910px}.limits{--ph:1360px}.fixes{--ph:610px}.name{--ph:700px}.run{--ph:540px}.contact{--ph:740px}}
+@media (min-width:761px) and (max-width:1099px){.explorer{--ph:1790px}.results{--ph:1510px}.system{--ph:1230px}.limits{--ph:1550px}.fixes{--ph:250px}.name{--ph:780px}.run{--ph:600px}.contact{--ph:1020px}}
+@media (min-width:480px) and (max-width:760px){.explorer{--ph:1670px}.results{--ph:1550px}.system{--ph:1100px}.limits{--ph:1970px}.fixes{--ph:300px}.name{--ph:810px}.run{--ph:700px}.contact{--ph:1090px}}
+@media (min-width:376px) and (max-width:479px){.explorer{--ph:1730px}.results{--ph:1860px}.system{--ph:1240px}.limits{--ph:2480px}.fixes{--ph:360px}.name{--ph:900px}.run{--ph:1020px}.contact{--ph:1300px}}
+@media (max-width:375px){.explorer{--ph:1830px}.results{--ph:1890px}.system{--ph:1270px}.limits{--ph:2590px}.fixes{--ph:420px}.name{--ph:980px}.run{--ph:1120px}.contact{--ph:1410px}}
 
 /* print with background graphics off: the dark bands (hero, explorer, closing, footer) print as black text on white; status
    glyphs keep their own colours, the recorded model prints as drawn, and the playback controls (which do nothing on paper) are left out */
@@ -905,4 +905,4 @@ details[open]>summary::after{transform:none}
 .cmd{display:flow-root}
 .cp{float:right;margin:0 0 2px 12px;font-family:var(--sans);font-size:13px;font-weight:560;line-height:1.2;color:var(--ink);background:var(--paper);border:1px solid #111320;min-width:64px;min-height:28px;padding:3px 8px;cursor:pointer;user-select:none}
 .cp:hover{background:#111320;color:#F7F6F2}
-@media print{.cp{display:none}}
+@media print{.cp,.wait{display:none}.hero .lede strong{color:#000}}
