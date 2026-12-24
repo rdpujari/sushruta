@@ -2,7 +2,7 @@
    Square corners, black and white, one green for "tied to a source". */
 @font-face{font-family:"Anek Latin";src:url("fonts/anek-latin.woff2") format("woff2");font-weight:400 620;font-stretch:84% 100%;font-display:swap}
 @font-face{font-family:"Anek Devanagari";src:url("fonts/anek-devanagari.woff2") format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url("fonts/geist-mono.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("fonts/geist-mono.woff2") format("woff2");font-weight:400 700;font-display:swap}
 
 :root{
   --ink:#111320;--paper:#F7F6F2;--mute:#5C5D64;--hair:#DCDDE8;--plan:#D3D3D1;
@@ -50,7 +50,7 @@ p+p{margin-top:.8em}
 @media (max-width:380px){.lock{height:32px}}
 @media (forced-colors:active){.lock{fill:CanvasText}}
 .links{display:flex;gap:26px;font-size:16px;flex-wrap:wrap}
-.links a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.links a{text-decoration:none;padding:6px 0}
 .links a:hover,.links a[aria-current]{border-bottom-color:#F7F6F2}
 .menu-btn{display:none;font:inherit;font-size:16px;font-weight:560;background:#111320;color:#F7F6F2;border:2px solid #F7F6F2;padding:7px 14px;cursor:pointer}
 
@@ -92,18 +92,15 @@ tbody th[scope=row]{font-family:var(--mono);font-size:13px;font-weight:600}
 .finding{margin-top:18px;font-weight:560;max-width:70ch}
 .chart{margin-top:28px;border-top:2px solid #111320;padding-top:12px}
 .chart-t{font-size:15px;color:var(--mute)}
-.crow{display:grid;grid-template-columns:150px minmax(0,1fr) 300px;gap:6px 16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair)}
-.cname{font-weight:600}
+.crow{display:grid;align-items:center;border-bottom:1px solid var(--hair)}
 .units{display:flex;flex-wrap:wrap;gap:3px}
 .units .gl{width:14px;height:14px;margin:0}
-.ctext{font-size:14px;color:var(--mute)}
 #results h3{margin-top:40px}
 .margin-rows{margin-top:40px;border-top:2px solid #111320}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;padding:14px 0;border-bottom:1px solid var(--hair)}
 .mrow .src-flag{position:relative;padding-left:26px;font-size:13px}
 .mrow .src-flag::before{content:"";position:absolute;left:0;top:11px;width:14px;height:2px;background:#111320}
 .mrow .src-flag::after{content:"";position:absolute;left:12px;top:5px;width:3px;height:14px;background:#111320}
-.mrow .src{display:block}
 .scope{margin-top:20px;font-size:15px;color:var(--mute);max-width:70ch}
 
 /* system */
@@ -121,11 +118,10 @@ tbody th[scope=row]{font-family:var(--mono);font-size:13px;font-weight:600}
 .sysdiag a:focus-visible{outline:3px solid var(--source)}
 .sysdiag .sqm{fill:var(--source)}
 .sysdiag .edge{fill:none;stroke:#111320;stroke-width:2.4}
-.sysdiag marker path{fill:#111320}
 .sysdiag .el{font-family:var(--mono);font-size:15px;fill:#111320}
 .sysdiag .el.mid{text-anchor:middle}
 .conn{margin-top:8px;display:grid;gap:8px;max-width:78ch}
-.conn li{border-top:1px solid var(--hair);padding-top:8px}
+.conn li{border-top:1px solid var(--hair)}
 .nodes th[scope=row]{font-family:var(--mono)}
 .system h3{margin-top:36px}
 
@@ -146,7 +142,7 @@ tbody th[scope=row]{font-family:var(--mono);font-size:13px;font-weight:600}
 .gl.real{color:#111320}
 i.gl.real{padding:1px;background:currentColor;background-clip:content-box}
 /* forced colours drop box-shadows and backgrounds: redraw every CSS status glyph with a border */
-@media (forced-colors:active){i.gl.ach,i.gl.real,i.gl.sim{box-shadow:none;outline:0;border:2px solid CanvasText;transform:none;background:none}i.gl.ach,i.gl.real{background:CanvasText;background-clip:border-box;forced-color-adjust:none}.ho::before{box-shadow:none;box-sizing:border-box;border:2px solid CanvasText}.ho.now::before{border-width:7px}.foot{background:none;border-top:1px solid CanvasText}}
+@media (forced-colors:active){i.gl.ach,i.gl.real,i.gl.sim{box-shadow:none;outline:0;border:2px solid CanvasText;transform:none;background:none}i.gl.ach,i.gl.real{background:CanvasText;background-clip:border-box;forced-color-adjust:none}.ho::before{box-shadow:none;box-sizing:border-box;border:2px solid CanvasText}.ho.now::before{border-width:7px}.foot{border-top:1px solid CanvasText}}
 .road{margin-top:56px}
 .road ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:12px;counter-reset:rd}
 .road li{border-top:2px solid #111320;padding-top:10px;font-size:15px;line-height:1.45}
@@ -280,10 +276,10 @@ footer{background:#111320;color:#B9B9BA;padding:0 0 64px}
 .co-sq{fill:var(--cosq,var(--source))}
 .hero .co,.explorer .co{color:#F7F6F2}
 .hero .cog,.explorer .cog{color:#F7F6F2;--cosq:var(--src-d)}
-.stage{position:relative;background:#111320;--wall:#31333D;--wall2:#43454E;margin:0}
+.stage{position:relative;background:#111320;margin:0}
 .stagesvg{width:100%;height:auto;display:block}
-.stagesvg .ghost{fill:none;stroke:#484952;stroke-dasharray:2 9;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-width:2px}
-.stagesvg .trail{fill:none;stroke:#F7F6F2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-width:2.5px}
+.stagesvg .ghost{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.stagesvg .trail{fill:none;stroke:#F7F6F2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .stagesvg .ms-a{fill:var(--ok)}
 .stagesvg .ms-s{fill:#111320;stroke:var(--sim);stroke-width:2.5px;vector-effect:non-scaling-stroke}
 .stagesvg .ms-k{fill:#111320;stroke:#F7F6F2;stroke-width:2px;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
@@ -319,14 +315,13 @@ footer{background:#111320;color:#B9B9BA;padding:0 0 64px}
 .pp{font:inherit;font-size:16px;font-weight:560;color:#F7F6F2;background:#111320;border:2px solid #F7F6F2;padding:8px 18px;min-height:44px;min-width:96px;cursor:pointer}
 .pp:hover{background:#2A2B37}
 .pp:disabled{opacity:.5;cursor:default}
-.clock{font-size:13px;color:var(--dim);margin-left:auto}
 .capline{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;align-items:flex-start;font-size:13px;color:var(--dim)}
 .capline p{max-width:70ch}
 .capline .co{margin-top:0}
 .capline .co span{margin-top:0}
 
 /* explorer: a dark stage */
-.explorer{background:#111320;color:#F7F6F2;border-top:2px solid #F7F6F2;padding-bottom:88px}
+.explorer{background:#111320;color:#F7F6F2;border-top:2px solid #F7F6F2}
 .explorer h2{color:#F7F6F2}
 .explorer .intro{color:#DBDAD8}
 .explorer .note-box{border-color:#F7F6F2}
@@ -342,9 +337,8 @@ footer{background:#111320;color:#B9B9BA;padding:0 0 64px}
 .opt input:checked+label .odesc,.opt input:checked+label .ometa{color:#3D3F49}
 .opt input:focus-visible+label{outline:3px solid var(--src-d);outline-offset:3px}
 .ex-main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"stage read" "lg lg" "ctl ctl" "tl tl";gap:18px 40px;margin-top:30px;align-items:start}
-.ex-stage{grid-area:stage}
 @media (max-width:959px){.v3b{display:none}}
-.ex-stage .stagesvg{height:auto;max-height:78svh}
+.ex-stage .stagesvg{height:auto}
 .ex-stage .cap{color:var(--dim);margin-top:10px;max-width:none}
 .ex-main>.lg-row{grid-area:lg}
 .clock-line{font-size:15px;color:var(--dim)}
@@ -425,7 +419,6 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 .bf .v small{font-size:17px;font-weight:420;font-stretch:100%;letter-spacing:0;margin-left:8px;color:var(--mute)}
 .bf .l{font-size:15px;color:var(--mute);margin-top:10px;line-height:1.35}
 .figs-wrap .co{margin-top:26px}
-.results .intro{margin-top:36px}
 
 /* mobile composition */
 @media (max-width:1099px){
@@ -435,13 +428,10 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 }
 @media (max-width:760px){
   .nav{min-height:52px}
-  .clock{display:none}
-  .clock{margin-left:0;width:100%}
+  .clock{width:100%}
   .ex-stage{margin:0 -16px}
   .ex-stage .stagesvg{width:100%;height:auto}
   .ex-stage .cap{padding:0 16px}
-  .explorer .sub{position:static;text-align:left;font-size:16px;margin-top:8px;min-height:2.7em}
-  .explorer .sub span{background:none;padding:0}
 }
 @media (max-width:479px){
   .bigfigs{gap:28px 20px}
@@ -587,9 +577,6 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
    controls and the five steps; the caption last */
 .hero-in{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,17fr);grid-template-rows:auto minmax(auto,1fr) auto auto;grid-template-areas:"copy stage" "now stage" "ctl steps" "tl tl";column-gap:36px;padding:0 var(--pad) 0 max(var(--pad),calc((100vw - 1312px)/2 + var(--pad)));min-height:max(700px,calc(100svh - 77px))}
 .hero-copy{grid-area:copy;padding-top:26px}
-.hero h1{font-size:clamp(44px,4.3vw,66px);max-width:14ch;margin-bottom:14px}
-.hero .lede{font-size:17px;max-width:42ch}
-.hero .actions{margin-top:20px}
 .hero-stage{grid-area:stage;min-height:0;min-width:0;display:flex;align-items:center;margin-right:calc(var(--pad) * -1)}
 .hero-stage .stagesvg{width:100%;height:100%;max-height:100%}
 .hero-story{grid-area:story;display:contents}
@@ -659,9 +646,7 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
   .hero-tl{padding:12px 0 26px}
 }
 @media (max-width:760px){
-  .hero h1{font-size:clamp(34px,9.6vw,44px);margin:6px 0 8px}
-  .hero .lede{font-size:16px}
-  .hero .actions{margin-top:14px}
+  .hero h1{margin:6px 0 8px}
   .hero-stage{margin:10px -16px 0}
   .hero .stage-tag{font-size:12px}
   .hero{--vt:22px}
@@ -673,9 +658,6 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
   .hero-in{grid-template-columns:minmax(0,11fr) minmax(0,16fr)}
   .hero-copy{padding-top:20px}
   .story-p{font-size:15px;line-height:1.35;margin-top:4px}
-  .hero h1{font-size:clamp(40px,3.7vw,54px);margin-bottom:12px}
-  .hero .lede{font-size:16px}
-  .hero .actions{margin-top:16px}
   .story-now{padding:12px 0 12px}
   .js .voice{margin-top:8px;padding-top:8px}
   .hero{--vt:clamp(20px,1.6vw,24px)}
@@ -683,8 +665,6 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 /* landscape phones: copy and model side by side, the story below */
 @media (max-width:1099px) and (orientation:landscape) and (max-height:560px){
   .hero-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"copy stage" "story story" "tl tl";column-gap:20px;padding:0 var(--pad)}
-  .hero h1{font-size:clamp(28px,4.6vw,38px)}
-  .hero .lede{font-size:15px}
   .hero-stage{margin:0 calc(var(--pad) * -1) 0 0;align-self:center}
   .hero .stage-tag{padding-top:4px}
 }
@@ -694,8 +674,6 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 .evidence>summary{cursor:pointer;font-size:17px;font-weight:560;padding:16px 0;color:#F7F6F2;list-style-position:outside;margin-left:18px}
 .evidence>summary:hover{text-decoration:underline}
 .evidence[open]>summary{margin-bottom:8px}
-@media (max-width:760px){
-}
 /* ---------- R2: Mission Explorer ---------- */
 .explorer .intro{max-width:52ch;font-size:19px}
 .pick-note{grid-column:1/-1;font-size:13px;line-height:1.4;color:var(--dim);margin:-2px 0 12px;max-width:72ch}
@@ -782,10 +760,13 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 @media (forced-colors:active){input[type=range]{forced-color-adjust:none}input[type=range]::-webkit-slider-runnable-track{background:CanvasText}input[type=range]::-moz-range-track{background:CanvasText}input[type=range]::-webkit-slider-thumb{background:Canvas;border-color:CanvasText;outline-color:CanvasText}input[type=range]::-moz-range-thumb{background:Canvas;border-color:CanvasText}input[type=range]:focus-visible::-webkit-slider-thumb{outline-color:Highlight}input[type=range]:focus-visible::-moz-range-thumb{outline-color:Highlight}}
 /* below the fold, a section is laid out and painted only as it nears the viewport; its last rendered size is kept */
 .explorer,.results,.system,.limits,.fixes,.name,.run,.contact{content-visibility:auto;contain-intrinsic-size:auto var(--ph,1400px)}
-/* placeholder heights near each section's measured height per width band, so an unpainted section sits where it will be */
-@media (min-width:1100px){.explorer{--ph:1350px}.results{--ph:2300px}.system{--ph:1120px}.limits{--ph:1280px}.fixes{--ph:630px}.name{--ph:470px}.run{--ph:650px}.contact{--ph:880px}}
-@media (min-width:761px) and (max-width:1099px){.explorer{--ph:1840px}.results{--ph:2800px}.system{--ph:1510px}.limits{--ph:1580px}.fixes{--ph:710px}.name{--ph:610px}.run{--ph:750px}.contact{--ph:1220px}}
-@media (max-width:760px){.explorer{--ph:1750px}.results{--ph:2490px}.system{--ph:1980px}.limits{--ph:2350px}.fixes{--ph:1230px}.name{--ph:690px}.run{--ph:1070px}.contact{--ph:1560px}}
+/* placeholder heights near each section's measured height per width band, so an unpainted section sits where it will be and a jump does not move under the finger.
+   Measured 24 Dec 2026 without padding; measure again after a change that makes a section taller or shorter */
+@media (min-width:1100px){.explorer{--ph:1240px}.results{--ph:1030px}.system{--ph:910px}.limits{--ph:1360px}.fixes{--ph:610px}.name{--ph:700px}.run{--ph:540px}.contact{--ph:740px}}
+@media (min-width:761px) and (max-width:1099px){.explorer{--ph:1770px}.results{--ph:1510px}.system{--ph:1230px}.limits{--ph:1550px}.fixes{--ph:250px}.name{--ph:780px}.run{--ph:600px}.contact{--ph:1020px}}
+@media (min-width:480px) and (max-width:760px){.explorer{--ph:1650px}.results{--ph:1550px}.system{--ph:1100px}.limits{--ph:1970px}.fixes{--ph:300px}.name{--ph:810px}.run{--ph:700px}.contact{--ph:1090px}}
+@media (min-width:376px) and (max-width:479px){.explorer{--ph:1670px}.results{--ph:1860px}.system{--ph:1240px}.limits{--ph:2480px}.fixes{--ph:360px}.name{--ph:900px}.run{--ph:1020px}.contact{--ph:1300px}}
+@media (max-width:375px){.explorer{--ph:1720px}.results{--ph:1890px}.system{--ph:1270px}.limits{--ph:2590px}.fixes{--ph:420px}.name{--ph:980px}.run{--ph:1120px}.contact{--ph:1410px}}
 
 /* print with background graphics off: the dark bands (hero, explorer, closing, footer) print as black text on white; status
    glyphs keep their own colours, the recorded model prints as drawn, and the playback controls (which do nothing on paper) are left out */
@@ -855,7 +836,73 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--src-d)
 /* limits: one statement first, then the ledger, with more air */
 .lead-l{font-size:clamp(22px,2.2vw,30px);line-height:1.3;font-weight:500;font-stretch:92%;letter-spacing:-.005em;max-width:38ch;margin-top:28px;text-wrap:pretty}
 .limits .l-grid{margin-top:64px}
-@media (min-width:1100px){.name{--ph:780px}}
-@media (min-width:761px) and (max-width:1099px){.name{--ph:900px}}
-@media (max-width:760px){.name{--ph:1000px}}
 .results .assessed{margin-top:14px;max-width:70ch}
+
+/* ---------- v1.9: the empty half of the wide page is used, folded parts open smoothly, and controls answer the pointer.
+   All of it is plain CSS and a few lines of app.js; a browser without a feature shows the same content without the motion ---------- */
+@media (min-width:480px){section,.name{padding-bottom:96px}}
+.top{z-index:20}
+@media (min-width:1100px) and (min-height:700px){
+  html{scroll-padding-top:92px}
+  .top{position:sticky;top:0;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+  .top.away{transform:translateY(-100%)}
+}
+.links a{border-bottom:0;background:linear-gradient(#F7F6F2,#F7F6F2) no-repeat 0 100%/0 2px;transition:background-size .22s ease-out}
+.links a:hover,.links a[aria-current]{background-size:100% 2px}
+.btn,.tool,.pp,.tx-all,.go,.cp,.opt label{transition:background-color .15s,color .15s,border-color .15s}
+:is(.btn,.tool,.pp,.tx-all,.go,.cp):active{transform:translateY(1px)}
+
+/* one marker for everything that unfolds: a plus that becomes a minus. Drawn with borders, so forced colours keep it */
+summary{position:relative;list-style:none}
+summary::-webkit-details-marker{display:none}
+:is(.evidence,.tables)>summary{margin-left:0}
+:is(.evidence,.tables,.tbl-alt,.all,.conn-d)>summary{padding-left:26px}
+summary::before,summary::after{content:"";position:absolute;left:0;top:calc(var(--sy,8px) + .75em);width:14px;border-top:2px solid var(--source);margin-top:-1px}
+summary::after{transform:rotate(90deg);transition:transform .22s ease-out}
+details[open]>summary::after{transform:none}
+:is(.evidence,.tables)>summary{--sy:16px}
+@media screen and (prefers-reduced-motion:no-preference){
+  @supports (interpolate-size:allow-keywords){
+    details{interpolate-size:allow-keywords}
+    details::details-content{height:0;overflow:clip;transition:height .32s cubic-bezier(.2,.7,.2,1),content-visibility .32s allow-discrete}
+    details[open]::details-content{height:auto}
+    .pr details::details-content{transition:none}
+  }
+  /* the milestones of a run fill in from the left, in their order, once, when the row comes into view (app.js); it always runs to
+     the end, so a row never rests at a wrong count */
+  .units.in{animation:fillin .8s cubic-bezier(.3,.6,.3,1)}
+  @keyframes fillin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+
+/* explorer: the 3D switch sits on the drawing it changes, so the playback controls keep one row and the transcript gets the height */
+.ex-stage .v3b{position:absolute;right:0;top:0;z-index:2}
+
+/* system: the drawing and the list of connections side by side; pointing at a connection shows its parts in the drawing */
+.sys-side h3{margin-top:0}
+.conn{font-size:16px;line-height:1.45}
+.conn li{padding:9px 0}
+.sysdiag marker path{fill:context-stroke}
+.sysdiag :is(.node,.edge,.el){transition:opacity .16s,stroke .16s}
+.sysdiag.pick :is(.node,.edge,.el):not(.hit){opacity:.22}
+.sysdiag .edge.hit{stroke:var(--source)}
+@media (min-width:1100px){
+  .sys-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px}
+  .conn{gap:0}
+  .conn li:hover{box-shadow:-12px 0 0 var(--paper),-15px 0 0 var(--source)}  /* outside the text, so nothing wraps anew and the list keeps still */
+}
+
+/* results: what the four words mean stands next to the counts, with the marks the chart uses */
+.key{display:grid;gap:0;font-size:15.5px;line-height:1.45;margin-top:32px}
+.key li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--hair)}
+.key .gl{margin:4px 0 0}
+.key b{font-weight:600}
+@media (min-width:1100px){
+  .res-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}
+  .key{margin-top:34px}
+}
+
+/* run: each command can be copied by itself */
+.cmd{display:flow-root}
+.cp{float:right;margin:0 0 2px 12px;font-family:var(--sans);font-size:13px;font-weight:560;line-height:1.2;color:var(--ink);background:var(--paper);border:1px solid #111320;min-width:64px;min-height:28px;padding:3px 8px;cursor:pointer;user-select:none}
+.cp:hover{background:#111320;color:#F7F6F2}
+@media print{.cp{display:none}}

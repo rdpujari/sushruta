@@ -437,8 +437,10 @@ function rateText(rate, fixed) {
 ready(() => {
   /* printing opens every folded section, so a printout has all the text; the page folds them back afterwards */
   let folded = [];
-  addEventListener('beforeprint', () => { folded = [...document.querySelectorAll('details:not([open])')]; folded.forEach(d => { d.open = true; }); });
-  addEventListener('afterprint', () => { folded.forEach(d => { d.open = false; }); folded = []; });
+  addEventListener('beforeprint', () => { root.classList.add('pr'); folded = [...document.querySelectorAll('details:not([open])')]; folded.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => { folded.forEach(d => { d.open = false; }); folded = []; root.classList.remove('pr'); });
+  /* wide screens have room beside the drawing and under the headings: these two sections start open there */
+  if (matchMedia('(min-width:1100px)').matches) document.querySelectorAll('details[data-wide]').forEach(d => { d.open = true; });
   /* menu */
   const btn = document.querySelector('.menu-btn');
   const nav = $('site-nav');
@@ -448,6 +450,39 @@ ready(() => {
     nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
   }
+
+  /* the header leaves while reading down and comes back on the way up; the menu marks the section on screen */
+  const top = document.querySelector('.top');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = Math.max(0, scrollY);
+    if (Math.abs(y - lastY) < 8) return;
+    top.classList.toggle('away', y > lastY && y > 160 && !top.matches(':focus-within')); lastY = y;
+  }, { passive: true });
+  top.addEventListener('focusin', () => top.classList.remove('away'));
+  if (nav && 'IntersectionObserver' in window) {
+    const spy = new IntersectionObserver(es => es.forEach(e => {
+      const a = nav.querySelector('a[href="#' + e.target.id + '"]');
+      if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    }), { rootMargin: '-35% 0px -64% 0px' });
+    nav.querySelectorAll('a[href^="#"]').forEach(a => { const s = $(a.hash.slice(1)); if (s) spy.observe(s); });
+    const fill = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); fill.unobserve(e.target); } }));
+    document.querySelectorAll('.units').forEach(u => fill.observe(u));
+  }
+  /* pointing at a connection leaves only its own parts of the system drawing at full strength */
+  const sys = document.querySelector('.sysdiag');
+  document.querySelectorAll('.conn li').forEach((li, i) => {
+    const parts = sys.querySelectorAll('.c' + (i + 1));
+    ['pointerenter', 'pointerleave'].forEach((t, off) => li.addEventListener(t, () => { sys.classList.toggle('pick', !off); parts.forEach(n => n.classList.toggle('hit', !off)); }));
+  });
+  /* one copy button per command; the comment lines are not copied */
+  if (navigator.clipboard) document.querySelectorAll('.cmd').forEach(c => {
+    const text = [...c.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim();
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cp'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy: ' + text);
+    const say = t => { b.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Copy'; }, 1800); };
+    b.addEventListener('click', () => navigator.clipboard.writeText(text).then(() => say('Copied'), () => say('Not copied')));
+    c.prepend(b);
+  });
 
   const baseEl = document.querySelector('[data-base]');
   if (baseEl) dataBase = baseEl.dataset.base;
@@ -903,7 +938,7 @@ ready(() => {
   document.querySelectorAll('.mtab').forEach(v => v.toggleAttribute('hidden', v.dataset.order !== first));
   el.live.textContent = 'The recorded run loads when this section comes into view.';
   let started = false;
-  const start = () => { if (started) return; started = true; showOrder(first, qt); };
+  const start = () => { if (started) return; started = true; if (!E.order) showOrder(first, qt); };  /* a mission picked before this ran stays picked */
   if (q.get('order') || q.get('xt') || !('IntersectionObserver' in window)) start();
   else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '120px 0px' }).observe(ex);  /* close enough to be ready when it scrolls in, far enough that a desktop first view does not build it */
   ex.addEventListener('pointerdown', start, { once: true });
