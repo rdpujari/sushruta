@@ -34,7 +34,7 @@ const cache = {};
 let dataBase = 'data/';
 function load(order) {
   if (!cache[order]) {
-    cache[order] = fetch(dataBase + order + '.json', { credentials: 'omit' })
+    cache[order] = fetch(dataBase + order + '.json', { credentials: 'same-origin' })
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .catch(e => { delete cache[order]; throw e; });
   }
