@@ -145,6 +145,7 @@
 <!-- DATA:END model-ex -->
           </svg>
           <p class="stage-tag">Simulation replay, recorded. Floor plan from the official collision meshes; heights illustrative.</p>
+          <button type="button" class="tool v3b" id="ex-3d" aria-pressed="false" hidden>3D view</button>
         </figure>
         <div class="ex-panel">
           <p class="clock-line"><span class="k-in">Recorded time</span> <span id="ex-time">0 s</span> of <span id="ex-dur">0 s</span><span class="rate" id="ex-rate"></span></p>
@@ -170,7 +171,6 @@
                 <option value="24">24x</option>
               </select>
             </label>
-            <button type="button" class="tool v3b" id="ex-3d" aria-pressed="false" hidden>3D view</button>
           </div>
           <div class="tx" role="region" aria-labelledby="tx-h">
             <div class="tx-head"><h3 id="tx-h">Transcript and events</h3><button type="button" class="tx-all" id="tx-all" aria-pressed="false">Show milestones and door requests</button></div>
@@ -384,36 +384,36 @@
       <figure class="diagram">
         <svg viewBox="0 0 760 740" role="img" aria-labelledby="sy-t sy-d" class="sysdiag">
           <title id="sy-t">System diagram of sushruta_hcc and the Hospital Controller</title>
-          <desc id="sy-d">Three lanes. The top lane is the official Hospital Controller, unchanged, with device controllers for doors, CT, lab and operating room, the RViz panel and the activity logger. The middle lane is sushruta_hcc with the robot node in the centre, the demo node on its left and the actors node on its right, and the gz_sync node below the actors. The bottom lane is the referee, in a separate lane. The RViz panel and the demo node send ExecuteTask to the robot. The robot sends commands to the device controllers and reads their states. The robot and the actors talk over say and hear. The robot sends pose and intent to the referee. The text list below the diagram has every connection.</desc>
+          <desc id="sy-d">Three lanes. The top lane is the official Hospital Controller, unchanged, with device controllers for doors, CT, lab and operating room, the RViz panel and the activity logger. The middle lane is sushruta_hcc with the robot node in the centre, the demo node on its left and the actors node on its right, and the gz_sync node below the actors. The bottom lane is the referee, in a separate lane. The RViz panel and the demo node send ExecuteTask to the robot. The robot sends commands to the device controllers and reads their states. The robot and the actors talk over say and hear. The robot sends pose and intent to the referee. The text list has every connection.</desc>
           <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs>
           <rect class="lane" x="10" y="10" width="740" height="170"/>
           <text class="lt" x="28" y="44">Official Hospital Controller, unchanged</text>
-          <g class="node"><rect x="28" y="70" width="170" height="90"/><text x="43" y="106">RViz panel</text><text class="sub" x="43" y="132">sends orders</text></g>
-          <g class="node"><rect x="250" y="70" width="240" height="90"/><text x="265" y="106">Device controllers</text><text class="sub" x="265" y="132">doors, CT, lab, OR</text></g>
-          <g class="node"><rect x="540" y="70" width="192" height="90"/><text x="555" y="106">Activity logger</text><text class="sub" x="555" y="132">records pose</text></g>
+          <g class="node c1"><rect x="28" y="70" width="170" height="90"/><text x="43" y="106">RViz panel</text><text class="sub" x="43" y="132">sends orders</text></g>
+          <g class="node c2 c4 c6 c7"><rect x="250" y="70" width="240" height="90"/><text x="265" y="106">Device controllers</text><text class="sub" x="265" y="132">doors, CT, lab, OR</text></g>
+          <g class="node c5"><rect x="540" y="70" width="192" height="90"/><text x="555" y="106">Activity logger</text><text class="sub" x="555" y="132">records pose</text></g>
 
           <rect class="lane" x="10" y="270" width="740" height="260"/>
           <text class="lt" x="28" y="304">sushruta_hcc</text>
-          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/demo_node.py"><g class="node"><rect x="28" y="330" width="140" height="90"/><rect class="sqm" x="144" y="340" width="14" height="14"/><text x="43" y="366">demo</text><text class="sub" x="43" y="392">sends orders</text></g></a>
-          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/robot_node.py"><g class="node main"><rect x="250" y="330" width="240" height="90"/><rect class="sqm" x="466" y="340" width="14" height="14"/><text x="265" y="366">robot</text><text class="sub" x="265" y="392">planner, motion, missions</text></g></a>
-          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/actors_node.py"><g class="node"><rect x="572" y="330" width="160" height="90"/><rect class="sqm" x="708" y="340" width="14" height="14"/><text x="587" y="366">actors</text><text class="sub" x="587" y="392">scripted people</text></g></a>
-          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/gz_sync_node.py"><g class="node"><rect x="572" y="450" width="160" height="60"/><rect class="sqm" x="708" y="460" width="14" height="14"/><text x="587" y="487">gz_sync</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/demo_node.py"><g class="node c1 c7"><rect x="28" y="330" width="140" height="90"/><rect class="sqm" x="144" y="340" width="14" height="14"/><text x="43" y="366">demo</text><text class="sub" x="43" y="392">sends orders</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/robot_node.py"><g class="node main c1 c2 c3 c4 c5 c6"><rect x="250" y="330" width="240" height="90"/><rect class="sqm" x="466" y="340" width="14" height="14"/><text x="265" y="366">robot</text><text class="sub" x="265" y="392">planner, motion, missions</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/actors_node.py"><g class="node c3 c7"><rect x="572" y="330" width="160" height="90"/><rect class="sqm" x="708" y="340" width="14" height="14"/><text x="587" y="366">actors</text><text class="sub" x="587" y="392">scripted people</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/gz_sync_node.py"><g class="node c6"><rect x="572" y="450" width="160" height="60"/><rect class="sqm" x="708" y="460" width="14" height="14"/><text x="587" y="487">gz_sync</text></g></a>
 
           <rect class="lane dashed" x="10" y="570" width="740" height="160"/>
           <text class="lt" x="28" y="604">Separate lane</text>
-          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/referee_node.py"><g class="node main"><rect x="250" y="630" width="240" height="80"/><rect class="sqm" x="466" y="640" width="14" height="14"/><text x="265" y="664">referee</text><text class="sub" x="265" y="690">rule checks, reports</text></g></a>
+          <a href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/sushruta_hcc/referee_node.py"><g class="node main c4"><rect x="250" y="630" width="240" height="80"/><rect class="sqm" x="466" y="640" width="14" height="14"/><text x="265" y="664">referee</text><text class="sub" x="265" y="690">rule checks, reports</text></g></a>
           <text class="sub" x="28" y="640">watches only</text>
 
-          <path class="edge" marker-end="url(#ah)" d="M113 160V230H300V330"/>
-          <text class="el" x="122" y="222">ExecuteTask</text>
-          <path class="edge" marker-end="url(#ah)" marker-start="url(#ah)" d="M400 330V160"/>
-          <text class="el" x="414" y="214">door, scan, blood, clean</text>
-          <text class="el" x="414" y="236">door and room states back</text>
-          <path class="edge" marker-end="url(#ah)" d="M168 375H250"/>
-          <path class="edge" marker-end="url(#ah)" marker-start="url(#ah)" d="M490 375H572"/>
-          <text class="el mid" x="531" y="400">say</text><text class="el mid" x="531" y="420">hear</text>
-          <path class="edge" marker-end="url(#ah)" d="M400 420V630"/>
-          <text class="el" x="414" y="552">pose, intent</text>
+          <path class="edge c1" marker-end="url(#ah)" d="M113 160V230H300V330"/>
+          <text class="el c1" x="122" y="222">ExecuteTask</text>
+          <path class="edge c2" marker-end="url(#ah)" marker-start="url(#ah)" d="M400 330V160"/>
+          <text class="el c2" x="414" y="214">door, scan, blood, clean</text>
+          <text class="el c2" x="414" y="236">door and room states back</text>
+          <path class="edge c1" marker-end="url(#ah)" d="M168 375H250"/>
+          <path class="edge c3" marker-end="url(#ah)" marker-start="url(#ah)" d="M490 375H572"/>
+          <text class="el mid c3" x="531" y="400">say</text><text class="el mid c3" x="531" y="420">hear</text>
+          <path class="edge c4" marker-end="url(#ah)" d="M400 420V630"/>
+          <text class="el c4" x="414" y="552">pose, intent</text>
         </svg>
         <div class="sysm" role="img" aria-labelledby="sy-t sy-d">
           <div class="ml"><b>Official Hospital Controller, unchanged</b><span class="w">Device controllers<i>doors, CT, lab, OR</i></span><span>RViz panel<i>sends orders</i></span><span>Activity logger<i>records pose</i></span></div>
@@ -422,9 +422,22 @@
           <p class="mx">pose, intent</p>
           <div class="ml dl"><b>Separate lane<i>watches only</i></b><span class="w mn">referee<i>rule checks, reports</i></span></div>
         </div>
-        <figcaption class="cap">Main flows only. The list below has every connection.<span class="dk"> A square marks a node that links to its source file.</span> Source: <a class="src" href="https://github.com/rdpujari/sushruta#how-it-works">README, How it works</a></figcaption>
+        <figcaption class="cap">Main flows only. The text list has every connection.<span class="dk"> A square marks a node that links to its source file.</span> Source: <a class="src" href="https://github.com/rdpujari/sushruta#how-it-works">README, How it works</a></figcaption>
       </figure>
       <div class="sys-side">
+        <h3>System connections</h3>
+        <details class="conn-d" data-wide>
+        <summary>All seven connections, as text</summary>
+        <ul class="conn">
+          <li>The RViz panel and the demo node send <code>ExecuteTask</code> to the robot.</li>
+          <li>The robot sends door, scan, blood and clean commands to the Hospital Controller. The Hospital Controller sends door and room states back.</li>
+          <li>The robot says things on <code>/say</code>. The actors answer on <code>/hear</code>.</li>
+          <li>The robot sends pose and intent to the referee. The Hospital Controller sends states to the referee.</li>
+          <li>The robot sends its pose to the activity logger.</li>
+          <li>The Hospital Controller sends door states to gz_sync. The robot sends the trolley pose to gz_sync.</li>
+          <li>The demo node and the actors send X-ray, cleanliness and task events to the Hospital Controller.</li>
+        </ul>
+        </details>
         <details class="conn-d">
         <summary>The five nodes, their roles and source files</summary>
         <table class="nodes">
@@ -441,27 +454,24 @@
         </details>
       </div>
     </div>
-    <h3>System connections</h3>
-    <details class="conn-d">
-    <summary>All seven connections, as text</summary>
-    <ul class="conn">
-      <li>The RViz panel and the demo node send <code>ExecuteTask</code> to the robot.</li>
-      <li>The robot sends door, scan, blood and clean commands to the Hospital Controller. The Hospital Controller sends door and room states back.</li>
-      <li>The robot says things on <code>/say</code>. The actors answer on <code>/hear</code>.</li>
-      <li>The robot sends pose and intent to the referee. The Hospital Controller sends states to the referee.</li>
-      <li>The robot sends its pose to the activity logger.</li>
-      <li>The Hospital Controller sends door states to gz_sync. The robot sends the trolley pose to gz_sync.</li>
-      <li>The demo node and the actors send X-ray, cleanliness and task events to the Hospital Controller.</li>
-    </ul>
-    </details>
   </div>
 </section>
 
 <section class="results" id="results" aria-labelledby="h-results">
   <div class="wrap">
     <h2 id="h-results">What the recorded runs show</h2>
+    <div class="res-top">
+      <div>
     <p class="finding"><!-- GZ:BEGIN totals-line -->Over the five orders in Gazebo: 45 achieved, 35 simulated, 0 failed, 1 skipped, 0 rule-check violations.<!-- GZ:END totals-line --> <!-- BOTH:BEGIN same-counts -->Both backends give the same counts for every order. Gazebo times are within 4 % of the ideal times.<!-- BOTH:END same-counts --></p>
     <p class="chart-t assessed">Gazebo backend: one recorded run per mission, assessed by the project&#8217;s automated referee. Not an official score.</p>
+      </div>
+      <ul class="key" aria-label="What the four results mean">
+        <li><i class="gl ach" aria-hidden="true"></i><span><b>Achieved</b> means software-only steps: path planning, doors, CT and lab calls, dialogue, parking.</span></li>
+        <li><i class="gl sim" aria-hidden="true"></i><span><b>Simulated</b> means the step needs an arm, a camera or a microphone. The simulation has none, so the step is timed and logged but not counted as done.</span></li>
+        <li><svg class="gl ski" aria-hidden="true"><use href="#g-skip"/></svg><span><b>Skipped</b> means the step does not apply in that run.</span></li>
+        <li><svg class="gl fai" aria-hidden="true"><use href="#g-fail"/></svg><span><b>Failed</b> means the robot tried and did not succeed.</span></li>
+      </ul>
+    </div>
     <div class="chart" role="group" aria-labelledby="chart-t">
       <p class="chart-t" id="chart-t">Milestones per order, Gazebo backend. One square per milestone.</p>
 <!-- GZ:BEGIN results-chart -->
@@ -472,7 +482,6 @@
 <div class="crow"><p class="cname"><span class="ctitle">Final: Heart Attack Patient</span><a class="src" href="https://github.com/rdpujari/sushruta/blob/2486c98dc1ba30dedcc3c93242c1d1c911ec44d4/docs/example_reports/gazebo/HEART_ATTACK.md">HEART_ATTACK</a></p><span class="units" aria-hidden="true"><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl ach"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><i class="gl sim"></i><svg class="gl ski "><use href="#g-skip"/></svg></span><p class="ctext">16 achieved, 12 simulated, 0 failed, 1 skipped<span class="cmeta">606.1 s, 102.0 m</span></p></div>
 <!-- GZ:END results-chart -->
     </div>
-    <p class="intro"><b>Achieved</b> means software-only steps: path planning, doors, CT and lab calls, dialogue, parking. <b>Simulated</b> means the step needs an arm, a camera or a microphone. The simulation has none, so the step is timed and logged but not counted as done. <b>Skipped</b> means the step does not apply in that run. <b>Failed</b> means the robot tried and did not succeed.</p>
 
     <details class="tables" id="res-tables">
       <summary>Tables for both backends: every order with time, distance, violations and milestone counts</summary>
@@ -606,7 +615,7 @@
   <div class="wrap">
     <h2 id="h-fixes">What the physics simulation exposed</h2>
     <p class="intro">Running in Gazebo exposed problems that the ideal backend hid. Each one is listed with its cause, its fix and the evidence, linked to the public file where one exists.</p>
-    <details class="all">
+    <details class="all" data-wide>
     <summary>The three problems that changed the most, with cause, fix and evidence</summary>
     <table class="ftab">
       <caption class="sr">Problems found in Gazebo, with cause, fix and evidence</caption>
@@ -644,21 +653,17 @@
     <h2 id="h-run">Reproduce every run</h2>
     <div class="run-grid">
       <div class="r-left">
-<pre tabindex="0" aria-label="Clone and launch commands"><span class="c"># Clone the Hospital Controller and this repository. Build steps are in the README.</span>
+<pre tabindex="0" aria-label="Clone and launch commands"><span class="cmd"><span class="c"># Clone the Hospital Controller and this repository. Build steps are in the README.</span>
 git clone https://github.com/Siemens-Healthineers/HOSPITAL-CONTROLLER.git
-git clone https://github.com/rdpujari/sushruta.git sushruta_hcc
-
-<span class="c"># RViz with the Hospital Controller panel (not yet tested end to end).</span>
-ros2 launch sushruta_hcc sushruta.launch.py
-
-<span class="c"># All five orders, one after the other.</span>
-ros2 launch sushruta_hcc sushruta.launch.py demo:=true
-
-<span class="c"># One order only, without RViz.</span>
-ros2 launch sushruta_hcc sushruta.launch.py use_rviz:=false demo:=true sequence:="['CLEAN_OR']"
-
-<span class="c"># The same order in Gazebo, without a window.</span>
-ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=true sequence:="['CLEAN_OR']"</pre>
+git clone https://github.com/rdpujari/sushruta.git sushruta_hcc</span>
+<span class="cmd"><span class="c"># RViz with the Hospital Controller panel (not yet tested end to end).</span>
+ros2 launch sushruta_hcc sushruta.launch.py</span>
+<span class="cmd"><span class="c"># All five orders, one after the other.</span>
+ros2 launch sushruta_hcc sushruta.launch.py demo:=true</span>
+<span class="cmd"><span class="c"># One order only, without RViz.</span>
+ros2 launch sushruta_hcc sushruta.launch.py use_rviz:=false demo:=true sequence:="['CLEAN_OR']"</span>
+<span class="cmd"><span class="c"># The same order in Gazebo, without a window.</span>
+ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=true sequence:="['CLEAN_OR']"</span></pre>
       </div>
       <div class="r-right">
         <p class="small">You need Ubuntu 24.04 and ROS 2 Jazzy. The build steps are in the <a class="src" href="https://github.com/rdpujari/sushruta#quick-start">README</a>.</p>
@@ -706,8 +711,8 @@ ros2 launch sushruta_hcc sushruta.launch.py sim:=gazebo use_rviz:=false demo:=tr
 
 <footer>
   <div class="wrap foot">
-    <p class="legal">An independent project, not part of the official Healthcare Challenge. All results come from the project&#8217;s own simulation runs and are not official results. &#169; 2026 Rohit Pujari. Licence: <a href="licenses/GPL-3.0.txt">GPL-3.0-or-later</a>: you may share and change this site under that licence; it comes with no warranty. Source code: <a href="https://github.com/rdpujari/sushruta/tree/site-v1.8/website">github.com/rdpujari/sushruta, folder website, tag site-v1.8</a>. The floor model is derived from the Hospital Controller collision meshes (GPL-3.0-or-later, &#169; 2026 Siemens Healthineers AG); its heights are illustrative, see <a href="licenses/floor-model.txt">licenses/floor-model.txt</a>. Fonts: Anek Latin, Anek Devanagari and Geist Mono under the SIL Open Font License, see <a href="fonts/LICENSES.txt">fonts/LICENSES.txt</a>.</p>
-    <p class="by">Rohit Pujari<br>9 December 2026</p>
+    <p class="legal">An independent project, not part of the official Healthcare Challenge. All results come from the project&#8217;s own simulation runs and are not official results. &#169; 2026 Rohit Pujari. Licence: <a href="licenses/GPL-3.0.txt">GPL-3.0-or-later</a>: you may share and change this site under that licence; it comes with no warranty. Source code: <a href="https://github.com/rdpujari/sushruta/tree/site-v1.9/website">github.com/rdpujari/sushruta, folder website, tag site-v1.9</a>. The floor model is derived from the Hospital Controller collision meshes (GPL-3.0-or-later, &#169; 2026 Siemens Healthineers AG); its heights are illustrative, see <a href="licenses/floor-model.txt">licenses/floor-model.txt</a>. Fonts: Anek Latin, Anek Devanagari and Geist Mono under the SIL Open Font License, see <a href="fonts/LICENSES.txt">fonts/LICENSES.txt</a>.</p>
+    <p class="by">Rohit Pujari<br>24 December 2026</p>
   </div>
 </footer>
 
