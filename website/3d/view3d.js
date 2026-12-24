@@ -46,20 +46,22 @@ const getModel = () => model || (model = new GLTFLoader().loadAsync(here('hospit
 const getRooms = () => rooms || (rooms = fetch(here('rooms.json'), { credentials: 'omit' }).then(r => r.json()));
 
 /* hero: the opening map, a fixed camera at the angle of the drawing it replaces, laid exactly over it so nothing moves */
-export async function mount(fig, hero = false) {
+/* film: the opening on wide screens (wide.js). The canvas fills the frame and wide.js moves a perspective camera; its first
+   picture is laid over the drawing like the hero's, so the change from one to the other does not show. */
+export async function mount(fig, hero = false, film = false) {
   const svg = fig.querySelector('svg');
   const canvas = document.createElement('canvas'); canvas.className = hero ? 'v3c v3h' : 'v3c';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', hero ? ((svg.querySelector('title') || {}).textContent || 'The recorded run') + ', in a three-dimensional model. The text beside it gives the same facts.'
     : 'The same recorded run in a three-dimensional model of the hospital floor. The text beside it gives the same facts.');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });   /* throws without WebGL; app.js then keeps the plan */
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  if (!film) renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;  /* the building is static: shadows are drawn once */
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.localClippingEnabled = true;
 
   const scene = new THREE.Scene(); scene.background = new THREE.Color(C.dark);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
-  scene.add(new THREE.HemisphereLight(0xF7F6F2, 0x2D2F3A, 0.9));
+  const sky = new THREE.HemisphereLight(0xF7F6F2, 0x2D2F3A, 0.9); scene.add(sky);
   const sun = new THREE.DirectionalLight(0xFFF8EE, 2.2);
   sun.position.copy(CENTER).add(new THREE.Vector3(-7, 16, 9)); sun.target.position.copy(CENTER);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
@@ -127,12 +129,14 @@ export async function mount(fig, hero = false) {
   /* camera: orthographic like an architect's drawing. Explorer: two views, drag to turn or pan, no wheel zoom, so the page
      still scrolls over the model. Hero: one fixed view at the angle of the drawing it replaces (turned 30 degrees,
      seen from 37 degrees above), no interaction. */
-  const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
+  const cam = film ? new THREE.PerspectiveCamera(8, 1, 1, 300) : new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
   const HERO_DIR = new THREE.Vector3(-0.4, 0.6, 0.693);
   let controls = null, tween = null;
   const tag = document.createElement('p'); tag.className = 'stage-tag v3tag'; tag.textContent = hero ? HERO_TAG : TAG;
   svg.after(canvas); (fig.querySelector('.stage-tag') || canvas).after(tag);   /* same order as the plan and its caption */
-  if (hero) {
+  if (film) {
+    /* placed by view() */
+  } else if (hero) {
     cam.position.copy(CENTER).add(HERO_DIR.clone().normalize().multiplyScalar(40)); cam.lookAt(CENTER);
   } else {
     controls = new OrbitControls(cam, canvas);
@@ -157,6 +161,7 @@ export async function mount(fig, hero = false) {
 
   /* drawing on demand: frames only while the camera moves or the replay changes */
   let pending = false;
+  const V1 = new THREE.Vector3(), V2 = new THREE.Vector3();
   function need() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
   function frame(now) {
     pending = false;
@@ -166,26 +171,73 @@ export async function mount(fig, hero = false) {
       if (k >= 1) tween = null;
     }
     const moving = controls ? controls.update() : false;
-    const upp = (cam.top - cam.bottom) / cam.zoom / Math.max(1, canvas.clientHeight);
-    for (const s of labels) s.scale.set(s.userData.px[0] * upp, s.userData.px[1] * upp, 1);
+    const ch = Math.max(1, canvas.clientHeight);
+    for (const s of labels) {
+      const upp = film ? 2 * Math.tan(cam.fov * Math.PI / 360) * s.getWorldPosition(V1).sub(cam.position).dot(cam.getWorldDirection(V2)) / ch : (cam.top - cam.bottom) / cam.zoom / ch;
+      s.scale.set(s.userData.px[0] * upp, s.userData.px[1] * upp, 1);
+    }
     renderer.render(scene, cam);
     if (tween || moving) need();
   }
   function resize() {
-    if (hero) {   /* lay the canvas over the drawing's own box */
+    if (hero && !film) {   /* lay the canvas over the drawing's own box */
       const a = svg.getBoundingClientRect(), b = fig.getBoundingClientRect();
       Object.assign(canvas.style, { left: a.left - b.left + 'px', top: a.top - b.top + 'px', width: a.width + 'px', height: a.height + 'px' });
     }
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    if (film) renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(5e6 / (w * h))));   /* a full window: at most 5 million pixels a frame */
     renderer.setSize(w, h, false);
+    for (const l of [ahead, done, leg]) l.material.resolution.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
+    if (film) { cam.aspect = w / h; if (F.v) view(F.v); return; }
     const a = w / h, half = hero ? (a > 1.65 ? 6.7 : 11 / a) : (a > 1 ? 7.6 : 10);
     Object.assign(cam, { left: -half * a, right: half * a, top: half, bottom: -half }); cam.updateProjectionMatrix();
-    for (const l of [ahead, done, leg]) l.material.resolution.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
     need();
   }
-  new ResizeObserver(resize).observe(hero ? svg : canvas);
+  /* film camera. at: the point looked at (null: the middle of the floor, 'robot': the robot); span: metres of floor from top to
+     bottom of the frame at that point; fov: a narrow one from far away looks like the drawing, a wide one from close by like a
+     room; az, el: where the camera stands, in degrees; sx, sy: where the point sits in the frame, 0 to 1 */
+  const F = { v: null };
+  function view(v) {
+    F.v = v;
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    const at = V1.copy(CENTER).lerp(robot.position, v.follow), az = v.az * Math.PI / 180, el = v.el * Math.PI / 180;
+    const dist = v.span / 2 / Math.tan(v.fov * Math.PI / 360);
+    cam.fov = v.fov; cam.near = Math.max(0.2, dist - 30); cam.far = dist + 40;
+    cam.position.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)).multiplyScalar(dist).add(at); cam.lookAt(at);
+    cam.setViewOffset(w, h, (0.5 - v.sx) * w, (0.5 - v.sy) * h, w, h);
+    need();
+  }
+  /* the metres the drawing shows from top to bottom of a frame as tall as the canvas, and where its middle sits */
+  function start() {
+    const a = svg.getBoundingClientRect(), b = canvas.getBoundingClientRect(), r = a.width / a.height, half = r > 1.65 ? 6.7 : 11 / r;
+    return { span: 2 * half / a.height * b.height, sx: (a.left + a.width / 2 - b.left) / b.width, sy: (a.top + a.height / 2 - b.top) / b.height };
+  }
+  /* the room with the X-ray: a hatched floor and a warm light while it is on; the rest of the floor goes darker */
+  let hatch = null, lamp = null;
+  function zone(polys) {
+    const sh = polys.map(p => p.map(([x, y]) => new THREE.Vector2(...P2W(x, y)))), s = new THREE.Shape(sh[0]); s.holes = sh.slice(1).map(p => new THREE.Path(p));
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128;
+    g.fillStyle = 'rgba(229,87,74,.38)'; g.fillRect(0, 0, 128, 128); g.strokeStyle = 'rgba(229,87,74,1)'; g.lineWidth = 34;
+    for (const o of [-128, 0, 128]) { g.beginPath(); g.moveTo(o - 20, 148); g.lineTo(o + 148, -20); g.stroke(); }
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1.7, 1.7); tex.anisotropy = 8;
+    hatch = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
+    hatch.rotation.x = -Math.PI / 2; hatch.position.y = 0.03; hatch.visible = false;
+    const box = new THREE.Box2().setFromPoints(sh[0]), m = box.getCenter(new THREE.Vector2());
+    lamp = new THREE.PointLight(0xE5574A, 0, 9, 1.4); lamp.position.copy(W3(m.x, m.y, 1.7));
+    scene.add(hatch, lamp);
+  }
+  function mood(on, close) {
+    if (hatch) { hatch.visible = on > 0.01; hatch.material.opacity = 0.8 * on; lamp.intensity = 26 * on; }
+    /* close by, the pale floor fills the frame: less light there, and least while the X-ray is on */
+    const q = Math.max(on, 0.42 * close);
+    sun.intensity = 2.2 - 1.55 * q; sky.intensity = 0.9 - 0.6 * q; scene.environmentIntensity = 0.55 - 0.33 * q;
+    for (const l of labels) if (l !== tagRobot) l.material.opacity = 1 - close;
+    need();
+  }
+  new ResizeObserver(resize).observe(hero && !film ? svg : canvas);
 
   return {
+    view, start, zone, mood,
     show(on) { fig.classList.toggle('v3on', on); if (on) resize(); },
     draw(d, t) { if (!fig.classList.contains('v3on')) return; if (d !== D) { D = d; routes(); } T = t; place(); need(); }
   };

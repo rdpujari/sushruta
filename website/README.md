@@ -25,6 +25,14 @@ them. Useful query strings:
 - `?t=486.8` holds the hero on a recorded time inside its excerpt (458 to 541 s).
 - `?pace=fixed` plays at a fixed 24x instead of reading pace.
 
+## Wide screens
+
+`wide.js` and `wide.css` hold what only screens from 1100 px get: the opening that plays as you scroll, the route drawing on each
+mission card and the large result figures. `app.js` loads `wide.js` there and nowhere else. The opening shows recorded time 458 to
+541 s of the heart-attack run; the seconds it counts are the recorded robot line (486.8 s) to the recorded message "X-ray OFF"
+(519.0 s). It needs a mouse, WebGL 2 and a window at least 640 px high; with reduced motion, data saving, `?t=` or `?pace=fixed`
+the page keeps the replay with its buttons. `python tools/make_cards.py` writes the routes in `data/cards.json` from the replay files.
+
 ## Rebuild the floor model (corresponding source)
 
 The page footer and `licenses/floor-model.txt` name this repository at the tag the deployed page was built from
