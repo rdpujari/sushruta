@@ -25,6 +25,10 @@ them. Useful query strings:
 - `?t=486.8` holds the hero on a recorded time inside its excerpt (458 to 541 s).
 - `?pace=fixed` plays at a fixed 24x instead of reading pace.
 
+## Replay and diagrams
+
+The [Explorer](https://sushruta-robotics.vercel.app/#explorer) opens a recorded simulation at a chosen milestone. The [system diagram](https://sushruta-robotics.vercel.app/#system) traces seven message paths. [Results](https://sushruta-robotics.vercel.app/#results) compares times, distances and milestones. These interactions are in `lab.js` and `lab.css`. Smaller screens use `routes.js` for the mission thumbnails. Phones start paused.
+
 ## Wide screens
 
 `wide.js` and `wide.css` hold what only screens from 1100 px get: the opening that plays as you scroll, the route drawing on each
@@ -35,9 +39,19 @@ the page keeps the replay with its buttons. `python tools/make_cards.py` writes 
 
 ## Rebuild the floor model (corresponding source)
 
-The page footer and `licenses/floor-model.txt` name this repository at the tag the deployed page was built from
-(`site-v1.9` in rdpujari/sushruta since 24 December 2026; `v1.0` to `v1.3` are tags of the earlier, archived repository rdpujari/sushruta-website). Tags are never moved or deleted while a page built
-from them is offered.
+The footer links to the current source. The model notices pin the original mesh sources and packing tools to commit 8d12737.
+
+For the V2 Blender artwork, run these commands from this directory in a clean checkout with Blender 4.3 and FFmpeg.
+
+    mkdir -p frames
+    blender -b -P tools/render.py -- floor
+    blender -b -P tools/render.py -- mark
+    ffmpeg -i floor.png -quality 90 cutaway.webp
+    ffmpeg -framerate 24 -i frames/%03d.png -c:v libwebp_anim -loop 1 turn.webp
+    ffmpeg -framerate 24 -i frames/%03d.png -vf scale=260:260:flags=lanczos -c:v libwebp_anim -quality 76 -loop 1 turn-small.webp
+    gzip -9nc 3d/hospital.glb > 3d/hospital.glb.gz
+
+The compressed model and original binary contain the same scene. Older browsers can load the original directly.
 
 The raised floor model in the page is derived from the Hospital Controller collision meshes. Those meshes are in
 `upstream/meshes/`, unmodified, as published at commit bf678d5, with the upstream LICENSE and NOTICE files (see

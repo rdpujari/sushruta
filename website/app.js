@@ -61,7 +61,6 @@ function Pace(d) {
     if (g / R >= FLOOR) win.push([l[0], t1, R]);
     else { if (g > 0) win.push([l[0], t1, g / FLOOR]); holds.push([l[0], R - g / FLOOR, j]); }
   });
-  /* a long wait with nobody speaking: at least 2.5 s on screen */
   stopSpans(d).forEach(sp => {
     if (sp.t1 - sp.t0 >= 10 && !dl.some(l => l[0] >= sp.t0 && l[0] <= sp.t1)) win.push([sp.t0, sp.t1, 2.5]);
   });
@@ -124,7 +123,6 @@ function inPolys(polys, px, py) {
     for (let i = 0; i < n; i++) {
       const x1 = q[2 * i], y1 = q[2 * i + 1], j = (i + 1) % n, x2 = q[2 * j], y2 = q[2 * j + 1];
       const side = (x2 - x1) * (py - y1) - (px - x1) * (y2 - y1);
-      /* a point on an outline counts as inside, as it does for isPointInFill */
       if (Math.abs(side) < 1e-6 && px >= Math.min(x1, x2) && px <= Math.max(x1, x2) && py >= Math.min(y1, y2) && py <= Math.max(y1, y2)) return true;
       if (y1 <= py) { if (y2 > py && side > 0) wn++; } else if (y2 <= py && side < 0) wn--;
     }
@@ -133,12 +131,8 @@ function inPolys(polys, px, py) {
 }
 function Stage(svg, rot) {
   const mq = matchMedia('(max-width:760px)');
-  /* a model stage has a .stage-top group above its walls: the route stays on the floor (under the walls), the robot,
-     stops and milestones draw on top so walls never hide them. Floors with data-room light up when the robot is inside. */
   const top = svg.querySelector('.stage-top') || rot;
   const floors = Array.from(svg.querySelectorAll('.m-floor[data-room]'));
-  /* each floor as polygons in its own (plan) units, parsed once: a frame tests the robot against them in script, so
-     drawing never asks the browser for geometry (isPointInFill forced a second layout on every frame) */
   floors.forEach(f => { f._poly = floorPolys(f.getAttribute('d') || ''); });
   const roomLabs = Array.from(svg.querySelectorAll('.m-lab[data-room]'));
   const allLabs = Array.from(svg.querySelectorAll('.m-lab, .m-elab'));
@@ -155,7 +149,6 @@ function Stage(svg, rot) {
   const rbHead = svgEl('path', {}, robot);
   const stopBox = svgEl('rect', { class: 'stopbox' }, stopG);
   stopBox.classList.add('off');
-  /* data-pin: an ID3+ callout rises from the robot to a square and a label, drawn upright in the svg's own frame */
   const pin = 'pin' in svg.dataset ? svgEl('g', { class: 'pin', 'aria-hidden': 'true' }, svg) : null;
   let pinLineO, pinLine, pinSq, pinT1, pinT2, pinT3, pinBg;
   if (pin) {
@@ -166,8 +159,6 @@ function Stage(svg, rot) {
     pinT3 = svgEl('tspan', { class: 'pin-r' }, tx);  /* second line: the room the robot is in (model stages only) */
     pinT1.textContent = 'Sushruta';
   }
-  /* placePin runs every frame. Everything it needs from the layout is measured once per layout() (svg-relative, so a
-     scroll does not change it) or once per new text, so a frame only writes attributes and never forces a layout. */
   function placePin(stopped) {
     const G = S.pg; if (!G) return;
     const u = S.u, rx = S.rx, ry = S.ry;
@@ -176,7 +167,7 @@ function Stage(svg, rot) {
     const room = p.y - tl.y - 22 * u - l2, below = room < 24 * u;  /* no room above: hang the callout below the robot */
     const L = below ? -Math.min(70 * u, br.y - p.y - 24 * u - l2) : Math.min(70 * u, room), left = p.x + 150 * u > br.x;
     const tx = pinT1.parentNode;
-    if (pinT2.textContent !== stopped) pinT2.textContent = stopped;
+    if (pinT2.textContent !== ' · ' + stopped) pinT2.textContent = ' · ' + stopped;
     if (pinT3.textContent !== (S.hereName || '')) pinT3.textContent = S.hereName || '';
     const ld = 'M' + p.x.toFixed(1) + ' ' + (p.y + (below ? 12 : -12) * u).toFixed(1) + 'V' + (p.y - L).toFixed(1);
     pinLineO.setAttribute('d', ld); pinLine.setAttribute('d', ld);
@@ -186,7 +177,6 @@ function Stage(svg, rot) {
     tx.setAttribute('font-size', 14 * u); tx.setAttribute('stroke-width', (4 * u).toFixed(2));
     tx.setAttribute('text-anchor', left ? 'end' : 'start');
     pinT3.setAttribute('dy', l2 ? 17 * u : 0);
-    /* the text's box relative to its anchor, measured once for each text and side */
     const key = stopped + '|' + pinT3.textContent + '|' + left;
     let b = G.tw.get(key);
     if (!b) {
@@ -200,7 +190,6 @@ function Stage(svg, rot) {
     const px_ = 5 * u, py_ = 3 * u;
     pinBg.setAttribute('x', (x + b.dx - px_).toFixed(1)); pinBg.setAttribute('y', (y + b.dy - py_).toFixed(1));
     pinBg.setAttribute('width', (b.w + 2 * px_).toFixed(1)); pinBg.setAttribute('height', (b.h + 2 * py_).toFixed(1));
-    /* a room name under the callout gives way to it */
     if (allLabs.length) {
       const k = 3 * u, pr = { l: x + b.dx, r: x + b.dx + b.w, t: y + b.dy, b: y + b.dy + b.h };
       const y0 = p.y + (below ? 12 : -12) * u, y1 = p.y - L, lr = { l: p.x - u, r: p.x + u, t: Math.min(y0, y1), b: Math.max(y0, y1) };
@@ -218,11 +207,9 @@ function Stage(svg, rot) {
   const S = { d: null, groups: [], doors: {}, u: 2, t: 0 };
 
   function orient() {
-    /* data-vb / data-vbp give a stage its desktop and phone frames */
     const f = mq.matches ? svg.dataset.vbp || svg.dataset.vb : svg.dataset.vb;
     if (f) svg.setAttribute('viewBox', f);
   }
-  /* of two touching names, the room the robot is in keeps its name; otherwise the one placed smaller gives way */
   function crowd() {
     roomLabs.forEach(l => l.classList.remove('crowd'));
     (S.pairs || []).forEach(([a, b]) => {
@@ -234,7 +221,6 @@ function Stage(svg, rot) {
     orient();
     const m = svg.getScreenCTM();
     const u = S.u = m && m.a > 0.01 ? 1 / Math.hypot(m.a, m.b) : 2;
-    /* on the model the robot is the one round thing on a plan of squares: a dark disc on a white rim, its heading in the accent */
     const md = svg.classList.contains('model'), rb = md ? 7 : 10;
     rbBody.setAttribute('x', -rb * u); rbBody.setAttribute('y', -rb * u); rbBody.setAttribute('width', 2 * rb * u); rbBody.setAttribute('height', 2 * rb * u);
     if (md) { rbBody.setAttribute('rx', rb * u); rbBody.setAttribute('ry', rb * u); }
@@ -243,8 +229,6 @@ function Stage(svg, rot) {
     const sb = 44 * u;
     stopBox.setAttribute('x', -sb / 2); stopBox.setAttribute('y', -sb / 2); stopBox.setAttribute('width', sb); stopBox.setAttribute('height', sb);
     if (allLabs.length) {
-      /* a phone-sized stage keeps the whole plan in view and names only the room the robot is in, at a readable size;
-         elsewhere names keep their placed size unless that would read smaller than 10.5 px */
       const small = svg.getBoundingClientRect().width < 600;
       svg.classList.toggle('m-small', small);
       roomLabs.forEach(l => {
@@ -255,7 +239,6 @@ function Stage(svg, rot) {
         if (!l.dataset.fs) l.dataset.fs = l.getAttribute('font-size') || 17;
         l.setAttribute('font-size', Math.max(+l.dataset.fs, 10.5 * u).toFixed(1));
       });
-      /* names grown to the minimum size can touch a neighbour: note each touching pair once per layout */
       S.pairs = [];
       if (!small) {
         roomLabs.forEach(l => l.classList.remove('crowd'));  /* a hidden name measures as empty */
@@ -267,7 +250,6 @@ function Stage(svg, rot) {
     }
     S.small = !!(allLabs.length && svg.classList.contains('m-small'));
     if (pin) {
-      /* the callout's frame, svg-relative: the robot layer to svg units, and the visible stage below the stage tag */
       const tm = top.getScreenCTM();
       if (m && tm && m.a > 0.01) {
         const mi = m.inverse(), box = svg.parentNode.getBoundingClientRect();
@@ -346,7 +328,6 @@ function Stage(svg, rot) {
     let p = 'M' + r[0] + ' ' + r[1];
     for (let i = 1; i <= k; i++) p += 'L' + r[2 * i] + ' ' + r[2 * i + 1];
     trail.setAttribute('d', p + 'L' + x.toFixed(1) + ' ' + y.toFixed(1));
-    /* the active leg: from the end of the last stop (or the start) to now */
     let w0 = 0;
     for (const w of d.w) if (w[1] <= t) w0 = w[1];
     const k0 = Math.min(k, Math.floor(w0 / d.dt));
@@ -422,7 +403,6 @@ function setSub(el, d, t, line) {
     if (prev >= 0 && d.d[line][0] - d.d[prev][0] < 12) el.appendChild(lineNode(d.d[prev], 'prev'));
     el.appendChild(lineNode(d.d[line], 'cur'));
   } else if (past >= 0) {
-    /* nobody is speaking: the last recorded line stays, dimmed and marked with its recorded time, so it never reads as current */
     const at = document.createElement('span'); at.className = 'at'; at.textContent = 'Last line, at ' + f1(d.d[past][0]) + ' s';
     const n = lineNode(d.d[past], 'past'); n.prepend(at); el.appendChild(n);
   }
@@ -435,23 +415,22 @@ function rateText(rate, fixed) {
 }
 
 ready(() => {
-  /* printing opens every folded section, so a printout has all the text; the page folds them back afterwards */
   let folded = [];
   addEventListener('beforeprint', () => { root.classList.add('pr'); folded = [...document.querySelectorAll('details:not([open])')]; folded.forEach(d => { d.open = true; }); });
   addEventListener('afterprint', () => { folded.forEach(d => { d.open = false; }); folded = []; root.classList.remove('pr'); });
-  /* wide screens have room beside the drawing and under the headings: these two sections start open there */
   if (matchMedia('(min-width:1100px)').matches) document.querySelectorAll('details[data-wide]').forEach(d => { d.open = true; });
-  /* menu */
   const btn = document.querySelector('.menu-btn');
   const nav = $('site-nav');
   if (btn && nav) {
     const set = open => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close' : 'Menu'; };
     btn.addEventListener('click', () => set(!nav.classList.contains('open')));
+    for(const type of ['focusin','pointerdown']) document.addEventListener(type,e=>{
+      if(nav.classList.contains('open')&&!nav.contains(e.target)&&!btn.contains(e.target)) set(false);
+    });
     nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
   }
 
-  /* the header leaves while reading down and comes back on the way up; the menu marks the section on screen */
   const top = document.querySelector('.top');
   let lastY = scrollY;
   addEventListener('scroll', () => {
@@ -461,37 +440,46 @@ ready(() => {
   }, { passive: true });
   top.addEventListener('focusin', () => top.classList.remove('away'));
   if (nav && 'IntersectionObserver' in window) {
-    const spy = new IntersectionObserver(es => es.forEach(e => {
-      const a = nav.querySelector('a[href="#' + e.target.id + '"]');
-      if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    }), { rootMargin: '-35% 0px -64% 0px' });
-    nav.querySelectorAll('a[href^="#"]').forEach(a => { const s = $(a.hash.slice(1)); if (s) spy.observe(s); });
+    const links=[...nav.querySelectorAll('a[href^="#"]')];
+    let spy;
+    function observeSections(){
+      spy?.disconnect();
+      const y=Math.floor(innerHeight*.35);
+      spy=new IntersectionObserver(entries=>{
+        for(const e of entries){
+          const a=links.find(l=>l.hash==='#'+e.target.id);
+          if(e.isIntersecting)a.setAttribute('aria-current','location');
+          else a.removeAttribute('aria-current');
+        }
+      },{rootMargin:'-'+y+'px 0px -'+(innerHeight-y-1)+'px 0px'});
+      links.forEach(l=>{const target=$(l.hash.slice(1));if(target)spy.observe(target)});
+    }
+    observeSections();addEventListener('resize',observeSections);
     const fill = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); fill.unobserve(e.target); } }));
     document.querySelectorAll('.units').forEach(u => fill.observe(u));
   }
-  /* pointing at a connection leaves only its own parts of the system drawing at full strength */
   const sys = document.querySelector('.sysdiag');
   document.querySelectorAll('.conn li').forEach((li, i) => {
     const parts = sys.querySelectorAll('.c' + (i + 1));
     ['pointerenter', 'pointerleave'].forEach((t, off) => li.addEventListener(t, () => { sys.classList.toggle('pick', !off); parts.forEach(n => n.classList.toggle('hit', !off)); }));
   });
-  /* one copy button per command; the comment lines are not copied */
   if (navigator.clipboard) document.querySelectorAll('.cmd').forEach(c => {
     const text = [...c.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim();
     const b = document.createElement('button'); b.type = 'button'; b.className = 'cp'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy: ' + text);
     const say = t => { b.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Copy'; }, 1800); };
-    b.addEventListener('click', () => navigator.clipboard.writeText(text).then(() => say('Copied'), () => say('Not copied')));
+    b.addEventListener('click', () => Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(() => say('Copied'), () => say('Not copied')));
     c.prepend(b);
   });
 
   const baseEl = document.querySelector('[data-base]');
   if (baseEl) dataBase = baseEl.dataset.base;
   const q = new URLSearchParams(location.search);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce=motion.matches;
+  motion.addEventListener('change',e=>reduce=e.matches);
   const fixedPace = q.get('pace') === 'fixed';
   const MAXDT = 0.1; // a background tab must not skip a hold
 
-  /* the page carries one copy of the floor model, in the hero; an svg with data-model gets a clone of it */
   document.querySelectorAll('svg[data-model]').forEach(sv => {
     const src = $(sv.dataset.model), pre = sv.id.replace(/-svg$/, '');
     if (!src || sv.querySelector('.m-floors')) return;
@@ -500,9 +488,6 @@ ready(() => {
     });
   });
 
-  /* ------------------------------------------------------------ hero replay */
-  /* The hero plays a recorded excerpt (data-from to data-to on the section) at reading pace and lights the step of the
-     story (li[data-t0][data-t1]) that the recorded time is in. The whole run is in the Mission Explorer. */
   const hs = $('h-svg');
   if (hs) {
     const stage = Stage(hs, $('h-rot'));
@@ -513,7 +498,6 @@ ready(() => {
       const s = svgEl('svg', { class: 'bb', 'aria-hidden': 'true', focusable: 'false', width: '100%', height: 4 });
       svgEl('line', { class: 'bb-0', x1: 0, x2: '100%', y1: 2, y2: 2 }, s); svgEl('line', { class: 'bb-1', x1: 0, x2: '0%', y1: 2, y2: 2 }, s);
       b.prepend(s);
-      /* each step's name becomes a button that plays the excerpt from that step */
       const name = b.querySelector('b');
       if (name) {
         const bt = document.createElement('button');
@@ -522,8 +506,6 @@ ready(() => {
         name.replaceWith(bt); bt.appendChild(name);
       }
     });
-    /* the step that is playing, set large beside the model: a copy for the eye only, the list keeps the words for
-       screen readers. The robot's recorded line is set as a quotation; the summaries say they are summaries. */
     const voice = $('h-voice'), live = voice && voice.querySelector('.v-live');
     const vL = live && live.querySelector('.v-l'), vT = live && live.querySelector('.v-t'), vS = live && live.querySelector('.v-s');
     const fill = (box, b) => {
@@ -533,8 +515,6 @@ ready(() => {
       box.querySelector('.v-s').textContent = src ? src.textContent : '';
       box.classList.toggle('v-q', !!q);
     };
-    /* every step is also set, invisible, in the same cell: the block is as tall as the longest step at any width,
-       so the bar below never moves and no fixed reserve is needed */
     if (live) beats.forEach(b => { const s = live.cloneNode(true); s.className = 'v-sz'; fill(s, b); voice.appendChild(s); });
     let vOn = null;
     const setVoice = b => {
@@ -544,10 +524,8 @@ ready(() => {
       if (film.on) film.said(live);
     };
     const H = { w: 0, t: 0, line: -1, rate: BASE, playing: false, last: 0, raf: 0, d: null, P: null, t0: 0, t1: 0, w0: 0, w1: 0 };
-    /* wide screens with a mouse and WebGL: scrolling plays the excerpt and moves the camera (wide.js). Decided before the first
-       paint, so nothing moves later. A held time, reduced motion or data saving keeps the replay with its buttons. */
     const film = { on: false };
-    if (can3d() && innerWidth >= 1100 && innerHeight >= 640 && !reduce && !fixedPace && !q.get('t') && !(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) {
+    if (can3d() && innerWidth >= 1100 && innerHeight >= 640 && !reduce && !fixedPace && !q.get('t') && !(navigator.connection && navigator.connection.saveData) && (q.get('replay')==='plan' || document.createElement('canvas').getContext('webgl2'))) {
       film.on = true; film.go = film.said = () => {}; sec.classList.add('film');
     }
     const wOf = t => fixedPace ? t / BASE : H.P.wAt(t);
@@ -574,7 +552,6 @@ ready(() => {
       if (fixedPace) { H.t = Math.min(H.d.dur, H.w * BASE); H.line = lineAtT(H.d, H.t); H.rate = BASE; }
       else { const a = H.P.at(H.w); H.t = a.t; H.line = a.line; H.rate = a.rate; }
     };
-    /* test hook for tools/qa.py: pause and show recorded time t (clamped to the excerpt) */
     hs.sushruta = { seek: t => { if (!H.d) return; H.playing = false; cancelAnimationFrame(H.raf); seekW(wOf(t)); paint(); setBtn(); }, dur: () => H.d ? H.d.dur : 0, range: () => [H.t0, H.t1] };
     const tick = now => {
       if (!H.playing) return;
@@ -588,6 +565,7 @@ ready(() => {
       H.playing = true; H.last = performance.now(); setBtn(); paint(); H.raf = requestAnimationFrame(tick);
     };
     const pause = () => { H.playing = false; cancelAnimationFrame(H.raf); setBtn(); paint(); };
+    motion.addEventListener('change',e=>{if(e.matches&&H.playing)pause()});
     H.vis = true;
     if ('IntersectionObserver' in window) new IntersectionObserver(es => {
       H.vis = es[es.length - 1].isIntersecting;
@@ -600,13 +578,23 @@ ready(() => {
       pause(); seekW(wOf(+b.dataset.t0)); paint();
       if (!reduce) play(); else setBtn();
     }); });
-    /* "Watch the whole run" opens the Explorer on that order */
     sec.querySelectorAll('a[data-order]').forEach(a => a.addEventListener('click', () => {
-      pause();
+      if(H.d)pause();
       const r = document.getElementById('o-' + a.dataset.order);
-      if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
     }));
     load('HEART_ATTACK').then(d => {
+      const jump=sec.querySelector('.jump');
+      if(jump && beats[2].querySelector('.bt')){
+        jump.hidden=film.on;
+        jump.addEventListener('click',()=>{
+          if(film.on && film.playWait) return film.playWait();
+          const step=beats[2].querySelector('.bt');
+          step.focus({preventScroll:true});
+          step.click();
+          if(!film.on && innerWidth<761) sec.querySelector('.hero-stage').scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'});
+        });
+      }
       H.d = d; H.P = Pace(d); stage.setData(d);
       H.t0 = Math.max(0, Number(sec.dataset.from) || 0); H.t1 = Math.min(d.dur, Number(sec.dataset.to) || d.dur);
       H.w0 = wOf(H.t0); H.w1 = wOf(H.t1);
@@ -614,22 +602,23 @@ ready(() => {
       const ft = q.get('t');
       if (film.on) {
         seekW(H.w0); paint();
-        import('./wide.js').then(m => m.film(sec, hs, film, view3d, { d, from: H.t0, to: H.t1, seek: t => { seekW(wOf(t)); H.t = t; paint(); }, use: v => { H.v = v; paint(); }, off: () => { film.on = false; H.v = null; sec.classList.remove('film'); setBtn(); paint(); } }));
+        const fallback=()=>{film.on=false;H.v=null;sec.classList.remove('film');if(jump)jump.hidden=false;setBtn();paint()};
+        import('./wide.js').then(m => reduce ? fallback() : m.film(sec, hs, film, view3d, { d, from: H.t0, to: H.t1, seek: t => { seekW(wOf(t)); H.t = t; paint(); }, use: v => { H.v = v; paint(); }, off: fallback })).catch(fallback);
         return;
       }
       if (ft !== null && ft !== '') { seekW(wOf(Number(ft) || 0)); paint(); setBtn(); }
-      else if (reduce) { seekW(wOf(Number(sec.dataset.still) || H.t0)); paint(); setBtn(); }  /* still: the moment named by data-still */
+      else if (reduce || (root.matches('.index') && innerWidth<761)) { seekW(wOf(Number(sec.dataset.still) || H.t0)); paint(); setBtn(); }  /* still: the moment named by data-still */
       else play();
-      /* once the page has loaded, the opening map becomes the 3D view; the drawing stays until then and if it fails */
-      if (can3d() && !(navigator.connection && navigator.connection.saveData)) {
+      if (can3d() && !reduce && !location.hash && !(navigator.connection && navigator.connection.saveData)) {
         const go = () => view3d().then(m => m.mount(hs.parentNode, true)).then(v => { H.v = v; v.show(true); paint(); }, () => {});
         const idle = () => 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 300);
         if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
       }
-    }).catch(() => { el.pp.disabled = true; el.pp.textContent = 'Unavailable'; el.clock.textContent = 'The recording could not be loaded. Reload the page to try again; the Mission Explorer and the public reports have the same facts.'; });
+    }).catch(() => { film.on=false;sec.classList.remove('film');
+      sec.querySelector('.jump')?.setAttribute('hidden','');
+      el.clock.setAttribute('role','status');el.pp.disabled = true; el.pp.textContent = 'Unavailable'; el.clock.textContent = 'The recording could not be loaded. Reload the page to try again; the Mission Explorer and the public reports have the same facts.'; });
   }
 
-  /* ---------------------------------------------------------------- explorer */
   const ex = $('ex');
   if (!ex) return;
   dataBase = ex.dataset.base || dataBase;
@@ -643,7 +632,6 @@ ready(() => {
   const E = { order: null, d: null, P: null, w: 0, t: 0, line: -1, rate: BASE, playing: false, last: 0, raf: 0, lastMs: -2, lastI: -2, lastK: -2, txCur: -2, announce: 0 };
   const fixedRate = () => el.speed.value === 'pace' ? 0 : Number(el.speed.value);
 
-  /* ---- transcript and events: every dialogue line, every long wait, and on request milestones and door requests */
   function buildTranscript() {
     const d = E.d, items = [];
     d.d.forEach((l, j) => items.push({ t: l[0], kind: 'say', line: j, l: l }));
@@ -691,7 +679,7 @@ ready(() => {
     if (c < 0) return;
     const li = E.tx[c].li;
     li.classList.add('now'); li.setAttribute('aria-current', 'true');
-    el.tx.scrollTop = Math.max(0, li.offsetTop - el.tx.clientHeight / 3); // scrolls the list only, never the page
+    if(!el.tx.matches(':focus-within'))el.tx.scrollTop = Math.max(0, li.offsetTop - el.tx.clientHeight / 3); // scrolls the list only, never the page
   }
   el.txAll.addEventListener('click', () => {
     const on = el.txAll.getAttribute('aria-pressed') !== 'true';
@@ -699,13 +687,9 @@ ready(() => {
     el.txAll.textContent = on ? 'Hide milestones and door requests' : 'Show milestones and door requests';
     el.tx.classList.toggle('all', on);
     (E.tx || []).forEach(it => { if (it.kind === 'ms' || it.kind === 'door') it.li.hidden = !on; });
-    E.txCur = -2; paintTranscript();
+    paintTranscript();
   });
 
-  /* the subtitle, intent and status lines keep the height of the tallest text the loaded run can put in them: a hidden
-     copy of each possible text sits in the same grid cell (.slot), so the playback bar below never moves while the run
-     plays, at any width, with nothing measured */
-  /* on phones the reserve leaves out the line before; it shows above the current line only when the reserve has room, so the controls never move */
   function fitSub() {
     const s = el.sub; s.classList.remove('nofit');
     if (s.querySelector('.prev') && s.parentNode.offsetHeight > s.parentNode.querySelector('.sl-sz').offsetHeight) s.classList.add('nofit');
@@ -809,6 +793,7 @@ ready(() => {
     const mi = lastIndex(d.m, t, 3);
     if (mi !== E.lastMs) {
       E.lastMs = mi; setLive(mi);
+      if ($('step-count')) $('step-count').textContent = (mi+1) + ' / ' + d.m.length + ' milestones';
       document.querySelectorAll('.mtab tr.row-on').forEach(tr => tr.classList.remove('row-on'));
       if (mi >= 0) { const row = document.querySelectorAll('.mtab[data-order="' + d.order + '"] tbody tr')[mi]; if (row) row.classList.add('row-on'); }
     }
@@ -817,7 +802,6 @@ ready(() => {
       E.lastI = ii; el.intent.textContent = ii >= 0 ? cap1(d.i[ii][1]) : 'Not started';
       if (E.bands) E.bands.forEach((b, k) => b.classList.toggle('now', k === ii));
     }
-    /* the room the callout names, also as text: the drawing itself is one image to assistive technology */
     const rm = stage.room();
     const stTxt = (rm ? 'In the ' + (/^[A-Z][a-z]/.test(rm) ? rm.charAt(0).toLowerCase() + rm.slice(1) : rm) + '. ' : '') + (info.stop >= 0 ? stopText(d, t, info.stop) + ', since ' + f1(d.w[info.stop][0]) + ' s' : (t <= 0 ? 'At the start' : 'Moving'));
     if (el.stop.textContent !== stTxt) el.stop.textContent = stTxt;
@@ -838,7 +822,6 @@ ready(() => {
     const m = d.m[mi], b = document.createElement('span'); b.className = 'mid'; b.textContent = m[0];
     el.live.append(b, ', ' + STATUS[m[1]] + ', at ' + f1(m[3]) + ' s. ' + cap1(m[6]));
   }
-  /* seek by viewing time (reading pace) or by recorded time; both keep t, w and the current line consistent */
   function seekW(w) {
     if (!E.d) return;
     const a = E.P.at(w);
@@ -877,8 +860,6 @@ ready(() => {
     el.play.textContent = 'Play'; el.play.setAttribute('aria-label', 'Play the recording');
     el.live.setAttribute('aria-live', 'polite');
     render();
-    /* re-announce once the region is polite again. It reads the state when it fires, not when it was set,
-       so a scrub, a step or an order switch inside these 50 ms is never overwritten by a stale milestone. */
     const token = ++E.announce;
     setTimeout(() => { if (token === E.announce && E.d && !E.playing) setLive(E.lastMs); }, 50);
   }
@@ -897,9 +878,20 @@ ready(() => {
   el.prev.addEventListener('click', () => { if (!E.d) return; pause(); let p = null; E.d.m.forEach(m => { if (m[3] < E.t - 0.05) p = m; }); setT(p ? p[3] : 0); });
   el.speed.addEventListener('change', () => { if (E.d) { E.w = E.P.wAt(E.t); render(); } });
 
+  motion.addEventListener('change',e=>{if(e.matches&&E.playing)pause()});
+  const workspace=ex.querySelector('.workspace'),notice=$('run-status'),retry=$('retry');
+  let ticket=0;
   function showOrder(order, t) {
+    const id=++ticket;
+    workspace?.setAttribute('aria-busy','true');
+    if(notice){notice.textContent='Loading recording…';retry.hidden=true}
     pause();
     E.order = order; E.announce++;
+    if ($('run-name')) {
+      const row=$('o-'+order).parentNode;
+      $('run-name').textContent=row.querySelector('.oname').textContent;
+      $('run-meta').textContent=row.querySelector('.ometa').lastChild.textContent.trim();
+    }
     E.d = null;  /* until the new run arrives, the controls must not act on the previous one */
     el.live.textContent = 'Loading the recorded run.';
     document.querySelectorAll('.verdict').forEach(v => v.toggleAttribute('hidden', v.dataset.order !== order));
@@ -908,20 +900,29 @@ ready(() => {
     el.src.querySelector('span').textContent = 'gazebo/' + order + '.md';
     ex.classList.remove('failed');
     load(order).then(d => {
-      if (E.order !== order) return;
+      if(id!==ticket)return;
       E.d = d; E.P = Pace(d); E.lastMs = -2; E.lastK = -2; E.lastI = -2;
       stage.setData(d);
       el.dur.textContent = f1(d.dur) + ' s'; el.range.max = String(Math.ceil(d.dur * 2) / 2);
       el.sub.dataset.k = '';
       buildTranscript();
       if (el.txAll.getAttribute('aria-pressed') !== 'true') E.tx.forEach(it => { if (it.kind === 'ms' || it.kind === 'door') it.li.hidden = true; });
+      if ($('run-name') && t === undefined) t=0;
       const t0 = (t === undefined || t === 'end') ? d.dur : Math.max(0, Math.min(d.dur, Number(t) || 0));
       E.t = t0; E.w = E.P.wAt(t0); E.line = E.P.at(E.w).line;
+      workspace?.removeAttribute('aria-busy');
+      if(notice)notice.textContent='';
       buildTimeline();
       ex.classList.add('has-run');
     }).catch(() => {
-      if (E.order !== order) return;
+      if(id!==ticket)return;
+      E.d=null;
+      workspace?.removeAttribute('aria-busy');
       ex.classList.add('failed');
+      if(notice){
+        notice.textContent='Could not load this recording. The report is still available below.';
+        retry.hidden=false;retry.onclick=()=>{workspace.focus({preventScroll:true});showOrder(order,t)};
+      }
       el.live.textContent = 'The recorded run could not be loaded. Reload the page to try again; the milestone table, the referee verdict and the public report have the same facts.';
       el.intent.textContent = 'The recorded run could not be loaded.';
     });
@@ -944,7 +945,8 @@ ready(() => {
     const u = new URL(location.href); u.searchParams.set('order', r.value); u.searchParams.delete('xt'); history.replaceState(null, '', u);
   }));
 
-  if (matchMedia('(min-width:1100px)').matches) import('./wide.js').then(m => { m.cards(radios, dataBase); m.figures(); });
+  if (matchMedia('(min-width:1100px)').matches) import('./wide.js').then(m => { m.cards(radios, dataBase); m.figures(); }).catch(()=>{});
+  else if (!navigator.connection?.saveData) import("./routes.js").catch(()=>{});
 
   let first = radios.find(r => r.checked).value;
   if (q.get('order') && radios.some(r => r.value === q.get('order'))) { first = q.get('order'); radios.forEach(r => { r.checked = r.value === first; }); }
@@ -962,16 +964,39 @@ ready(() => {
     let w = 0;
     new ResizeObserver(es => { const nw = Math.round(es[0].contentRect.width); if (nw !== w) { w = nw; buildTimeline(); fitSub(); } }).observe(el.tl.parentNode);
   }
-  /* the Explorer's 3D view, on request; the plan stays the default and the fallback */
   const b3 = $('ex-3d');
-  if (b3 && can3d()) {
-    b3.hidden = false;
+  if (b3) {
+    const syncView=()=>{
+      b3.hidden=!can3d();
+      if(b3.hidden){E.v?.show(false);b3.setAttribute('aria-pressed','false')}
+    };
+    syncView();matchMedia('(min-width:960px) and (pointer:fine)').addEventListener('change',syncView);
     b3.addEventListener('click', () => {
       const on = b3.getAttribute('aria-pressed') !== 'true';
       b3.setAttribute('aria-pressed', String(on)); b3.disabled = true;
-      (E.v3 = E.v3 || view3d().then(m => m.mount(el.svg.parentNode))).then(v => { E.v = v; v.show(on); b3.disabled = false; render(); },
+      (E.v3 = E.v3 || view3d().then(m => m.mount(el.svg.parentNode))).then(v => { E.v = v; v.show(on&&can3d()); b3.disabled = false; render(); },
         () => { b3.setAttribute('aria-pressed', 'false'); b3.textContent = '3D view unavailable'; });
     });
+  }
+  if ($('trace')) {
+    const openResult = (order,t) => {
+      radios.forEach(r=>r.checked=r.value===order);
+      showOrder(order,t);
+      const url=new URL(location.href);
+      url.searchParams.set('order',order);url.searchParams.set('xt',t);url.hash='explorer';
+      history.replaceState(null,'',url);
+      const w=ex.querySelector('.workspace');
+      w.focus({preventScroll:true}); w.scrollIntoView({block:'start'});
+    };
+    const prepare=()=>import('./lab.js').then(m=>m.init(load,openResult,radios,STATUS)).catch(()=>{
+      $('trace').textContent='Interactive diagram unavailable. Explore the connections below.';
+    });
+    if ('IntersectionObserver' in window) {
+      const io=new IntersectionObserver(entries=>{
+        if(entries.some(a=>a.isIntersecting)){io.disconnect();prepare();}
+      },{rootMargin:'320px'});
+      ['name','explorer','system','results'].forEach(id=>io.observe($(id)));
+    } else prepare();
   }
   /* test hook for tools/probe_*.html: read-only state */
   ex.sushruta = { state: () => ({ t: E.t, w: E.w, line: E.line, playing: E.playing, order: E.order, lastMs: E.lastMs, total: E.P ? E.P.total : 0, dur: E.d ? E.d.dur : 0 }), pace: () => E.P,

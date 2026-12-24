@@ -28,9 +28,25 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
    geometry and materials are shared) and the room names */
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = here('view3d.css'); document.head.append(css);
 const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.4);
-const TONE = { 'Material.002': 0xD2D1CD, 'Material.004': 0xEFEEEA, 'Material.006': 0xEFEEEA };
+const TONE = document.documentElement.matches(".index") ? { "Material.002":0x9ebfb9, "Material.003":0x547f7a, "Material.004":0xe2efea, "Material.006":0xeff4ee } : { 'Material.002': 0xD2D1CD, 'Material.004': 0xEFEEEA, 'Material.006': 0xEFEEEA };
 let model, rooms;
-const getModel = () => model || (model = new GLTFLoader().loadAsync(here('hospital.glb')).then(g => {
+async function hospital(){
+  const loader=new GLTFLoader();
+  if(window.DecompressionStream){
+    try{
+      const response=await fetch(here('hospital.glb.gz'));
+      if(!response.ok)throw Error(response.status);
+      let bytes=await response.arrayBuffer();
+      if(new DataView(bytes).getUint16(0)===0x1f8b){
+        const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        bytes=await new Response(stream).arrayBuffer();
+      }
+      return await loader.parseAsync(bytes,here('./'));
+    }catch{/* Original binary also works on hosts that exclude gzip files. */}
+  }
+  return loader.loadAsync(here('hospital.glb'));
+}
+const getModel = () => model || (model = hospital().then(g => {
   /* geometry as packed; floor and walls re-toned to the site palette, equipment materials as authored. A section cut at
      1.4 m opens the rooms; back faces seen through the cut are drawn dark, so walls read as solid. */
   g.scene.traverse(o => {
@@ -54,12 +70,12 @@ export async function mount(fig, hero = false, film = false) {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', hero ? ((svg.querySelector('title') || {}).textContent || 'The recorded run') + ', in a three-dimensional model. The text beside it gives the same facts.'
     : 'The same recorded run in a three-dimensional model of the hospital floor. The text beside it gives the same facts.');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });   /* throws without WebGL; app.js then keeps the plan */
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: hero });   /* throws without WebGL; app.js then keeps the plan */
   if (!film) renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;  /* the building is static: shadows are drawn once */
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.localClippingEnabled = true;
 
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(C.dark);
+  const scene = new THREE.Scene(); scene.background = hero ? null : new THREE.Color(C.dark);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
   const sky = new THREE.HemisphereLight(0xF7F6F2, 0x2D2F3A, 0.9); scene.add(sky);
   const sun = new THREE.DirectionalLight(0xFFF8EE, 2.2);
@@ -70,7 +86,22 @@ export async function mount(fig, hero = false, film = false) {
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.3, 13.6), new THREE.MeshStandardMaterial({ color: 0x2A2B37, roughness: 0.9 }));
   plinth.position.copy(CENTER).add(new THREE.Vector3(0, -0.17, 0)); plinth.receiveShadow = true; scene.add(plinth);
 
+  if (document.documentElement.matches(".index")) {
+    const rim = new THREE.DirectionalLight(0x99ecff, .62);
+    rim.position.copy(CENTER).add(new THREE.Vector3(8,7,-10));rim.target.position.copy(CENTER);
+    scene.add(rim,rim.target);plinth.material.color.setHex(0x163c42);
+  }
   const building = (await getModel()).clone(); building.rotation.x = -Math.PI / 2; scene.add(building);
+  // Isolate clipping per view. A lower section exposes the path behind room walls.
+  const slice = cut.clone();
+  let sectionMove = null;
+  if (document.documentElement.matches('.index')) building.traverse(o=>{
+    if(!o.isMesh)return;
+    const source=o.material;
+    o.material=source.clone();
+    o.material.onBeforeCompile=source.onBeforeCompile;
+    o.material.clippingPlanes=[slice];
+  });
   renderer.shadowMap.needsUpdate = true;
 
   /* room names, drawn into the scene at a constant size on screen; two neighbouring labels are anchored apart */
@@ -148,12 +179,25 @@ export async function mount(fig, hero = false, film = false) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.textContent = v.label; b.dataset.view = k;
       b.setAttribute('aria-pressed', String(k === 'arch'));
       b.addEventListener('click', () => {
-        bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        bar.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         controls.enableRotate = v.rotate;
         const to = CENTER.clone().add(v.dir.clone().normalize().multiplyScalar(40));
         tween = { t0: performance.now(), dur: still.matches ? 0 : 900, p: cam.position.clone(), t: controls.target.clone(), to }; need();
       });
       bar.append(b);
+    }
+    if(document.documentElement.matches('.index')){
+      const lower=document.createElement('button');
+      lower.className='tool'; lower.type='button';lower.textContent='Low cut';
+      lower.title='Lower the cut through the building and equipment to reveal the route';
+      lower.setAttribute('aria-pressed','false');
+      lower.onclick=()=>{
+        const low=lower.getAttribute('aria-pressed')!=='true';
+        lower.setAttribute('aria-pressed',String(low));
+        sectionMove={start:performance.now(),from:slice.constant,to:low ? .36 : 1.4};
+        need();
+      };
+      bar.append(lower);
     }
     fig.append(bar);
     controls.addEventListener('change', need);
@@ -165,6 +209,12 @@ export async function mount(fig, hero = false, film = false) {
   function need() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
   function frame(now) {
     pending = false;
+    if (sectionMove) {
+      const t=still.matches ? 1 : Math.max(0,Math.min(1,(now-sectionMove.start)/720));
+      slice.constant=sectionMove.from+(sectionMove.to-sectionMove.from)*t*t*(3-2*t);
+      if(t===1){sectionMove=null; renderer.shadowMap.needsUpdate=true;}
+      else need();
+    }
     if (tween) {
       const k = tween.dur ? Math.min(1, (now - tween.t0) / tween.dur) : 1, e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       cam.position.lerpVectors(tween.p, tween.to, e); controls.target.lerpVectors(tween.t, CENTER, e);

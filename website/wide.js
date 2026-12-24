@@ -60,16 +60,17 @@ export function film(sec, svg, F, view3d, R) {
     R.seek(t);
     const now = p < 0.085 ? 'title' : p < 0.885 ? 'run' : 'end';
     if (now !== act) { act = now; sec.dataset.act = now; }
-    const w = Math.round(clamp(t - W0, 0, W1 - W0));
+    sec.classList.toggle('xray-hold', t >= W0 && t < W1);
+    const w = t>=W1?(W1-W0).toFixed(1):Math.floor(clamp(t-W0,0,W1-W0));
     if (num.textContent !== String(w)) num.textContent = w;
     sec.classList.toggle('waiting', act === 'run' && t >= W0 && t < +beats[3].dataset.t1 - 1e-6);
-    if (v3 && CAM) { v3.view(look(p)); v3.mood(between(p, 0.15, 0.24) * (1 - between(p, 0.58, 0.62)), between(p, 0.12, 0.2) * (1 - between(p, 0.9, 0.97))); }
+    if (v3 && CAM) { v3.view(look(p)); v3.mood(t<W1?between(p, 0.15, 0.24):0, between(p, 0.12, 0.2) * (1 - between(p, 0.9, 0.97))); }
   }
   /* the picture follows the scroll with a short glide, so a mouse wheel's steps do not show */
   function step(now) {
     raf = 0; const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const d = want - p; p = Math.abs(d) < 0.0004 ? want : p + d * (1 - Math.exp(-dt * 9));
-    paint(); if (p !== want) raf = requestAnimationFrame(step);
+    paint(); F.syncGuide?.(); if (p !== want) raf = requestAnimationFrame(step);
   }
   /* out of view nothing is drawn: a jump past the film goes straight to its end, and the picture is made when it is seen again */
   let unseen = false;
@@ -85,18 +86,104 @@ export function film(sec, svg, F, view3d, R) {
 
   measure(); want = p = target(); paint();
   const stop = new AbortController(), on = { passive: true, signal: stop.signal };
-  addEventListener('scroll', () => { if (F.on) kick(); }, on);
+  // The guided view uses the same scroll position, camera and log as manual scrubbing.
+  const jump = sec.querySelector('.jump');
+  let guided = false, release = () => {};
+  if (jump) {
+    const ctl = sec.querySelector('.story-ctl .ctl');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'guide';
+    ctl.prepend(toggle);
+    const cue = sec.querySelector('.scrollcue');
+    const original = jump.innerHTML;
+    const label = jump.childNodes[1];
+    label.textContent = ' Watch the X-ray wait ';
+    jump.hidden = false;
+    sec.classList.add('guided');
+    // [presentation seconds, scroll fraction]. Slow down around the recorded door request.
+    const path = [[0,0],[1,.09],[3.6,.21],[5.6,.31],[12,.58],[15,.68],[19,.86],[21,.97]];
+    let id=0, elapsed=0, prev=0, origin=0, span=1, expected=0;
+    function updateControl() {
+      const action = guided ? 'Pause' : p >= .965 ? 'Replay' : p > .08 ? 'Resume' : 'Play';
+      const hint = guided ? 'Scroll to take over' : p >= .965 ? 'Replay complete' : 'Play or scroll';
+      if(toggle.textContent!==action)toggle.textContent=action;
+      if(cue.textContent!==hint)cue.textContent=hint;
+    }
+    const position = () => {
+      expected = Math.round(origin + span*p);
+      scrollTo({top:expected, behavior:'instant'});
+      want = p;
+      paint();
+    };
+    function pause() {
+      if (!guided) return;
+      guided=false;
+      cancelAnimationFrame(id);
+      updateControl();
+    }
+    function advance(now) {
+      if (!guided) return;
+      elapsed += clamp((now-prev)/1000,0,.1);
+      prev=now;
+      const [a,b,k]=at(path,elapsed);
+      p=mix(a[1],b[1],k);
+      position();
+      if (elapsed>=21) pause();
+      else id=requestAnimationFrame(advance);
+    }
+    function start(from) {
+      pause(); cancelAnimationFrame(raf); raf=0;
+      origin=sec.getBoundingClientRect().top + scrollY;
+      span=run(); unseen=false;
+      p=from;
+      const [a,b,k]=at(path.map(([time,pos])=>[pos,time]),p);
+      elapsed=mix(a[1],b[1],k);
+      guided=true; prev=performance.now();
+      position(); updateControl();
+      id=requestAnimationFrame(advance);
+    }
+    F.playWait=()=>{ toggle.focus({preventScroll:true}); start(.21); };
+    toggle.addEventListener('click',()=>guided ? pause() : start(p>=.965 ? 0 : p),on);
+    const seek=F.go;
+    F.go=t=>{pause();seek(t);};
+    addEventListener('wheel',pause,on);
+    addEventListener('touchstart',pause,on);
+    addEventListener('pointerdown',e=>{if(e.target!==toggle) pause();},on);
+    addEventListener('keydown',e=>{
+      if(['Tab','Escape','PageUp','PageDown','ArrowUp','ArrowDown','Home','End'].includes(e.key) || (e.key===' ' && e.target!==toggle)) pause();
+    },on);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();},on);
+    addEventListener('resize',pause,on);
+    addEventListener('scroll',()=>{
+      if(guided && Math.abs(scrollY-expected)>2) pause();
+      if(!guided) updateControl();
+    },on);
+    F.syncGuide=updateControl;
+    updateControl();
+    release=()=>{pause();toggle.remove();jump.innerHTML=original;sec.classList.remove('guided','xray-hold');};
+  }
+  addEventListener('scroll', () => { if (F.on && !guided) kick(); }, on);
   addEventListener('resize', () => { if (F.on) { measure(); want = target(); p = want; paint(); } }, on);
-  const quit = () => { if (!F.on) return; const inside = p < 1 && scrollY > 0; stop.abort(); cancelAnimationFrame(raf); wait.remove(); frame.append(sec.querySelector('.hero-tl')); fig.classList.remove('v3on'); delete sec.dataset.act; sec.classList.remove('waiting'); R.off(); if (inside) scrollTo(0, 0); };
+  const quit = () => { if (!F.on) return; const inside = p < 1 && scrollY > 0; release(); stop.abort(); cancelAnimationFrame(raf); wait.remove(); frame.append(sec.querySelector('.hero-tl')); fig.classList.remove('v3on'); delete sec.dataset.act; sec.classList.remove('waiting'); R.off(); if (inside) scrollTo(0, 0); };
   matchMedia('(min-width:1100px) and (min-height:560px)').addEventListener('change', e => { if (!e.matches) quit(); }, { signal: stop.signal });
 
-  const go = () => view3d().then(m => m.mount(fig, true, true)).then(v => {
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches)quit();},on);
+  const go = () => F.on && view3d().then(m => m.mount(fig, true, true)).then(v => {
     if (!F.on) return;
     v.zone(outlines(svg.querySelector('[data-name="Operating room"]').getAttribute('d')));
     v.show(true); v3 = v; measure(); R.use(v); paint();
   }).catch(() => {});   /* without the model the drawing plays the same film, from one fixed angle */
+  if(new URLSearchParams(location.search).get('replay')==='plan') return;
   const idle = () => 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200);
-  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+  const ready=()=>{
+    if(!window.IntersectionObserver)return idle();
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){observer.disconnect();idle()}
+    });
+    observer.observe(sec);stop.signal.addEventListener('abort',()=>observer.disconnect());
+  };
+  if(document.readyState==='complete')ready();else addEventListener('load',ready,{once:true,signal:stop.signal});
 }
 
 /* ------------------------------------------------------------------ mission cards */
