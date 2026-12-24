@@ -9,7 +9,7 @@ the Mission Explorer offers the same view through its "3D view" button. Its mode
   Copyright (c) 2026 Siemens Healthineers AG
   Licence: GPL-3.0-or-later (full text: GPL-3.0.txt in this folder)
 
-Corresponding source: https://github.com/rdpujari/sushruta/tree/site-v1.8/website
+Corresponding source: https://github.com/rdpujari/sushruta/tree/8d12737829909a7eb115e31439342954d65fb881/website
 (upstream/visual holds the meshes as received; tools/pack_public.py packs them; README.md says how to rebuild it.)
 
 Modified: the Sushruta project packed the meshes on 10 December 2026. Only the public meshes are used. It is
@@ -31,3 +31,8 @@ add-on's import of 'three' names the relative path to three.module.js.
 
 The Hospital Controller's NOTICE file is quoted in floor-model.txt in this folder. It notes that the GPL
 grants no rights in the Siemens Healthineers trademarks.
+
+Sushruta V2, 24 December 2026. A Blender render of the same model
+(cutaway.webp) uses the 1.4 m cut, a new plinth, studio lights and revised colours.
+The optional Low cut control lowers the cross-section through the model to
+0.36 m for route inspection. It does not change the recorded trajectory.

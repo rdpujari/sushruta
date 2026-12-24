@@ -1,0 +1,133 @@
+/* Wide screens only (min-width 1100 px): the opening film, the mission cards and the large figures. See wide.js. */
+
+/* ---------- the opening: one frame that stays while the page scrolls under it ---------- */
+.film{position:relative;height:540svh;box-sizing:border-box;padding-bottom:132px;margin-top:-76px;--rail:104px;--side:max(var(--pad),calc((100vw - 1312px)/2 + var(--pad)))}
+.film .hero-in{position:sticky;top:0;display:block;height:100svh;min-height:0;padding:0;overflow:clip}
+.film .hero-stage{position:absolute;inset:0;margin:0;display:block}
+.film .hero-stage .stagesvg{position:absolute;left:auto;right:0;top:84px;width:69%;height:calc(100% - 84px - var(--rail) - 12px)}
+.film .hero-stage.v3on .v3h{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;max-height:none}
+/* the words need a calm ground: the dark of the page comes in from the left, and closes the frame above and below */
+.film .hero-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#111320 0,rgba(17,19,32,.94) 26%,rgba(17,19,32,.55) 42%,rgba(17,19,32,0) 58%),linear-gradient(0deg,#111320 var(--rail),rgba(17,19,32,0) calc(var(--rail) + 90px)),linear-gradient(180deg,#111320 0,rgba(17,19,32,0) 130px)}
+.film .stage-tag{z-index:1;top:auto;left:auto;right:var(--side);bottom:14px;font-size:12.5px}
+
+.film .hero-copy,.film .story-now,.film .wait{position:absolute;left:var(--side);z-index:2}
+.film .hero-copy{top:76px;bottom:var(--rail);width:31%;display:flex;flex-direction:column;justify-content:center;padding:0}
+.film .hero-copy,.film .story-now>*,.film .wait{transition:opacity .4s ease-out,transform .5s cubic-bezier(.2,.7,.2,1)}
+.film:not([data-act=title]) .hero-copy{opacity:0;transform:translateY(-28px);pointer-events:none}
+.film:not([data-act]) .hero-copy{opacity:1;transform:none;pointer-events:auto}
+
+.film .story-now{top:0;bottom:calc(var(--rail) + 40px);width:41%;height:auto;align-self:stretch;display:block;padding:0;pointer-events:none}
+.film .story-now>:not(.voice){opacity:0;transform:translateY(20px)}
+.film .story-now>.voice{position:absolute;left:0;right:0;bottom:0;opacity:0;--vt:clamp(36px,3.5vw,60px);align-items:end}
+.film .voice .v-l{font-size:17px}
+.film .voice .v-t{margin-top:12px;line-height:1.08;letter-spacing:-.012em;font-stretch:88%;font-weight:520;color:#F7F6F2;text-wrap:balance}
+.film .voice .v-s{font-size:14px;margin-top:16px}
+.film[data-act=run] .story-now>.voice{opacity:1}
+/* the end card: the same three lines the page has always had, now after they have been shown */
+.film .story-h,.film .story-p,.film .story-k{position:absolute;left:0}
+.film .story-h{bottom:calc(100% - 38svh);font-size:19px;color:var(--src-d)}
+.film .story-p{top:calc(38svh + 14px);font-size:clamp(32px,3vw,50px);line-height:1.12;font-weight:520;font-stretch:88%;letter-spacing:-.012em;max-width:17ch;margin:0;color:#F7F6F2}
+.film .story-k{top:auto;bottom:0;font-size:14px}
+.film[data-act=end] .story-now>:not(.voice){opacity:1;transform:none}
+
+/* the seconds the robot has stood there, from the recording */
+.film .wait{top:15svh;margin:0;display:flex;align-items:baseline;gap:14px;opacity:0;transform:translateY(20px);color:#F7F6F2}
+.film.waiting .wait{opacity:1;transform:none}
+.wait b{font-size:clamp(120px,14vw,232px);line-height:.8;font-weight:560;font-stretch:84%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.wait span{font-size:17px;color:#C9CACB;max-width:5em;line-height:1.3}
+@media (max-height:760px){.film .wait{top:92px}.wait b{font-size:min(11vw,150px)}.film .story-now>.voice{--vt:clamp(30px,2.9vw,44px)}
+  .film .hero-copy{width:36%}.film h1{font-size:clamp(40px,4.2vw,56px);margin-bottom:14px}.film .lede{font-size:16px;line-height:1.45}.film .actions{margin-top:18px;flex-wrap:nowrap;white-space:nowrap}}
+
+/* the five steps are the timeline; a click goes to a step */
+.film .story-ctl,.film .beats{position:absolute;z-index:3;bottom:0;height:var(--rail);margin:0}
+.film .story-ctl{left:var(--side);width:22%;padding-top:14px;border-top-color:#43454E}
+.film .pp,.film .clock .rate{display:none}
+.film .clock{font-size:15px}.film .clock .mono{font-size:15px}
+.film .beats{left:calc(var(--side) + 22% + 24px);right:var(--side);grid-template-columns:minmax(0,3.6fr) minmax(0,4.4fr) minmax(0,5fr) minmax(0,5.4fr) minmax(0,6.4fr)}
+.film .beats b{white-space:nowrap}
+.film .beats .bb{margin-top:-1px}
+.film .hero-tl{position:absolute;left:0;right:0;bottom:0;height:132px;padding:28px var(--side) 0;overflow:hidden;background:#111320}
+
+/* ---------- mission cards: the route each run drove, on the floor it drove on ---------- */
+.explorer .picker.drawn{gap:0 16px}
+.drawn .opt label{padding:0 16px 18px;border-width:1px;border-color:#5C5E68;gap:6px;overflow:hidden}
+.drawn .oname{font-size:18px;line-height:1.18}
+.art{width:calc(100% + 32px);margin:0 -16px 6px;height:auto;padding:14px 12px 4px}
+.art .fl{fill:#1D1F2D;stroke:#5C5E68;stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.art .rt{fill:none;stroke:var(--src-d);stroke-width:2.2px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.art .en{fill:#F7F6F2}
+.opt input:not(:checked):hover+label .fl{stroke:#9D9EA0}
+.opt input:checked+label .fl{fill:#E4E5F3;stroke:#A9ABC4}
+.opt input:checked+label .rt{stroke:#4248A1}
+.opt input:checked+label .en{fill:#111320}
+.drawn .opt input:checked+label{border-color:#F7F6F2}
+@media screen and (prefers-reduced-motion:no-preference){
+  .opt input:hover+label .rt,.opt input:focus-visible+label .rt{stroke-dasharray:1;animation:drive 1.6s cubic-bezier(.4,.1,.3,1)}
+  @keyframes drive{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+
+/* ---------- results: the generated figures lead ---------- */
+.results .figs-wrap.big{margin:44px 0 72px}
+.big .bigfigs{grid-template-columns:4fr 3fr 5fr 7fr;gap:0 28px}
+.big .bf{padding-top:20px}
+.big .bf .v{font-size:clamp(104px,11.4vw,190px);line-height:.78;letter-spacing:-.035em;font-stretch:84%;white-space:nowrap;padding:6px 0 10px;margin-left:-.035em;font-variant-numeric:proportional-nums}
+.big .bf .v small{font-size:22px;letter-spacing:0;font-weight:500;margin-left:10px}
+.big .bf .l{font-size:17px;color:var(--ink);margin-top:18px}
+.big .co{margin-top:28px}
+.results .big .assessed{margin-top:20px}
+@media screen{
+.hero.film .hero-stage:after{background:linear-gradient(90deg,var(--night) 0%,color-mix(in srgb,var(--night) 90%,transparent) 25%,transparent 55%)}
+.hero.film .hero-copy{width:35%;max-width:520px}
+.hero.film h1{font-size:min(5.2vw,8.6svh,86px);margin-bottom:18px}
+.hero.film .scrollcue{display:block;font-size:10px;line-height:1.3;margin-bottom:3px}
+.hero.film .story-ctl{padding-top:9px}
+.hero.film .watch{margin-top:3px}
+.hero.film .stage-tag{bottom:12px;max-width:57%;text-align:right}
+.hero.film .wait b{color:var(--accent)}
+.hero.film:not([data-act=title]) .scrollcue{visibility:hidden}
+.hero.film .beats .bt{min-height:40px}
+.atlas .hero.film .story-p,.atlas .hero.film .v-t{color:#153a30}
+.control .hero.film .hero-copy{width:38%}
+.control .hero.film h1{font-size:min(5vw,8svh)}
+.blueprint .hero.film .hero-stage:after{background:linear-gradient(90deg,var(--night),transparent 58%)}
+@media(max-height:790px){
+.hero.film .hero-copy{width:38%}
+.hero.film h1{font-size:min(4.5vw,7.8svh);margin-bottom:13px}
+.hero.film .lede{font-size:16px;line-height:1.35}
+.hero.film .actions,.control .hero.film .actions{margin-top:14px;gap:12px;flex-wrap:wrap}
+.hero.film .eyebrow{margin-bottom:12px}
+}
+}
+@media screen and (max-height:840px){
+.control .hero.film .strip{display:none}
+}
+@media screen and (min-width:1100px){
+.atlas .hero.film h1{font-size:min(4.4vw,7.3svh)}
+.control .hero.film h1{font-size:min(4.3vw,7svh)}
+.hero.film .hero-copy{max-width:min(38vw,540px)}
+}
+@media screen{
+.hero.film:not([data-act=end]) .story-now>:not(.voice),.hero.film:not([data-act=run]) .story-now>.voice,.hero.film:not(.waiting) .wait,.hero.film[data-act]:not([data-act=title]) .hero-copy{visibility:hidden}
+.hero.film[data-act=run] .scrollcue{visibility:visible}
+.hero.film:not([data-act=title]) .hero-stage:after{background:linear-gradient(90deg,var(--night) 5%,color-mix(in srgb,var(--night) 94%,transparent) 30%,transparent 63%)}
+.hero.film .hero-copy h1{max-width:11.5ch}
+.hero.film .hero-stage:not(.v3on) .stagesvg{width:64%;right:1%;top:75px;height:calc(100% - 265px)}
+.hero.film .hero-stage:not(.v3on) .m-floor.here{fill:#fff0d6}
+}
+@media screen{.hero.film.xray-hold .hero-stage:not(.v3on) [data-name="Operating room"]{fill:#ffbcab;stroke:#9a1912;stroke-width:6}}
+@media screen{
+.hero.film .hero-stage:after{box-shadow:inset 0 calc(-1 * var(--rail)) var(--night)}
+.hero.film .hero-stage .stage-tag{z-index:2}
+.hero.film[data-act=title] .hero-stage:after{background:linear-gradient(90deg,var(--night) 0%,color-mix(in srgb,var(--night) 96%,transparent) 31%,transparent 55%)}
+.hero.film .hero-stage:before{pointer-events:none}
+}
+@media screen{
+.hero.film.guided .story-ctl{padding:9px 0 0;margin:0}
+.hero.film.guided .ctl{gap:12px}
+.hero.film.guided .guide{cursor:pointer;min-width:80px;height:40px;border:1px solid var(--accent);background:var(--night);color:var(--accent);font:560 16px var(--sans)}
+.hero.film.guided .guide:hover,.hero.film.guided .guide:focus-visible{background:var(--accent);color:var(--night)}
+.hero.film.guided .clock{display:grid;gap:0;line-height:1.18}
+.hero.film.guided .clock .k-in{font-size:13px;color:#c3d6d4}
+.hero.film.guided .scrollcue{visibility:visible}
+.hero.film.guided .watch{margin-top:5px}
+}
